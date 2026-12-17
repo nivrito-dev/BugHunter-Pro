@@ -1,3 +1,3 @@
-Target: rm final.py
+Target: clear
 
 [DNSSEC] OFF
