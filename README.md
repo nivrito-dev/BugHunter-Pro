@@ -1,24 +1,25 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro
+# BugHunter-Pro v5.0
 
-A fast and simple bug bounty reconnaissance tool for Termux and Linux.
+Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
 ![Screenshot](screenshot.jpg)
 
 ## Features
-- Subdomain Finder
-- Live Host Checker
-- Port Scanner
-- Directory Bruteforce
-- Header Checker
-- IP Lookup
-- DNS Lookup
-- Whois Lookup
+- IP Geolocation + ASN
+- Reverse IP Lookup
+- Subdomain Finder (crt.sh)
+- Email Security (SPF / DMARC)
+- WAF + Security Headers Checker
 - SSL Checker
-- Tech Detector
+- Wayback + Robots/Sitemap
+- Full Scan with Security Score (A-F)
+- HTML Report Generator
 
 ## Installation
+    pkg install python -y
+    pip install requests
     git clone https://github.com/nivrito-dev/BugHunter-Pro.git
     cd BugHunter-Pro
     python final.py

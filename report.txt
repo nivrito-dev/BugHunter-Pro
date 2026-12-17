@@ -1,3 +1,0 @@
-Target: clear
-
-[DNSSEC] OFF
