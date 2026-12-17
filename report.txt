@@ -1,0 +1,3 @@
+Target: rm final.py
+
+[DNSSEC] OFF
