@@ -17,7 +17,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v7.0 - SELECT SECTOR".ljust(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v8.0 - SELECT SECTOR".ljust(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  for n,t,col in items:
   if n=="09": print(pad+C+"╟"+"─"*(bw-2)+"╢"+X)
@@ -32,7 +32,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v7.0",C)
+ cen("HUNTER-PRO v8.0",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -858,7 +858,7 @@ SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v7.0")
+  print("BugHunter-Pro v8.0")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
@@ -866,7 +866,7 @@ if len(sys.argv)>1:
   print("  python3 final.py --version")
   print("Sectors:", ", ".join(sorted(SECTORS)), "+ 09=full")
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v7.0")
+  print("BugHunter-Pro v8.0")
  else:
   domain=None; sec=None; full=False; i=0
   while i<len(args):
@@ -889,7 +889,7 @@ while True:
  banner()
  ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v7.0 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v8.0 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)

@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v7.0
+# BugHunter-Pro v8.0
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -30,6 +30,12 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [22] HTTPS Redirect - HTTP to HTTPS enforcement
 - [23] Directory Listing - autoindex exposure
 - [24] Robots Secrets - sensitive Disallow paths
+- [25] Port Scan - 21 common ports, risky port alerts
+- [26] JS Secret Scanner - API keys/JWT in JS files (masked)
+- [27] Subdomain Takeover - dangling CNAME check
+- [28] Missing Recovery - retries failed sectors via alternate sources
+- [29] Deep Probe - reflected XSS / SQLi error checks (read-only)
+- [30] CMS Detection - WordPress/Joomla/Drupal fingerprint
 - Scope Guard - no requests outside the allowed scope
 - SafeClient - safe requests with timeout
 
@@ -58,7 +64,26 @@ Only use on sites you have permission to test, such as bug bounty programs.
 ## Author
 GitHub: https://github.com/nivrito-dev
 
+## Reports
+Full Scan (09) produces ONE combined report:
+- `*_client.html` - polished 100% English report for the client
+- `*_learn.md` - Bangla-English learning report for the owner
+Every finding has severity + confidence (high/medium/low), evidence and fix.
+Risk score is capped per severity so spam findings cannot distort the grade.
+Reports are saved in `reports/`; copy the client file to Download to share it.
+
+## Accuracy
+- Subdomains verified via crt.sh + certspotter + DNS resolve
+- Soft-404 detection by response similarity, not body length
+- Open redirect checks the Location host, not substrings
+- Duplicate/spam findings are capped automatically
+
 ## Changelog
+### v8.0
+- Combined Full Scan report (English client HTML + Bangla learning MD)
+- Confidence (high/medium/low) on every finding
+- Second-source subdomain verification, similarity soft-404, capped risk score
+- Sectors 25-30: Port Scan, JS Secrets, Takeover, Recovery, Deep Probe, CMS
 ### v7.0
 - [12] SSL Checker, [13] Robots/Sitemap, [14] Cookie Checker
 - [15] CORS Checker, [16] HTTP Methods, [17] Sensitive Files
