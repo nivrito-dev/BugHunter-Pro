@@ -12,17 +12,21 @@ class Finding:
     target: str
     evidence: str = ""
     recommendation: str = ""
+    confidence: str = "medium"
     def __post_init__(self):
         self.severity = self.severity.lower()
         if self.severity not in SEVERITIES:
             raise ValueError("Bad severity: " + self.severity)
+        self.confidence = self.confidence.lower()
+        if self.confidence not in ("high", "medium", "low"):
+            raise ValueError("Bad confidence: " + self.confidence)
 
 @dataclass
 class Report:
     target: str
     findings: list = field(default_factory=list)
     created: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    def add(self, title, severity, evidence="", recommendation=""):
+    def add(self, title, severity, evidence="", recommendation="", confidence=None):
         for old_f in self.findings:
             if old_f.title == title and old_f.evidence == evidence:
                 return old_f
@@ -30,7 +34,10 @@ class Report:
             return self.findings[0]
         if sum(1 for f in self.findings if f.title == title) >= 5:
             return self.findings[0]
-        f = Finding(title, severity, self.target, evidence, recommendation)
+        if confidence is None:
+            t = title.lower()
+            confidence = "high" if t.startswith(("missing", "no ")) or "not enabled" in t or "disclosure" in t else "medium"
+        f = Finding(title, severity, self.target, evidence, recommendation, confidence)
         self.findings.append(f)
         return f
     def summary(self):
@@ -59,6 +66,7 @@ class Report:
                  "Summary: " + ", ".join(f"{k}={v}" for k, v in self.summary().items() if v), ""]
         for f in sorted(self.findings, key=lambda x: SEVERITIES.index(x.severity)):
             lines += [f"## [{f.severity.upper()}] {f.title}",
+                      f"- Confidence: {f.confidence}",
                       f"- Evidence: {f.evidence or 'n/a'}",
                       f"- Fix: {f.recommendation or 'n/a'}", ""]
         with open(base + ".md", "w") as fh:
@@ -70,6 +78,7 @@ class Report:
             c = colors[f.severity]
             rows += (f'<div class="card" style="border-left:5px solid {c}">'
                      f'<h3 style="color:{c}">[{f.severity.upper()}] {html.escape(f.title)}</h3>'
+                     f'<p><b>Confidence:</b> {f.confidence}</p>'
                      f'<p><b>Evidence:</b> {html.escape(f.evidence or "n/a")}</p>'
                      f'<p><b>Fix:</b> {html.escape(f.recommendation or "n/a")}</p></div>')
         if not rows:
@@ -124,6 +133,7 @@ class Report:
                 if k in f.title.lower():
                     tip = v; break
             learn += [f"## [{f.severity.upper()}] {f.title}",
+                      f"- Confidence: {f.confidence} (high mane nishchit, low mane sondeho)",
                       f"- Evidence: {f.evidence or 'n/a'}",
                       f"- Bujhiye boli: {tip}",
                       f"- Fix: {f.recommendation or 'n/a'}", ""]
