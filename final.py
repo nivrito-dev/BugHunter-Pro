@@ -13,7 +13,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","CORS Check",W),("20","Cookie Security",W),("21","Open Redirect",W),("22","HTTP Methods",W),("23","Directory Listing",W),("24","Robots Secrets",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -62,17 +62,41 @@ def s1(d):
  except: cen("[-] IP nai",R)
 def s2(d):
  sector("02","DNSSEC")
+ rep=Report(d)
  try:
-  dns.resolver.resolve(d,'DNSKEY');cen("[+] DNSSEC ON",G)
- except: cen("[!] DNSSEC OFF",R)
+  r=requests.get("https://dns.google/resolve",params={"name":d,"type":"DNSKEY"},timeout=8)
+  data=r.json()
+  if data.get("Answer"):
+   cen("[+] DNSSEC ON (DNSKEY ache)",G)
+   cen("[+] AD flag: "+str(data.get("AD")),G if data.get("AD") else Y)
+  else:
+   cen("[!] DNSSEC OFF (DNSKEY nai)",R)
+   rep.add("DNSSEC not enabled","low","No DNSKEY record via DoH","Enable DNSSEC signing")
+ except Exception as e: cen("[-] DNSSEC fail: "+str(e)[:50],R)
+ j,m=rep.save(); cen("Report: "+m,G)
 def s3(d):
  sector("03","SUBDOMAIN")
- try:
-  r=requests.get("https://crt.sh/?q=%25."+d+"&output=json",timeout=15)
-  subs=set(e['name_value'] for e in r.json())
-  cen("[+] Paoya geche: "+str(len(subs)),G)
-  for s in list(subs)[:15]: cen("- "+s,C)
- except: cen("[-] Pawa jay nai",R)
+ rep=Report(d)
+ subs=set()
+ for attempt in range(2):
+  try:
+   r=requests.get("https://crt.sh/?q=%25."+d+"&output=json",timeout=30,headers={"User-Agent":"Mozilla/5.0 BugHunter-Pro"})
+   if r.status_code==200:
+    for e in r.json():
+     for name in e["name_value"].splitlines():
+      name=name.strip().lower().lstrip("*.")
+      if name.endswith(d): subs.add(name)
+    break
+   cen("[*] crt.sh status "+str(r.status_code)+", abar try...",Y)
+  except Exception as e:
+   cen("[*] Try "+str(attempt+1)+" fail: "+str(e)[:40],Y)
+ if subs:
+  cen("[+] Paoya geche: "+str(len(subs))+" ta subdomain",G)
+  for s in sorted(subs)[:20]: cen("- "+s,C)
+  rep.add("Subdomains discovered","info",", ".join(sorted(subs)[:50]),"Review for takeover / staging exposure")
+ else:
+  cen("[-] Subdomain pawa jay nai",R)
+ j,m=rep.save(); cen("Report: "+m,G)
 from core.report import Report
 from core.http_client import SafeClient
 def s4(d):
@@ -88,39 +112,83 @@ def s4(d):
  except: cen("[-] Site khule na",R)
 def s5(d):
  sector("05","SERVER")
+ rep=Report(d)
  try:
   r=SafeClient(d).get("https://"+d)
-  cen("Server: "+r.headers.get("Server","Hidden"),Y)
-  cen("Powered: "+r.headers.get("X-Powered-By","Hidden"),Y)
+  srv=r.headers.get("Server","Hidden")
+  powr=r.headers.get("X-Powered-By","Hidden")
+  cen("Server: "+srv,Y)
+  cen("Powered: "+powr,Y)
+  if any(c.isdigit() for c in srv):
+   cen("[!] Server version fash hocche",R)
+   rep.add("Server version disclosure","low",srv,"Hide server version header")
+  if powr!="Hidden":
+   cen("[!] X-Powered-By fash hocche",R)
+   rep.add("X-Powered-By disclosure","low",powr,"Remove X-Powered-By header")
   if "Index of /" in r.text: cen("[!] Directory Listing ON",R)
   else: cen("[+] Directory Listing OFF",G)
- except: cen("[-] Error",R)
-def s6(d):
- sector("06","DATABASE")
- rep=Report(d)
- for p in ["/.env","/config.php","/backup.sql","/robots.txt"]:
-  try:
-   r=SafeClient(d).head("https://"+d+p)
-   cen(p+" -> "+str(r.status_code),R if r.status_code==200 else G)
-   if r.status_code==200 and p!="/robots.txt": rep.add("Sensitive file exposed: "+p,"high","HEAD "+p+" returned 200","Remove or block "+p)
-  except: cen(p+" -> error",Y)
+ except Exception as e: cen("[-] Error: "+str(e)[:40],R)
  j,m=rep.save(); cen("Report: "+m,G)
- cen("200 mane file khola ache, report koro",Y)
-def s7(d):
- sector("07","BROKEN")
- for p in ["/admin","/dashboard","/login"]:
+def s6(d):
+ sector("06","DATABASE EXPOSURE")
+ rep=Report(d)
+ paths=["/phpmyadmin/","/pma/","/adminer.php","/adminer/","/db.sql","/database.sql","/dump.sql","/backup.sql","/mysql.sql","/.my.cnf","/mongoadmin/","/dbadmin/"]
+ for p in paths:
   try:
-   r=SafeClient(d).head("https://"+d+p)
-   cen(p+" -> "+str(r.status_code),Y)
-  except: cen(p+" -> error",Y)
- cen("[ ] Login chara admin khole kina nije dekho",P)
- cen("[ ] Onner ID diye dhoka jay kina dekho",P)
+   r=requests.get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+   if r.status_code==200:
+    body=r.text.lower()
+    if any(k in body for k in ("phpmyadmin","adminer","insert into","create table")) or p.endswith(".sql"):
+     cen("[!] "+p+" khola ache!",R)
+     rep.add("Database exposure "+p,"critical","200 "+r.text[:80],"Remove/block "+p+" immediately")
+    else:
+     cen("[*] "+p+" -> 200 (check koro)",Y)
+   elif r.status_code in (401,403):
+    cen("[+] "+p+" -> "+str(r.status_code)+" protected",G)
+   else:
+    cen("[-] "+p+" -> "+str(r.status_code),W)
+  except Exception: cen("[-] "+p+" fail",Y)
+ j,m=rep.save(); cen("Report: "+m,G)
+def s7(d):
+ sector("07","BROKEN ACCESS")
+ rep=Report(d)
+ paths=["/admin","/admin/","/dashboard","/wp-admin/","/administrator/","/cpanel","/phpmyadmin/","/manager/html"]
+ for p in paths:
+  try:
+   r=requests.get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+   loc=r.headers.get("Location","")
+   if r.status_code==200:
+    body=r.text.lower()
+    if any(k in body for k in ("logout","dashboard","welcome, admin","control panel")) and "login" not in body[:2000]:
+     cen("[!] "+p+" login charai khule!",R)
+     rep.add("Admin panel accessible without auth "+p,"high","200 with dashboard content","Require authentication")
+    else:
+     cen("[*] "+p+" -> 200 (login page hote pare)",Y)
+   elif r.status_code in (301,302,303,307,308):
+    cen("[+] "+p+" -> redirect: "+loc[:45],G)
+   elif r.status_code in (401,403):
+    cen("[+] "+p+" -> "+str(r.status_code)+" protected",G)
+   else:
+    cen("[-] "+p+" -> "+str(r.status_code),W)
+  except Exception as e: cen("[-] "+p+" fail",Y)
+ j,m=rep.save(); cen("Report: "+m,G)
 def s8(d):
  sector("08","APP / API")
- cen("App er API domain diye scan hocche",C)
- s4(d);s5(d)
- cen("[ ] Login chara API data dey kina dekho",P)
- cen("[ ] API Key fash hocche kina dekho",P)
+ rep=Report(d)
+ paths=["/api","/api/","/api/v1","/api/users","/api/user","/graphql","/swagger.json","/openapi.json","/api/docs","/.well-known/openid-configuration"]
+ for p in paths:
+  try:
+   r=requests.get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro","Accept":"application/json"},allow_redirects=False)
+   ct=r.headers.get("Content-Type","")
+   if r.status_code==200:
+    cen("[!] "+p+" -> 200 ("+ct[:30]+")",R if "json" in ct else Y)
+    rep.add("API endpoint exposed "+p,"medium" if "json" in ct else "low","200 "+ct+" "+r.text[:100],"Require auth if data is private")
+   elif r.status_code in (401,403):
+    cen("[+] "+p+" -> "+str(r.status_code)+" auth lagbe",G)
+   else:
+    cen("[-] "+p+" -> "+str(r.status_code),W)
+  except Exception: cen("[-] "+p+" fail",Y)
+ j,m=rep.save(); cen("Report: "+m,G)
 def s9(d):
  sector("12","SSL CHECKER")
  rep=Report(d)
@@ -163,11 +231,12 @@ def s14(d):
  rep=Report(d)
  try:
   r=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"})
-  raw=r.headers.get("Set-Cookie","")
+  raw_list=r.raw.headers.getlist("Set-Cookie") if hasattr(r.raw.headers,"getlist") else []
+  raw="\n".join(raw_list)
   if not raw:
    cen("[-] Kono cookie set kore nai",Y)
   else:
-   cookies=[c.strip() for c in raw.split(", ") if "=" in c.split(";")[0]]
+   cookies=raw_list
    cen(str(len(cookies))+" ta cookie paowa geche",W)
    for c in cookies:
     name=c.split("=")[0].strip()
@@ -278,46 +347,41 @@ def s18(d):
  except Exception as e: cen("[-] Email check fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
 def s19(d):
- sector("19","CORS CHECK")
+ sector("19","HOST HEADER INJECTION")
  rep=Report(d)
- evil="https://evil.example.com"
- for scheme in ("https","http"):
-  try:
-   r=requests.get(scheme+"://"+d,headers={"Origin":evil,"User-Agent":"BugHunter-Pro"},timeout=8,allow_redirects=False)
-   acao=r.headers.get("Access-Control-Allow-Origin","")
-   acac=r.headers.get("Access-Control-Allow-Credentials","")
-   if acao==evil:
-    cen("[!] "+scheme+": Origin reflect kore!",R)
-    sev="critical" if acac.lower()=="true" else "high"
-    rep.add("CORS reflects arbitrary origin",sev,scheme+" ACAO="+acao+" ACAC="+acac,"Whitelist trusted origins only")
-   elif acao=="*":
-    cen("[*] "+scheme+": ACAO * (wildcard)",Y)
-    if acac.lower()=="true":
-     rep.add("CORS wildcard with credentials","high",scheme+" ACAO=* ACAC=true","Never combine * with credentials")
-   elif acao:
-    cen("[+] "+scheme+": ACAO fixed: "+acao[:50],G)
-   else:
-    cen("[+] "+scheme+": CORS header nai, safe",G)
-  except Exception as e: cen("[-] "+scheme+" fail: "+str(e)[:40],R)
+ evil="evil.example.com"
+ try:
+  r=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","Host":evil},allow_redirects=False)
+  loc=r.headers.get("Location","")
+  cen("[*] Status: "+str(r.status_code),W)
+  if evil in loc:
+   cen("[!] Redirect e evil host: "+loc[:60],R)
+   rep.add("Host header injection in redirect","high","Location: "+loc,"Validate Host header against whitelist")
+  elif evil in r.text:
+   cen("[!] Page body te evil host reflect hoise",R)
+   rep.add("Host header reflected in body","medium","evil host in response body","Validate Host header")
+  else:
+   cen("[+] Host header reflect hoy nai",G)
+ except Exception as e: cen("[-] Host check fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
 def s20(d):
- sector("20","COOKIE SECURITY")
+ sector("20","CACHE SECURITY")
  rep=Report(d)
  try:
-  r=requests.get("https://"+d,headers={"User-Agent":"BugHunter-Pro"},timeout=8)
-  raw=r.raw.headers.getlist("Set-Cookie") if hasattr(r.raw.headers,"getlist") else []
-  if not raw and "Set-Cookie" in r.headers: raw=[r.headers["Set-Cookie"]]
-  if not raw: cen("[*] Kono cookie set kore nai",Y)
-  for c in raw:
-   name=c.split("=")[0].strip()
-   low=c.lower()
-   missing=[f for f in ("httponly","secure","samesite") if f not in low]
-   if missing:
-    cen("[!] "+name+": missing "+", ".join(missing),R)
-    rep.add("Cookie missing flags: "+name,"medium",c[:120],"Add HttpOnly, Secure, SameSite")
-   else:
-    cen("[+] "+name+": sob flag ache",G)
- except Exception as e: cen("[-] Cookie check fail: "+str(e)[:50],R)
+  r=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"})
+  cc=r.headers.get("Cache-Control","")
+  cen("[*] Cache-Control: "+(cc or "header nai"),Y)
+  cen("[*] Pragma: "+(r.headers.get("Pragma") or "nai"),Y)
+  has_cookie="Set-Cookie" in r.headers
+  if has_cookie and "no-store" not in cc.lower() and "private" not in cc.lower():
+   cen("[!] Cookie ache kintu cache no-store/private nai",R)
+   rep.add("Sensitive response may be cached","medium","Set-Cookie with Cache-Control: "+(cc or "none"),"Add Cache-Control: no-store, private")
+  elif not cc:
+   cen("[*] Cache-Control nai, browser guess korbe",Y)
+   rep.add("Missing Cache-Control","low","No Cache-Control header","Set explicit Cache-Control")
+  else:
+   cen("[+] Cache setting thik ache",G)
+ except Exception as e: cen("[-] Cache check fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
 def s21(d):
  sector("21","OPEN REDIRECT")
@@ -336,23 +400,23 @@ def s21(d):
  if not found: cen("[+] Open redirect pawa jay nai",G)
  j,m=rep.save(); cen("Report: "+m,G)
 def s22(d):
- sector("22","HTTP METHODS")
+ sector("22","HTTPS REDIRECT")
  rep=Report(d)
  try:
-  r=requests.options("https://"+d,headers={"User-Agent":"BugHunter-Pro"},timeout=8)
-  allow=r.headers.get("Allow","")
-  cen("[*] Allow: "+(allow or "header nai"),Y)
-  for m in ("TRACE","PUT","DELETE","CONNECT"):
-   if m in allow.upper():
-    cen("[!] "+m+" method chalu!",R)
-    rep.add("Dangerous HTTP method "+m,"medium","Allow: "+allow,"Disable "+m)
-  r2=requests.request("TRACE","https://"+d,headers={"User-Agent":"BugHunter-Pro","X-Test":"bughunter"},timeout=8)
-  if r2.status_code==200 and "bughunter" in r2.text:
-   cen("[!] TRACE kaj kore, XST possible!",R)
-   rep.add("TRACE enabled (XST)","medium","TRACE echoed header","Disable TRACE method")
+  r=requests.get("http://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+  loc=r.headers.get("Location","")
+  cen("[*] HTTP status: "+str(r.status_code),W)
+  if r.status_code in (301,302,303,307,308) and loc.startswith("https://"):
+   cen("[+] HTTPS e redirect kore: "+loc[:50],G)
+   if r.status_code in (302,303,307):
+    cen("[*] Temporary redirect, 301/308 hole valo",Y)
+    rep.add("HTTP redirect not permanent","low",str(r.status_code)+" to "+loc,"Use 301 or 308")
+  elif r.status_code==200:
+   cen("[!] HTTP tei page khule, HTTPS force kore na!",R)
+   rep.add("No HTTPS redirect","medium","http:// returned 200","Redirect all HTTP to HTTPS")
   else:
-   cen("[+] TRACE bondho ("+str(r2.status_code)+")",G)
- except Exception as e: cen("[-] Methods fail: "+str(e)[:50],R)
+   cen("[*] Onno response: "+str(r.status_code)+" "+loc[:40],Y)
+ except Exception as e: cen("[-] Redirect check fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
 def s23(d):
  sector("23","DIRECTORY LISTING")
@@ -434,7 +498,7 @@ while True:
   elif ch=="23": s23(d)
   elif ch=="24": s24(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24]: f(d)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24]: f(d)
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")

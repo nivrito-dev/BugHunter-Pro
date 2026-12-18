@@ -24,10 +24,10 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [16] HTTP Methods - TRACE, PUT, DELETE detection
 - [17] Sensitive Files - .env, .git/config exposure
 - [18] Email Security - SPF, DMARC via DNS-over-HTTPS
-- [19] CORS Check - origin reflection, wildcard + credentials
-- [20] Cookie Security - HttpOnly, Secure, SameSite flags
+- [19] Host Header Injection - evil Host reflection
+- [20] Cache Security - sensitive response caching
 - [21] Open Redirect - common redirect parameters
-- [22] HTTP Methods - TRACE, PUT, DELETE detection
+- [22] HTTPS Redirect - HTTP to HTTPS enforcement
 - [23] Directory Listing - autoindex exposure
 - [24] Robots Secrets - sensitive Disallow paths
 - Scope Guard - no requests outside the allowed scope
