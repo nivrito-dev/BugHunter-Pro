@@ -17,7 +17,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v8.3 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v8.4 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -36,7 +36,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v8.3",C)
+ cen("HUNTER-PRO v8.4",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -158,6 +158,7 @@ def s3(d):
   cen("[-] Subdomain pawa jay nai",R); mark_missing(d,"subdomains")
  j,m=rep.save(); cen("Report: "+m,G)
 from core.report import Report
+from core.parsers import parse_cookie, spf_issues, dmarc_issues
 from core.http_client import SafeClient
 def s4(d):
  sector("04","HEADERS")
@@ -310,14 +311,15 @@ def s14(d):
    cookies=raw_list
    cen(str(len(cookies))+" ta cookie paowa geche",W)
    for c in cookies:
-    name=c.split("=")[0].strip()
-    low=c.lower()
+    pc=parse_cookie(c); name=pc["name"]
     flags=[]
     for flag,sev in [("secure","medium"),("httponly","medium"),("samesite","low")]:
-     if flag in low: flags.append(flag+"=YES")
+     if pc[flag]: flags.append(flag+"=YES")
      else:
       flags.append(flag+"=NO")
       rep.add("Cookie missing "+flag,sev,name,"Set "+flag+" flag on cookie "+name)
+    if pc["samesite"]=="none" and not pc["secure"]:
+     rep.add("Cookie SameSite=None without Secure","medium",name,"Add Secure or use Lax")
     cen(name[:30]+" -> "+" ".join(flags),G if "NO" not in " ".join(flags) else R)
  except Exception as e: cen("[-] Cookie check fail: "+str(e)[:50],R); mark_missing(d,"cookie")
  j,m=rep.save(); cen("Report: "+m,G)
@@ -402,25 +404,14 @@ def s18(d):
   txts=txt_lookup(d)
   if False:
    pass
-  spf=[t for t in txts if t.lower().startswith("v=spf1")]
-  if spf:
-   cen("[+] SPF ache: "+spf[0][:70],G)
-   if "+all" in spf[0]:
-    cen("[!] SPF +all, keu mail pathate parbe!",R)
-    rep.add("SPF +all allows anyone","high",spf[0],"Use -all or ~all")
-  else:
-   cen("[-] SPF nai!",R)
-   rep.add("Missing SPF record","medium","No v=spf1 TXT","Add SPF record")
-  dmarc=txt_lookup("_dmarc."+d)
-  dm=[t for t in dmarc if "v=dmarc1" in t.lower()]
-  if dm:
-   cen("[+] DMARC ache: "+dm[0][:70],G)
-   if "p=none" in dm[0].lower():
-    cen("[*] DMARC p=none, sudhu monitoring",Y)
-    rep.add("DMARC policy none","low",dm[0],"Move to p=quarantine or p=reject")
-  else:
-   cen("[-] DMARC nai!",R)
-   rep.add("Missing DMARC record","medium","No _dmarc TXT","Add DMARC record")
+  si=spf_issues(txts)
+  for title,sev,ev in si:
+   cen("[!] "+title,R); rep.add(title,sev,ev,"Fix SPF record")
+  if not si: cen("[+] SPF thik ache",G)
+  di=dmarc_issues(txt_lookup("_dmarc."+d))
+  for title,sev,ev in di:
+   cen("[!] "+title,Y); rep.add(title,sev,ev,"Fix DMARC record")
+  if not di: cen("[+] DMARC thik ache",G)
  except Exception as e: cen("[-] Email check fail: "+str(e)[:50],R); mark_missing(d,"email")
  j,m=rep.save(); cen("Report: "+m,G)
 def s19(d):
@@ -869,7 +860,7 @@ SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v8.3")
+  print("BugHunter-Pro v8.4")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
@@ -877,7 +868,7 @@ if len(sys.argv)>1:
   print("  python3 final.py --version")
   print("Sectors:", ", ".join(sorted(SECTORS)), "+ 09=full")
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v8.3")
+  print("BugHunter-Pro v8.4")
  else:
   domain=None; sec=None; full=False; i=0
   while i<len(args):
@@ -901,7 +892,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v8.3 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v8.4 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):
