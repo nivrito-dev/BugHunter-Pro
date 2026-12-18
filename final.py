@@ -75,11 +75,21 @@ def req_get(url, **kw):
 def baseline_404(d):
  try:
   r=requests.get("https://"+d+"/bh-pro-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
-  return r.status_code, len(r.text)
+  return r.status_code, len(r.text), r.text[:6000]
  except Exception:
-  return 0, 0
-def is_soft404(status, body_len, base):
- return base[0]==200 and status==200 and abs(body_len-base[1])<200
+  return 0, 0, ""
+def _norm(t):
+ import re
+ return re.sub(r"\s+", " ", re.sub(r"[0-9a-f]{8,}", "X", t.lower()))[:6000]
+def is_soft404(status, body, base):
+ if not (base[0]==200 and status==200):
+  return False
+ if isinstance(body, int):
+  return abs(body-base[1])<200
+ if len(base) > 2 and base[2]:
+  import difflib
+  return difflib.SequenceMatcher(None, _norm(body), _norm(base[2])).ratio() > 0.85
+ return abs(len(body)-base[1])<200
 def s1(d):
  sector("01","NETWORK")
  try:
@@ -186,11 +196,11 @@ def s6(d):
    r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
    if r.status_code==200:
     body=r.text.lower()
-    if (any(k in body for k in ("phpmyadmin","adminer","insert into","create table","-- mysql dump")) and not is_soft404(200,len(r.text),base)):
+    if (any(k in body for k in ("phpmyadmin","adminer","insert into","create table","-- mysql dump")) and not is_soft404(200,r.text,base)):
      cen("[!] "+p+" khola ache!",R)
      rep.add("Database exposure "+p,"critical","200 "+r.text[:80],"Remove/block "+p+" immediately")
     else:
-     cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(200,len(r.text),base) else "[*] "+p+" -> 200 (check koro)",Y)
+     cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(200,r.text,base) else "[*] "+p+" -> 200 (check koro)",Y)
    elif r.status_code in (401,403):
     cen("[+] "+p+" -> "+str(r.status_code)+" protected",G)
    else:
@@ -209,11 +219,11 @@ def s7(d):
    loc=r.headers.get("Location","")
    if r.status_code==200:
     body=r.text.lower()
-    if any(k in body for k in ("logout","welcome, admin")) and "login" not in body[:2000] and not is_soft404(200,len(r.text),base):
+    if any(k in body for k in ("logout","welcome, admin")) and "login" not in body[:2000] and not is_soft404(200,r.text,base):
      cen("[!] "+p+" login charai khule!",R)
      rep.add("Admin panel accessible without auth "+p,"high","200 with dashboard content","Require authentication")
     else:
-     cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(200,len(r.text),base) else "[*] "+p+" -> 200 (login page hote pare)",Y)
+     cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(200,r.text,base) else "[*] "+p+" -> 200 (login page hote pare)",Y)
    elif r.status_code in (301,302,303,307,308):
     cen("[+] "+p+" -> redirect: "+loc[:45],G)
    elif r.status_code in (401,403):
@@ -234,7 +244,7 @@ def s8(d):
    ct=r.headers.get("Content-Type","")
    if r.status_code==200 and base[0]==200 and "json" not in ct and "html" in ct:
     cen("[*] "+p+" -> 200 HTML page (docs hote pare, API na)",Y)
-   elif r.status_code==200 and is_soft404(200,len(r.text),base) and "json" not in ct:
+   elif r.status_code==200 and is_soft404(200,r.text,base) and "json" not in ct:
     cen("[*] "+p+" -> 200 (soft-404, asol na)",Y)
    elif r.status_code==200:
     cen("[!] "+p+" -> 200 ("+ct[:30]+")",R if "json" in ct else Y)

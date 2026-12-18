@@ -22,7 +22,7 @@ positives/negatives step by step.
 - [~] Phase 3: Rate-limit (429) detection done; WAF fingerprint pending
 - [x] Phase 4: Confidence on every finding (high/medium/low, auto + explicit, shown in all reports)
 - [x] Phase 5: Second-source verification (crt.sh + certspotter + DNS resolve, sector 03)
-- [ ] Phase 6: Response similarity hashing instead of body-length compare
+- [x] Phase 6: Response similarity (normalized difflib ratio) instead of body-length compare
 
 ## Future sectors (ideas)
 - [x] Port scan sector 25 (21 common ports, threaded)
