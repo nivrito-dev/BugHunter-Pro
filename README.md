@@ -1,21 +1,24 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v5.0
+# BugHunter-Pro v6
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
 ![Screenshot](screenshot.jpg)
 
 ## Features
-- IP Geolocation + ASN
-- Reverse IP Lookup
-- Subdomain Finder (crt.sh)
-- Email Security (SPF / DMARC)
-- WAF + Security Headers Checker
-- SSL Checker
-- Wayback + Robots/Sitemap
-- Full Scan with Security Score (A-F)
-- HTML Report Generator
+- [01] Network & IP - geolocation, ASN, reverse IP
+- [02] DNSSEC Check
+- [03] Subdomain Finder (crt.sh)
+- [04] Security Headers Checker
+- [05] Email Security (SPF / DMARC)
+- [06] Sensitive Files & Database Check
+- [07] Wayback + Robots/Sitemap
+- [08] WAF + Security Score
+- [09] Full Scan - all sectors together
+- [10] Reports - findings saved as JSON + Markdown
+- Scope Guard - no requests outside the allowed scope
+- SafeClient - safe requests with timeout
 
 ## Installation
     pkg install python -y
@@ -24,12 +27,20 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
     cd BugHunter-Pro
     python final.py
 
+## Tests
+    python3 -m unittest discover tests
+
+## Roadmap
+- [x] Report system (JSON + Markdown)
+- [x] Scope Guard + SafeClient
+- [x] Full Scan
+- [x] Professional boxed menu UI
+- [ ] SSL Certificate Checker
+- [ ] HTML Report Generator
+- [ ] More sectors
+
+## Rules
+Only use on sites you have permission to test, such as bug bounty programs.
+
 ## Author
 GitHub: https://github.com/nivrito-dev
-
-### New Update
-- [09] Full Scan - all sectors together
-- [10] Reports - findings saved as JSON + Markdown
-- Scope Guard - no requests outside allowed scope
-- SafeClient - safe requests with timeout
-- Tests: python3 -m unittest discover tests
