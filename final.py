@@ -13,7 +13,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -515,7 +515,44 @@ def s25(d):
    else:
     cen("[-] "+str(p)+"/tcp closed ("+ports[p]+")",W)
  j,m=rep.save(); cen("Report: "+m,G)
-SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25}
+def s26(d):
+ sector("26","JS SECRET SCANNER")
+ rep=Report(d)
+ import re
+ from urllib.parse import urljoin
+ patterns=[
+  ("AWS Access Key", r"AKIA[0-9A-Z]{16}", "critical"),
+  ("Google API Key", r"AIza[0-9A-Za-z_-]{35}", "high"),
+  ("Private Key", r"-----BEGIN (?:RSA |EC )?PRIVATE KEY-----", "critical"),
+  ("JWT Token", r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}", "medium"),
+  ("Generic API Key", r"(?i)(?:api[_-]?key|secret|token)['\"]?\s*[:=]\s*['\"]([A-Za-z0-9_-]{20,})['\"]", "medium"),
+ ]
+ try:
+  r=req_get("https://"+d)
+  scripts=re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', r.text)
+  links=re.findall(r'<link[^>]+href=["\']([^"\']+\.js[^"\']*)["\']', r.text)
+  urls=[urljoin("https://"+d+"/", s) for s in scripts+links]
+  urls=list(dict.fromkeys(urls))[:15]
+  cen("[*] "+str(len(urls))+" ta JS file + inline scan hobe",W)
+  found=0
+  for u in urls+["inline"]:
+   try:
+    js=r.text if u=="inline" else req_get(u).text
+    for name,pat,sev in patterns:
+     for m in re.finditer(pat, js):
+      val=m.group(0)
+      masked=val[:6]+"****"+val[-4:] if len(val)>12 else "****"
+      cen("[!] "+name+": "+masked+" ("+u.split("/")[-1][:30]+")",R)
+      rep.add(name+" in JS",sev,masked+" in "+u,"Rotate the secret and move it server-side")
+      found+=1
+   except Exception:
+    cen("[-] JS load fail: "+u.split("/")[-1][:30],Y)
+  if not found:
+   cen("[+] Kono secret pawa jay nai",G)
+ except Exception as e:
+  cen("[-] JS scan fail: "+str(e)[:50],R)
+ j,m=rep.save(); cen("Report: "+m,G)
+SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26}
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
@@ -540,7 +577,7 @@ if len(sys.argv)>1:
    else: i+=1
   if domain and (full or sec=="09"):
    d=dom(domain)
-   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25]:
+   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26]:
     f(d)
   elif domain and sec and sec.zfill(2) in SECTORS:
    SECTORS[sec.zfill(2)](dom(domain))
@@ -551,11 +588,11 @@ while True:
  banner()
  ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v7.0 - 22 scan sectors + Full Scan, Report, About (25 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v7.0 - 23 scan sectors + Full Scan, Report, About (26 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -579,8 +616,9 @@ while True:
   elif ch=="23": s23(d)
   elif ch=="24": s24(d)
   elif ch=="25": s25(d)
+  elif ch=="26": s26(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25]: f(d)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26]: f(d)
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")

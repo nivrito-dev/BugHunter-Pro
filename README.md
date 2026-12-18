@@ -74,3 +74,4 @@ python3 final.py --version
 ## Roadmap
 See [ROADMAP.md](ROADMAP.md) for status and the accuracy plan.
 - [25] Port Scan - 21 common ports, risky port alerts
+- [26] JS Secret Scanner - API keys/JWT in JS files (masked in reports)
