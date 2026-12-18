@@ -32,3 +32,5 @@ positives/negatives step by step.
 - [x] Deep probe sector 29 (XSS/SQLi/SSTI/LFI/DOM, read-only)
 - [x] CMS detection sector 30
 - [x] Dual reports: English client HTML + Bangla-mix learning MD
+- [x] Risk score + grade (A-F) in all reports
+- [x] Duplicate findings removed automatically

@@ -23,22 +23,33 @@ class Report:
     findings: list = field(default_factory=list)
     created: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     def add(self, title, severity, evidence="", recommendation=""):
+        for old_f in self.findings:
+            if old_f.title == title and old_f.evidence == evidence:
+                return old_f
         f = Finding(title, severity, self.target, evidence, recommendation)
         self.findings.append(f)
         return f
     def summary(self):
         return {s: sum(1 for f in self.findings if f.severity == s) for s in SEVERITIES}
+    def score(self):
+        w = {"critical": 25, "high": 15, "medium": 7, "low": 3, "info": 0}
+        s = max(0, 100 - sum(w[f.severity] for f in self.findings))
+        g = "A" if s >= 90 else "B" if s >= 75 else "C" if s >= 60 else "D" if s >= 40 else "F"
+        return s, g
     def save(self, folder="reports"):
         os.makedirs(folder, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         base = os.path.join(folder, f"{self.target}_{stamp}")
+        _score, _grade = self.score()
         data = {"target": self.target, "created": self.created,
+                "risk_score": _score, "grade": _grade,
                 "summary": self.summary(),
                 "findings": [asdict(f) for f in self.findings]}
         with open(base + ".json", "w") as fh:
             json.dump(data, fh, indent=2)
         lines = [f"# BugHunter-Pro Report: {self.target}", "",
                  f"Created: {self.created}", "",
+                 f"Risk Score: {_score}/100 (Grade {_grade})",
                  "Summary: " + ", ".join(f"{k}={v}" for k, v in self.summary().items() if v), ""]
         for f in sorted(self.findings, key=lambda x: SEVERITIES.index(x.severity)):
             lines += [f"## [{f.severity.upper()}] {f.title}",
@@ -67,6 +78,7 @@ class Report:
 .badge{{color:#000;border-radius:12px;padding:2px 10px;margin-right:6px;font-weight:bold}}</style>
 </head><body><h1>BugHunter-Pro Report</h1>
 <p><b>Target:</b> {html.escape(self.target)}<br><b>Created:</b> {self.created}</p>
+<p style="font-size:28px"><b>Risk Score: {_score}/100 &nbsp; Grade {_grade}</b></p>
 <p>{summary}</p>{rows}</body></html>"""
         with open(base + ".html", "w") as fh:
             fh.write(page)
@@ -98,6 +110,7 @@ class Report:
             ("listing", "Directory listing e file er talika dekha jay, lukano file beriye pore."),
         ]
         learn = [f"# Learning Report (amar jonno): {self.target}", "",
+                 f"Risk Score: {_score}/100, Grade {_grade}. 90+ mane A (bhalo), 40 er niche F (khub bipod).", "",
                  "Protita finding: ki, keno bipod, hacker kivabe kaj e lagay, fix ki.", ""]
         for f in sorted(self.findings, key=lambda x: SEVERITIES.index(x.severity)):
             tip = "General hardening issue. Evidence dekhe bujho, fix follow koro."
