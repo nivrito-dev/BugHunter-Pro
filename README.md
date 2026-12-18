@@ -17,6 +17,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [08] App / API Sector
 - [09] Full Scan - all sectors together
 - [10] Reports - findings saved as JSON + Markdown
+- [12] SSL Checker - protocol, issuer, expiry
 - Scope Guard - no requests outside the allowed scope
 - SafeClient - safe requests with timeout
 
@@ -35,7 +36,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [x] Scope Guard + SafeClient
 - [x] Full Scan
 - [x] Professional boxed menu UI
-- [ ] SSL Certificate Checker
+- [x] SSL Certificate Checker
 - [ ] HTML Report Generator
 - [ ] More sectors
 

@@ -1,4 +1,5 @@
-import requests,socket,dns.resolver,os,shutil
+import requests,socket,dns.resolver,os,shutil,ssl
+from datetime import datetime,timezone
 R="\033[91m";G="\033[92m";Y="\033[93m";C="\033[96m";P="\033[95m";W="\033[97m";X="\033[0m"
 def cen(t,col=""):
  w=shutil.get_terminal_size().columns
@@ -10,7 +11,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -118,6 +119,24 @@ def s8(d):
  s4(d);s5(d)
  cen("[ ] Login chara API data dey kina dekho",P)
  cen("[ ] API Key fash hocche kina dekho",P)
+def s9(d):
+ sector("12","SSL CHECKER")
+ rep=Report(d)
+ try:
+  ctx=ssl.create_default_context()
+  with socket.create_connection((d,443),timeout=5) as sock:
+   with ctx.wrap_socket(sock,server_hostname=d) as ss:
+    cert=ss.getpeercert(); proto=ss.version()
+  exp=datetime.strptime(cert["notAfter"],"%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+  days=(exp-datetime.now(timezone.utc)).days
+  issuer=dict(x[0] for x in cert.get("issuer",[])).get("organizationName","?")
+  cen("Protocol: "+str(proto),W)
+  cen("Issuer: "+issuer,W)
+  cen("Expires: "+exp.strftime("%Y-%m-%d")+" ("+str(days)+" din baki)",G if days>30 else R)
+  if days<0: rep.add("SSL expired","high",str(days)+" days","Renew certificate now")
+  elif days<30: rep.add("SSL expiring soon","medium",str(days)+" days left","Renew certificate")
+  j,m=rep.save(); cen("Report: "+m,G)
+ except Exception as e: cen("[-] SSL check fail: "+str(e)[:60],R)
 while True:
  banner()
  ch=input(Y+"[~] Choose an option:: "+X).zfill(2)
@@ -126,7 +145,7 @@ while True:
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -136,8 +155,9 @@ while True:
   elif ch=="06": s6(d)
   elif ch=="07": s7(d)
   elif ch=="08": s8(d)
+  elif ch=="12": s9(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7]: f(d)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s9]: f(d)
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")
