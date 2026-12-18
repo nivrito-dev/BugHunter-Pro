@@ -22,6 +22,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [14] Cookie Checker - Secure, HttpOnly, SameSite flags
 - [15] CORS Checker - origin reflection, wildcard + credentials
 - [16] HTTP Methods - TRACE, PUT, DELETE detection
+- [17] Sensitive Files - .env, .git/config exposure
 - Scope Guard - no requests outside the allowed scope
 - SafeClient - safe requests with timeout
 

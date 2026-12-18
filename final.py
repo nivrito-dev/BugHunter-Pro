@@ -11,7 +11,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -224,6 +224,26 @@ def s16(d):
    cen("[*] Allow header nai, method list jana gelo na",Y)
  except Exception as e: cen("[-] Methods check fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
+def s17(d):
+ sector("17","SENSITIVE FILES CHECKER")
+ rep=Report(d)
+ paths=["/.env","/.git/config","/.DS_Store","/wp-config.php.bak","/config.php.bak","/backup.zip","/phpinfo.php","/adminer.php"]
+ try:
+  base=requests.head("https://"+d+"/bughunter-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+  cen("Baseline (fake path): "+str(base.status_code),W)
+  for p in paths:
+   try:
+    r=requests.head("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+    if r.status_code==200 and base.status_code!=200:
+     cen("[!] "+p+" KHOLA ACHE!",R)
+     rep.add("Sensitive file exposed","high",p+" returned 200","Remove or block access to "+p)
+    elif r.status_code in (401,403):
+     cen("[*] "+p+" ache kintu blocked ("+str(r.status_code)+")",Y)
+    else:
+     cen("[+] "+p+" nai ("+str(r.status_code)+")",G)
+   except Exception as e: cen("[-] "+p+" fail",R)
+ except Exception as e: cen("[-] Sensitive check fail: "+str(e)[:50],R)
+ j,m=rep.save(); cen("Report: "+m,G)
 while True:
  banner()
  ch=input(Y+"[~] Choose an option:: "+X).zfill(2)
@@ -232,7 +252,7 @@ while True:
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -247,8 +267,9 @@ while True:
   elif ch=="14": s14(d)
   elif ch=="15": s15(d)
   elif ch=="16": s16(d)
+  elif ch=="17": s17(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13,s14,s15,s16]: f(d)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13,s14,s15,s16,s17]: f(d)
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")

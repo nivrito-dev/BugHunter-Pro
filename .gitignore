@@ -1,6 +1,7 @@
-__pycache__/
-*.pyc
-reports/
-*.log
 *.bak
+*.bak*
 *.bak[0-9]
+*.log
+*.pyc
+__pycache__/
+reports/
