@@ -54,6 +54,10 @@ def dom(raw=None):
             cen("[-] Cancelled", R); continue
         return host
 def req_get(url, **kw):
+ # READ-ONLY GUARANTEE: only GET, never writes/changes target data
+ assert url.startswith(("http://","https://")), "blocked non-http url"
+ assert "data" not in kw and "json" not in kw and "files" not in kw, "blocked write payload"
+ import time; time.sleep(0.2)
  kw.setdefault("timeout", 8)
  kw.setdefault("headers", {"User-Agent":"BugHunter-Pro"})
  last = None

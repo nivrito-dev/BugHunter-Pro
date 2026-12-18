@@ -77,3 +77,10 @@ See [ROADMAP.md](ROADMAP.md) for status and the accuracy plan.
 - [26] JS Secret Scanner - API keys/JWT in JS files (masked in reports)
 - [27] Subdomain Takeover - dangling CNAME check (crt.sh + fallback list)
 - [28] Missing Recovery - retries failed sectors via alternate sources
+
+## Safety guarantee
+- Read-only: only GET/OPTIONS-style checks, never POST/PUT/DELETE, no payloads that change data
+- No brute force, no exploitation, no file upload, no account creation
+- 0.2s delay between requests to avoid load on the target
+- Findings are reported with evidence and fix advice, never exploited
+- Only scan targets you own or are authorized to test
