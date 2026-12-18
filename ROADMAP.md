@@ -28,7 +28,7 @@ positives/negatives step by step.
 - [x] Port scan sector 25 (21 common ports, threaded)
 - [x] JS secret scanner sector 26 (external + inline JS)
 - [ ] WordPress / CMS detection
-- [ ] Subdomain takeover check
+- [x] Subdomain takeover check
 - [x] Deep probe sector 29 (XSS/SQLi/SSTI/LFI/DOM, read-only)
 - [x] CMS detection sector 30
 - [x] Dual reports: English client HTML + Bangla-mix learning MD
