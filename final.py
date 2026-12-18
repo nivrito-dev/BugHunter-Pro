@@ -839,6 +839,7 @@ def s30(d):
 def combined(d, funcs):
  import glob as _g, json as _j, os as _o
  before=set(_g.glob("reports/"+d+"_*.json"))
+ before_all=set(_g.glob("reports/*"))
  for f in funcs:
   f(d)
  rep=Report(d)
@@ -851,6 +852,12 @@ def combined(d, funcs):
    pass
  j,m=rep.save()
  base=m[:-3]
+ _mucha=0
+ for _f in set(_g.glob("reports/*"))-before_all:
+  if not _f.startswith(base):
+   try: _o.remove(_f); _mucha+=1
+   except Exception: pass
+ cen("Majher sector file mucha hoise: "+str(_mucha)+" ta, shudhu combined report thaklo",C)
  score,grade=rep.score()
  cen("="*50,C)
  cen("FULL SCAN SHESH. Risk Score: "+str(score)+"/100 Grade "+grade,G)
