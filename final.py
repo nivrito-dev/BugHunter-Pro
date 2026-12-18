@@ -672,7 +672,7 @@ def s28(d):
     r=req_get("https://crt.sh/?q="+d+"&output=json",timeout=30)
     if r.status_code==200 and r.json():
      import datetime
-     now=datetime.datetime.utcnow().isoformat()
+     now=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat()
      live=[e["not_after"] for e in r.json() if e["not_before"]<=now<=e["not_after"]]
      exp=max(live) if live else max(e["not_after"] for e in r.json())
      cen("[+] Cert expiry (crt.sh): "+exp,G)
@@ -731,7 +731,7 @@ while True:
  banner()
  ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v7.0 - 24 scan sectors + Full Scan, Report, About (27 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v7.0 - 25 scan sectors + Full Scan, Report, About (29 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)

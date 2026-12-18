@@ -1,7 +1,7 @@
 # BugHunter-Pro Roadmap
 
 ## Current status: v7.0
-- 26 menu items: 23 scan sectors (01-08, 12-26) + Full Scan (09) + Report (10) + About (11)
+- 29 menu items: 25 scan sectors (01-08, 12-28) + Full Scan (09) + Report (10) + About (11)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
 
