@@ -35,7 +35,7 @@ positives/negatives step by step.
 - [x] Dual reports: English client HTML + Bangla-mix learning MD
 - [x] Risk score + grade (A-F) in all reports
 - [x] Duplicate findings removed automatically
-- [x] Full Scan combined report: one English client HTML + one Bangla-mix learning MD
+- [x] Full Scan combined report: one English client HTML + one Bangla-mix learning MD (verified 2026-12-18 example.com, score 73/C, majher 131 sector file auto-mucha, shudhu combined 5 file thake)
 - [x] Finding spam caps (robots/open-redirect) and capped risk score
 - [x] Open redirect: check Location host, not substring (Wikipedia false positive fixed)
 
