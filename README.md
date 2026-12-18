@@ -4,7 +4,7 @@
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
-![Screenshot](screenshot.jpg)
+![Screenshot](screenshot-v6.jpg)
 
 ## Features
 - [01] Network & IP - geolocation, ASN, reverse IP
