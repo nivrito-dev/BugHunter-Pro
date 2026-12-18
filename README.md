@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v8.0
+# BugHunter-Pro v8.1
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -115,6 +115,9 @@ Reports are saved in `reports/`; copy the client file to Download to share it.
 - Duplicate/spam findings are capped automatically
 
 ## Changelog
+### v8.1
+- All 27 sectors verified on example.com
+- Full Scan auto-deletes intermediate sector files, only combined report stays
 ### v8.0
 - Combined Full Scan report (English client HTML + Bangla learning MD)
 - Confidence (high/medium/low) on every finding

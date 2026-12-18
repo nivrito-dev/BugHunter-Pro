@@ -1,6 +1,6 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v8.0
+## Current status: v8.1
 - 31 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
@@ -38,6 +38,10 @@ positives/negatives step by step.
 - [x] Full Scan combined report: one English client HTML + one Bangla-mix learning MD (verified 2026-12-18 example.com, score 73/C, majher 131 sector file auto-mucha, shudhu combined 5 file thake)
 - [x] Finding spam caps (robots/open-redirect) and capped risk score
 - [x] Open redirect: check Location host, not substring (Wikipedia false positive fixed)
+
+## Done in v8.1
+- [x] All 27 sectors verified on example.com (2026-12-18)
+- [x] Full Scan cleanup: intermediate sector files auto-deleted
 
 ## Done in v8.0 (report manager)
 - [x] Report menu (10): Client Report (HTML) + Learning Report (MD) sub-menus
