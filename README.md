@@ -19,6 +19,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [10] Reports - findings saved as JSON + Markdown
 - [12] SSL Checker - protocol, issuer, expiry
 - [13] Robots/Sitemap - robots.txt, sitemap.xml, security.txt
+- [14] Cookie Checker - Secure, HttpOnly, SameSite flags
 - Scope Guard - no requests outside the allowed scope
 - SafeClient - safe requests with timeout
 
