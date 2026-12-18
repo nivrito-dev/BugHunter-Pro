@@ -37,7 +37,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [x] Full Scan
 - [x] Professional boxed menu UI
 - [x] SSL Certificate Checker
-- [ ] HTML Report Generator
+- [x] HTML Report Generator
 - [ ] More sectors
 
 ## Rules

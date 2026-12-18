@@ -13,6 +13,7 @@ class TestReport(unittest.TestCase):
             data = json.load(open(j))
             self.assertEqual(data["summary"]["medium"], 1)
             self.assertIn("Missing CSP", open(m).read())
+            self.assertIn("Missing CSP", open(m.replace(".md", ".html")).read())
 
 if __name__ == "__main__":
     unittest.main()
