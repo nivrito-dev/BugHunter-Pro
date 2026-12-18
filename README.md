@@ -11,10 +11,10 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [02] DNSSEC Check
 - [03] Subdomain Finder (crt.sh)
 - [04] Security Headers Checker
-- [05] Email Security (SPF / DMARC)
-- [06] Sensitive Files & Database Check
-- [07] Wayback + Robots/Sitemap
-- [08] WAF + Security Score
+- [05] Server Sector
+- [06] Database Sector - sensitive files check
+- [07] Broken Sector
+- [08] App / API Sector
 - [09] Full Scan - all sectors together
 - [10] Reports - findings saved as JSON + Markdown
 - Scope Guard - no requests outside the allowed scope
