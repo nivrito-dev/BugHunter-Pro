@@ -15,7 +15,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  SELECT SECTOR".ljust(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v7.0 - SELECT SECTOR".ljust(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  for n,t,col in items:
   if n=="09": print(pad+C+"╟"+"─"*(bw-2)+"╢"+X)
@@ -248,7 +248,7 @@ while True:
  banner()
  ch=input(Y+"[~] Choose an option:: "+X).zfill(2)
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v6 - Tomar Tool",C)
+ elif ch=="11": cen("BugHunter-Pro v7.0 - 15 sectors, JSON/MD/HTML reports",C)
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)

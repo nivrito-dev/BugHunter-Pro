@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v6
+# BugHunter-Pro v7.0
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -43,10 +43,16 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [x] Professional boxed menu UI
 - [x] SSL Certificate Checker
 - [x] HTML Report Generator
-- [ ] More sectors
+- [x] More sectors (SSL, Robots, Cookie, CORS, Methods, Sensitive Files)
 
 ## Rules
 Only use on sites you have permission to test, such as bug bounty programs.
 
 ## Author
 GitHub: https://github.com/nivrito-dev
+
+## Changelog
+### v7.0
+- [12] SSL Checker, [13] Robots/Sitemap, [14] Cookie Checker
+- [15] CORS Checker, [16] HTTP Methods, [17] Sensitive Files
+- HTML report export alongside JSON + Markdown
