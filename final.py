@@ -117,10 +117,29 @@ def s3(d):
    cen("[*] crt.sh status "+str(r.status_code)+", abar try...",Y)
   except Exception as e:
    cen("[*] Try "+str(attempt+1)+" fail: "+str(e)[:40],Y)
- if subs:
-  cen("[+] Paoya geche: "+str(len(subs))+" ta subdomain",G)
-  for s in sorted(subs)[:20]: cen("- "+s,C)
-  rep.add("Subdomains discovered","info",", ".join(sorted(subs)[:50]),"Review for takeover / staging exposure")
+ subs2=set()
+ try:
+  r2=requests.get("https://api.certspotter.com/v1/issuances?domain="+d+"&include_subdomains=true&expand=dns_names",timeout=20,headers={"User-Agent":"BugHunter-Pro"})
+  if r2.status_code==200:
+   for e in r2.json():
+    for name in e.get("dns_names",[]):
+     name=name.strip().lower().lstrip("*.")
+     if name.endswith(d): subs2.add(name)
+ except Exception: pass
+ both=subs & subs2
+ allsubs=subs | subs2
+ cen("[*] crt.sh: "+str(len(subs))+", certspotter: "+str(len(subs2))+", duitay mileche: "+str(len(both)),Y)
+ alive=0
+ for s in sorted(allsubs)[:30]:
+  try:
+   __import__("socket").gethostbyname(s); alive+=1
+  except Exception: pass
+ cen("[*] DNS resolve hoy: "+str(alive)+"/"+str(min(30,len(allsubs))),Y)
+ if allsubs:
+  cen("[+] Paoya geche: "+str(len(allsubs))+" ta subdomain",G)
+  for s in sorted(allsubs)[:20]: cen("- "+s,C)
+  conf="high" if both or alive else "medium"
+  rep.add("Subdomains discovered","info",", ".join(sorted(allsubs)[:50])+" | crt.sh="+str(len(subs))+" certspotter="+str(len(subs2))+" both="+str(len(both))+" dns_alive="+str(alive),"Review for takeover / staging exposure",confidence=conf)
  else:
   cen("[-] Subdomain pawa jay nai",R); mark_missing(d,"subdomains")
  j,m=rep.save(); cen("Report: "+m,G)

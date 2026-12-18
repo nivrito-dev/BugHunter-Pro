@@ -21,7 +21,7 @@ positives/negatives step by step.
 - [x] Phase 2: Retry with backoff + 429 handling via req_get in 06/07/08
 - [~] Phase 3: Rate-limit (429) detection done; WAF fingerprint pending
 - [x] Phase 4: Confidence on every finding (high/medium/low, auto + explicit, shown in all reports)
-- [ ] Phase 5: Second-source verification (e.g. DNS + crt.sh for subdomains)
+- [x] Phase 5: Second-source verification (crt.sh + certspotter + DNS resolve, sector 03)
 - [ ] Phase 6: Response similarity hashing instead of body-length compare
 
 ## Future sectors (ideas)
