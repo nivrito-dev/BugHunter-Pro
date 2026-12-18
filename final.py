@@ -167,7 +167,7 @@ def s6(d):
    r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
    if r.status_code==200:
     body=r.text.lower()
-    if any(k in body for k in ("phpmyadmin","adminer","insert into","create table")) or p.endswith(".sql"):
+    if (any(k in body for k in ("phpmyadmin","adminer","insert into","create table","-- mysql dump")) and not is_soft404(200,len(r.text),base)):
      cen("[!] "+p+" khola ache!",R)
      rep.add("Database exposure "+p,"critical","200 "+r.text[:80],"Remove/block "+p+" immediately")
     else:
@@ -190,7 +190,7 @@ def s7(d):
    loc=r.headers.get("Location","")
    if r.status_code==200:
     body=r.text.lower()
-    if any(k in body for k in ("logout","dashboard","welcome, admin","control panel")) and "login" not in body[:2000]:
+    if any(k in body for k in ("logout","welcome, admin")) and "login" not in body[:2000] and not is_soft404(200,len(r.text),base):
      cen("[!] "+p+" login charai khule!",R)
      rep.add("Admin panel accessible without auth "+p,"high","200 with dashboard content","Require authentication")
     else:
@@ -219,7 +219,8 @@ def s8(d):
     cen("[*] "+p+" -> 200 (soft-404, asol na)",Y)
    elif r.status_code==200:
     cen("[!] "+p+" -> 200 ("+ct[:30]+")",R if "json" in ct else Y)
-    rep.add("API endpoint exposed "+p,"medium" if "json" in ct else "low","200 "+ct+" "+r.text[:100],"Require auth if data is private")
+    sev="info" if p.startswith("/.well-known") else ("medium" if "json" in ct and p not in ("/swagger.json","/openapi.json") else "low")
+    rep.add("API endpoint exposed "+p,sev,"200 "+ct+" "+r.text[:100],"Require auth if data is private")
    elif r.status_code in (401,403):
     cen("[+] "+p+" -> "+str(r.status_code)+" auth lagbe",G)
    else:
