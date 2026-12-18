@@ -1,4 +1,4 @@
-import requests,socket,dns.resolver,os,shutil,ssl
+import sys,requests,socket,dns.resolver,os,shutil,ssl
 from datetime import datetime,timezone
 R="\033[91m";G="\033[92m";Y="\033[93m";C="\033[96m";P="\033[95m";W="\033[97m";X="\033[0m"
 def cen(t,col=""):
@@ -38,10 +38,10 @@ def banner():
  menu()
  cen("--------------------------------",C)
 def sector(n,t): cen(f"==== [ {n} ] {t} ====",P)
-def dom():
+def dom(raw=None):
     from core.scope_guard import validate, ScopeError
     while True:
-        raw = input(Y+"Target Domain: "+X).strip()
+        raw = raw or input(Y+"Target Domain: "+X).strip()
         if not raw: continue
         try:
             host, ips = validate(raw)
@@ -244,6 +244,21 @@ def s17(d):
    except Exception as e: cen("[-] "+p+" fail",R)
  except Exception as e: cen("[-] Sensitive check fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
+SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17}
+if len(sys.argv)>1:
+ arg=sys.argv[1]
+ if arg in ("--help","-h"):
+  print("Usage: python3 final.py [sector] [domain]")
+  print("Example: python3 final.py 12 example.com")
+  print("Sectors:", ", ".join(sorted(SECTORS)))
+ elif arg in ("--version","-v"):
+  print("BugHunter-Pro v7.0")
+ elif arg.zfill(2) in SECTORS and len(sys.argv)>2:
+  d=dom(sys.argv[2])
+  SECTORS[arg.zfill(2)](d)
+ else:
+  print("Bhull usage. python3 final.py --help dekho")
+ sys.exit(0)
 while True:
  banner()
  ch=input(Y+"[~] Choose an option:: "+X).zfill(2)

@@ -56,3 +56,10 @@ GitHub: https://github.com/nivrito-dev
 - [12] SSL Checker, [13] Robots/Sitemap, [14] Cookie Checker
 - [15] CORS Checker, [16] HTTP Methods, [17] Sensitive Files
 - HTML report export alongside JSON + Markdown
+
+## CLI Usage
+```bash
+python3 final.py                 # interactive menu
+python3 final.py 12 example.com  # run one sector directly
+python3 final.py --help
+python3 final.py --version
