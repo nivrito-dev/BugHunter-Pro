@@ -11,7 +11,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -203,6 +203,27 @@ def s15(d):
    cen("[+] CORS thik ache",G)
  except Exception as e: cen("[-] CORS check fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
+def s16(d):
+ sector("16","HTTP METHODS CHECKER")
+ rep=Report(d)
+ try:
+  r=requests.options("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"})
+  allow=r.headers.get("Allow","")
+  cen("OPTIONS Allow: "+(allow or "(header nai)"),W)
+  methods=[m.strip().upper() for m in allow.split(",") if m.strip()]
+  for m in methods:
+   if m in ("TRACE","TRACK"):
+    cen("[!] "+m+" enabled!",R)
+    rep.add(m+" method enabled","medium",allow,"Disable TRACE/TRACK on server")
+   elif m in ("PUT","DELETE","PATCH"):
+    cen("[*] "+m+" enabled, auth ache kina check koro",Y)
+    rep.add(m+" method enabled","low",allow,"Ensure authentication required")
+   else:
+    cen("[+] "+m,G)
+  if not methods:
+   cen("[*] Allow header nai, method list jana gelo na",Y)
+ except Exception as e: cen("[-] Methods check fail: "+str(e)[:50],R)
+ j,m=rep.save(); cen("Report: "+m,G)
 while True:
  banner()
  ch=input(Y+"[~] Choose an option:: "+X).zfill(2)
@@ -211,7 +232,7 @@ while True:
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -225,8 +246,9 @@ while True:
   elif ch=="13": s13(d)
   elif ch=="14": s14(d)
   elif ch=="15": s15(d)
+  elif ch=="16": s16(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13,s14,s15]: f(d)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13,s14,s15,s16]: f(d)
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")
