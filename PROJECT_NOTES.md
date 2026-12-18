@@ -22,3 +22,10 @@
 - Live: options 4,6,7,10 EXIT 0, 7 tests OK
 - Phase 5 COMPLETE: [09] Full Scan runs s1-s7, report names use microseconds
 - Live full scan example.com EXIT 0, 2 reports (headers + database), 7 tests OK
+
+## Known Limitation (v8.2 fixes)
+- DNS rebinding: scope check resolves DNS, then requests resolves again.
+  IP pinning is not implemented yet, so a fast-changing DNS answer could
+  differ between check and connection. Treat as PARTIALLY SUPPORTED.
+- Redirects to subdomains (including www) are blocked; authorize the
+  exact host you intend to scan.

@@ -9,7 +9,7 @@ class TestSafeClient(unittest.TestCase):
     @patch("core.http_client.validate", return_value=("example.com", []))
     def test_same_host_ok(self, _):
         self.c._check("https://example.com/path")
-        self.c._check("https://sub.example.com/path")
+        self.c._check("https://example.com/path")
     @patch("core.http_client.validate", return_value=("evil.com", []))
     def test_out_of_scope_blocked(self, _):
         with self.assertRaises(ScopeError):

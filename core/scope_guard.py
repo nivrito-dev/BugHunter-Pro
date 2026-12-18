@@ -13,6 +13,8 @@ def parse_target(raw):
         p = urlparse(raw)
         if p.scheme not in ("http", "https"):
             raise ScopeError("Only http/https allowed")
+        if p.username or p.password:
+            raise ScopeError("Credentials in URL are not allowed")
         host, port = p.hostname, p.port
         if port and port not in (80, 443):
             raise ScopeError("Only port 80/443 allowed in Safe Mode")

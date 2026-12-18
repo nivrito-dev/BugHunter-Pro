@@ -1,5 +1,5 @@
 import unittest
-from core.scope_guard import validate, ScopeError
+from core.scope_guard import validate, ScopeError, parse_target
 
 class TestScopeGuard(unittest.TestCase):
     def test_valid(self):
@@ -16,3 +16,8 @@ class TestScopeGuard(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestCredentialBlock(unittest.TestCase):
+    def test_credentials_rejected(self):
+        with self.assertRaises(ScopeError):
+            parse_target("https://user:pass@example.com/")
