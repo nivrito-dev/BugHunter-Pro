@@ -344,8 +344,14 @@ def s17(d):
    try:
     r=requests.head("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
     if r.status_code==200 and base.status_code!=200:
-     cen("[!] "+p+" KHOLA ACHE!",R)
-     rep.add("Sensitive file exposed","high",p+" returned 200","Remove or block access to "+p)
+     sig={".env":(b"=",),"config":(b"[core]",),"DS_Store":(b"Bud1",),".bak":(b"<?php",b"DB_"),"backup.zip":(b"PK\x03\x04",),"phpinfo":(b"phpinfo()",b"PHP Version"),"adminer":(b"adminer",b"Adminer")}
+     key=[k for k in sig if k in p][0]
+     body=req_get("https://"+d+p,timeout=8).content[:4000]
+     if any(s in body for s in sig[key]) and b"<html" not in body[:200].lower() or key in ("phpinfo","adminer") and any(s in body for s in sig[key]):
+      cen("[!] "+p+" KHOLA ACHE! (content verified)",R)
+      rep.add("Sensitive file exposed","high",p+" returned 200 with matching content signature","Remove or block access to "+p)
+     else:
+      cen("[?] "+p+" 200 kintu content mile nai, confirm na, report e newa holo na",Y)
     elif r.status_code in (401,403):
      cen("[*] "+p+" ache kintu blocked ("+str(r.status_code)+")",Y)
     else:
