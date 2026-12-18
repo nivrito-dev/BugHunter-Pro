@@ -26,3 +26,10 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 
 ## Author
 GitHub: https://github.com/nivrito-dev
+
+### New Update
+- [09] Full Scan - all sectors together
+- [10] Reports - findings saved as JSON + Markdown
+- Scope Guard - no requests outside allowed scope
+- SafeClient - safe requests with timeout
+- Tests: python3 -m unittest discover tests
