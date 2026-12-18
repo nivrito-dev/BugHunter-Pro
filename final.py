@@ -32,7 +32,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v6 FINAL",C)
+ cen("HUNTER-PRO v7.0",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -468,9 +468,9 @@ if len(sys.argv)>1:
  sys.exit(0)
 while True:
  banner()
- ch=input(Y+"[~] Choose an option:: "+X).zfill(2)
+ ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v7.0 - 21 scan sectors, JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v7.0 - 21 scan sectors + Full Scan, Report, About (24 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
