@@ -12,9 +12,15 @@ def menu():
   ("09","Full Scan",G),("10","Report Dekho",W),
   ("11","About",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
- pad=" "*((w-28)//2)
+ bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
+ print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
+ print(pad+C+"║"+X+G+"  SELECT SECTOR".ljust(inner)+X+C+"║"+X)
+ print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  for n,t,col in items:
-  print(pad+f"{G}[{n}]{col} {t}{X}")
+  if n=="09": print(pad+C+"╟"+"─"*(bw-2)+"╢"+X)
+  row=f"[{n}]  {t}"
+  print(pad+C+"║"+X+" "+col+row.ljust(inner-1)+X+C+"║"+X)
+ print(pad+C+"╚"+"═"*(bw-2)+"╝"+X)
 def banner():
  os.system("clear")
  cen("██████╗ ██╗   ██╗ ██████╗",R)
