@@ -13,7 +13,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -60,8 +60,8 @@ def req_get(url, **kw):
  for attempt in range(3):
   try:
    r = requests.get(url, **kw)
-   if r.status_code == 429:
-    cen("[*] Rate limit (429), ektu opekkha...", Y)
+   if r.status_code in (429,502,503,504) and attempt < 2:
+    cen("[*] Server "+str(r.status_code)+", abar try...", Y)
     import time; time.sleep(2*(attempt+1)); continue
    return r
   except Exception as e:
@@ -552,7 +552,59 @@ def s26(d):
  except Exception as e:
   cen("[-] JS scan fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
-SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26}
+def s27(d):
+ sector("27","SUBDOMAIN TAKEOVER")
+ rep=Report(d)
+ fingers={
+  "github.io":"There isn't a GitHub Pages site here",
+  "herokuapp.com":"No such app",
+  "netlify.app":"Not Found - Request ID",
+  "s3.amazonaws.com":"NoSuchBucket",
+  "azurewebsites.net":"404 Web Site not found",
+  "shopify.com":"Sorry, this shop is currently unavailable",
+  "fastly.net":"Fastly error: unknown domain",
+  "pantheonsite.io":"The gods are wise",
+ }
+ subs=set()
+ try:
+  r=req_get("https://crt.sh/?q=%25."+d+"&output=json",timeout=30,headers={"User-Agent":"Mozilla/5.0 BugHunter-Pro"})
+  if r.status_code==200:
+   for e in r.json():
+    for name in e["name_value"].splitlines():
+     name=name.strip().lower().lstrip("*.")
+     if name.endswith(d) and name!=d: subs.add(name)
+ except Exception as e:
+  cen("[-] crt.sh fail: "+str(e)[:40],R)
+ if not subs:
+  cen("[!] crt.sh theke data ashe nai, common list diye check hobe",Y)
+  subs={p+"."+d for p in ["www","blog","dev","staging","api","mail","shop","app","cdn","docs","support","test","beta","admin","portal","help","status","assets","img","static"]}
+ subs=sorted(subs)[:30]
+ cen("[*] "+str(len(subs))+" ta subdomain check hobe",W)
+ found=0
+ for sub in subs:
+  try:
+   q=req_get("https://dns.google/resolve?name="+sub+"&type=CNAME",timeout=10)
+   answers=q.json().get("Answer",[])
+   cname=answers[0]["data"].rstrip(".").lower() if answers else ""
+   svc=[s for s in fingers if cname.endswith(s)]
+   if svc:
+    cen("[*] "+sub+" -> "+cname,W)
+    try:
+     body=req_get("http://"+sub,timeout=8).text
+    except Exception:
+     body=""
+    if fingers[svc[0]] in body:
+     cen("[!] TAKEOVER somvob: "+sub,R)
+     rep.add("Subdomain takeover: "+sub,"critical","CNAME "+cname+" unclaimed signature","Claim the service or remove DNS record")
+     found+=1
+    else:
+     cen("[+] "+sub+" claimed ache",G)
+  except Exception:
+   pass
+ if not found:
+  cen("[+] Takeover pawa jay nai",G)
+ j,m=rep.save(); cen("Report: "+m,G)
+SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27}
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
@@ -577,7 +629,7 @@ if len(sys.argv)>1:
    else: i+=1
   if domain and (full or sec=="09"):
    d=dom(domain)
-   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26]:
+   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27]:
     f(d)
   elif domain and sec and sec.zfill(2) in SECTORS:
    SECTORS[sec.zfill(2)](dom(domain))
@@ -588,11 +640,11 @@ while True:
  banner()
  ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v7.0 - 23 scan sectors + Full Scan, Report, About (26 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v7.0 - 24 scan sectors + Full Scan, Report, About (27 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -617,8 +669,9 @@ while True:
   elif ch=="24": s24(d)
   elif ch=="25": s25(d)
   elif ch=="26": s26(d)
+  elif ch=="27": s27(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26]: f(d)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27]: f(d)
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")

@@ -75,3 +75,4 @@ python3 final.py --version
 See [ROADMAP.md](ROADMAP.md) for status and the accuracy plan.
 - [25] Port Scan - 21 common ports, risky port alerts
 - [26] JS Secret Scanner - API keys/JWT in JS files (masked in reports)
+- [27] Subdomain Takeover - dangling CNAME check (crt.sh + fallback list)
