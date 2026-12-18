@@ -53,6 +53,14 @@ def dom(raw=None):
         if input(Y+"Authorized target? (y/n): "+X).strip().lower() != "y":
             cen("[-] Cancelled", R); continue
         return host
+def baseline_404(d):
+ try:
+  r=requests.get("https://"+d+"/bh-pro-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+  return r.status_code, len(r.text)
+ except Exception:
+  return 0, 0
+def is_soft404(status, body_len, base):
+ return base[0]==200 and status==200 and abs(body_len-base[1])<200
 def s1(d):
  sector("01","NETWORK")
  try:
@@ -132,6 +140,8 @@ def s5(d):
 def s6(d):
  sector("06","DATABASE EXPOSURE")
  rep=Report(d)
+ base=baseline_404(d)
+ if base[0]==200: cen('[*] Soft-404 site: sob path e 200 dey, sabdhane jachai hobe',Y)
  paths=["/phpmyadmin/","/pma/","/adminer.php","/adminer/","/db.sql","/database.sql","/dump.sql","/backup.sql","/mysql.sql","/.my.cnf","/mongoadmin/","/dbadmin/"]
  for p in paths:
   try:
@@ -152,6 +162,8 @@ def s6(d):
 def s7(d):
  sector("07","BROKEN ACCESS")
  rep=Report(d)
+ base=baseline_404(d)
+ if base[0]==200: cen('[*] Soft-404 site: sob path e 200 dey, sabdhane jachai hobe',Y)
  paths=["/admin","/admin/","/dashboard","/wp-admin/","/administrator/","/cpanel","/phpmyadmin/","/manager/html"]
  for p in paths:
   try:
@@ -175,6 +187,8 @@ def s7(d):
 def s8(d):
  sector("08","APP / API")
  rep=Report(d)
+ base=baseline_404(d)
+ if base[0]==200: cen('[*] Soft-404 site: sob path e 200 dey, sabdhane jachai hobe',Y)
  paths=["/api","/api/","/api/v1","/api/users","/api/user","/graphql","/swagger.json","/openapi.json","/api/docs","/.well-known/openid-configuration"]
  for p in paths:
   try:

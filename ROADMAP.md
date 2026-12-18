@@ -1,0 +1,31 @@
+# BugHunter-Pro Roadmap
+
+## Current status: v7.0
+- 24 menu items: 21 scan sectors (01-08, 12-24) + Full Scan (09) + Report (10) + About (11)
+- Every sector live-verified against real targets (example.com, google.com)
+- JSON / Markdown / HTML reports, authorized-target confirmation
+
+## Done in the accuracy audit
+- [x] Fixed DNSSEC (02) and Subdomain (03) checks
+- [x] Real Broken Access (07), API (08), Database Exposure (06) checks
+- [x] Replaced duplicate sectors with Host Header Injection (19), Cache Security (20), HTTPS Redirect (22)
+- [x] Fixed cookie parsing (14), Full Scan includes API sector
+- [x] Soft-404 baseline detection helper + warning in sectors 06/07/08
+
+## Accuracy roadmap (goal: as close to perfect as possible)
+No scanner can guarantee 100% perfect results: servers can lie,
+WAFs can block, networks can fail. This roadmap reduces false
+positives/negatives step by step.
+
+- [ ] Phase 1: Use soft-404 baseline to filter 200 results in 06/07/08/17/23
+- [ ] Phase 2: Retry with backoff on network errors (no single-fail verdicts)
+- [ ] Phase 3: WAF / rate-limit detection (403/429 = "unknown", not "safe")
+- [ ] Phase 4: Confidence score on every finding (high/medium/low)
+- [ ] Phase 5: Second-source verification (e.g. DNS + crt.sh for subdomains)
+- [ ] Phase 6: Response similarity hashing instead of body-length compare
+
+## Future sectors (ideas)
+- [ ] Port scan (common ports)
+- [ ] JS file secret scanner
+- [ ] WordPress / CMS detection
+- [ ] Subdomain takeover check

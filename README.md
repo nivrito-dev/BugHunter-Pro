@@ -70,3 +70,6 @@ python3 final.py                 # interactive menu
 python3 final.py 12 example.com  # run one sector directly
 python3 final.py --help
 python3 final.py --version
+
+## Roadmap
+See [ROADMAP.md](ROADMAP.md) for status and the accuracy plan.
