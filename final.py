@@ -803,6 +803,28 @@ def s30(d):
  except Exception as e:
   cen("[-] CMS check fail: "+str(e)[:50],R); mark_missing(d,"cms")
  j,m=rep.save(); cen("Report: "+m,G)
+def combined(d, funcs):
+ import glob as _g, json as _j, os as _o
+ before=set(_g.glob("reports/"+d+"_*.json"))
+ for f in funcs:
+  f(d)
+ rep=Report(d)
+ for path in sorted(set(_g.glob("reports/"+d+"_*.json"))-before):
+  try:
+   data=_j.load(open(path))
+   for x in data.get("findings",[]):
+    rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""))
+  except Exception:
+   pass
+ j,m=rep.save()
+ base=m[:-3]
+ score,grade=rep.score()
+ cen("="*50,C)
+ cen("FULL SCAN SHESH. Risk Score: "+str(score)+"/100 Grade "+grade,G)
+ cen("CLIENT ke dibe (English): "+base+"_client.html",G)
+ cen("TOMAR jonno (Bangla mix): "+base+"_learn.md",Y)
+ cen("File gulo ache: ~/BugHunter-Pro/"+base+"_client.html",W)
+ cen("="*50,C)
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
 if len(sys.argv)>1:
  args=sys.argv[1:]
@@ -828,8 +850,7 @@ if len(sys.argv)>1:
    else: i+=1
   if domain and (full or sec=="09"):
    d=dom(domain)
-   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30]:
-    f(d)
+   combined(d,[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30])
   elif domain and sec and sec.zfill(2) in SECTORS:
    SECTORS[sec.zfill(2)](dom(domain))
   else:
@@ -873,7 +894,7 @@ while True:
   elif ch=="29": s29(d)
   elif ch=="30": s30(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27]: f(d)
+   combined(d,[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30])
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")

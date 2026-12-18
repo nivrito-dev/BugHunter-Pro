@@ -26,6 +26,10 @@ class Report:
         for old_f in self.findings:
             if old_f.title == title and old_f.evidence == evidence:
                 return old_f
+        if " via " in title and any(f.title.split(" via ")[0] == title.split(" via ")[0] for f in self.findings):
+            return self.findings[0]
+        if sum(1 for f in self.findings if f.title == title) >= 5:
+            return self.findings[0]
         f = Finding(title, severity, self.target, evidence, recommendation)
         self.findings.append(f)
         return f
@@ -33,7 +37,9 @@ class Report:
         return {s: sum(1 for f in self.findings if f.severity == s) for s in SEVERITIES}
     def score(self):
         w = {"critical": 25, "high": 15, "medium": 7, "low": 3, "info": 0}
-        s = max(0, 100 - sum(w[f.severity] for f in self.findings))
+        cap = {"critical": 50, "high": 30, "medium": 21, "low": 9, "info": 0}
+        ded = sum(min(cap[k], w[k] * sum(1 for f in self.findings if f.severity == k)) for k in w)
+        s = max(0, 100 - ded)
         g = "A" if s >= 90 else "B" if s >= 75 else "C" if s >= 60 else "D" if s >= 40 else "F"
         return s, g
     def save(self, folder="reports"):

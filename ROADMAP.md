@@ -34,3 +34,5 @@ positives/negatives step by step.
 - [x] Dual reports: English client HTML + Bangla-mix learning MD
 - [x] Risk score + grade (A-F) in all reports
 - [x] Duplicate findings removed automatically
+- [x] Full Scan combined report: one English client HTML + one Bangla-mix learning MD
+- [x] Finding spam caps (robots/open-redirect) and capped risk score
