@@ -29,6 +29,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [21] Open Redirect - common redirect parameters
 - [22] HTTP Methods - TRACE, PUT, DELETE detection
 - [23] Directory Listing - autoindex exposure
+- [24] Robots Secrets - sensitive Disallow paths
 - Scope Guard - no requests outside the allowed scope
 - SafeClient - safe requests with timeout
 
