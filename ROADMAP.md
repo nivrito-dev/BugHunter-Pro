@@ -1,7 +1,7 @@
 # BugHunter-Pro Roadmap
 
 ## Current status: v7.0
-- 29 menu items: 25 scan sectors (01-08, 12-28) + Full Scan (09) + Report (10) + About (11)
+- 31 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
 
@@ -29,3 +29,6 @@ positives/negatives step by step.
 - [x] JS secret scanner sector 26 (external + inline JS)
 - [ ] WordPress / CMS detection
 - [ ] Subdomain takeover check
+- [x] Deep probe sector 29 (XSS/SQLi/SSTI/LFI/DOM, read-only)
+- [x] CMS detection sector 30
+- [x] Dual reports: English client HTML + Bangla-mix learning MD

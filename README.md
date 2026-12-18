@@ -84,3 +84,10 @@ See [ROADMAP.md](ROADMAP.md) for status and the accuracy plan.
 - 0.2s delay between requests to avoid load on the target
 - Findings are reported with evidence and fix advice, never exploited
 - Only scan targets you own or are authorized to test
+- [29] Deep Probe - reflected XSS, SQLi, SSTI, LFI, DOM sinks (read-only markers)
+- [30] CMS Detection - WordPress/Joomla/Drupal/Shopify/Wix + WP exposure checks
+
+## Reports (two kinds)
+- `*_client.html` - for the client: 100% English, polished, no mixed language
+- `*_learn.md` - for the owner: Bangla-English mix, explains each bug, how an attacker uses it, and the fix
+- Also JSON + Markdown + HTML for tooling

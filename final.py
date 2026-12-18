@@ -13,7 +13,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("29","DeepProbe",W),("30","CMS",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -695,7 +695,115 @@ def s28(d):
  json.dump(still,open(f,"w"))
  cen("[*] Uddhar: "+str(len(recovered))+"/"+str(len(missing))+", baki: "+(", ".join(still) or "nai"),W)
  j,m=rep.save(); cen("Report: "+m,G)
-SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28}
+def s29(d):
+ sector("29","DEEP PROBE (XSS/SQLi)")
+ rep=Report(d)
+ import re
+ from urllib.parse import urljoin,urlparse,parse_qs,urlencode
+ try:
+  home=req_get("https://"+d)
+  links=re.findall(r'href=["\']([^"\']+\?[^"\']+)["\']',home.text)
+  urls=[]
+  for l in links:
+   u=urljoin("https://"+d+"/",l)
+   if urlparse(u).netloc.endswith(d) and u not in urls: urls.append(u)
+  for cand in ["/?s=test","/?q=test","/?search=test","/?id=1","/?page=1","/search?q=test"]:
+   u="https://"+d+cand
+   if u not in urls: urls.append(u)
+  urls=urls[:12]
+  cen("[*] "+str(len(urls))+" ta parameter-wala URL pawa gelo",W)
+  if not urls:
+   cen("[!] Parameter pawa jay nai, deep probe kora gelo na",Y)
+   mark_missing(d,"deepprobe")
+  marker="bhx7k9"
+  sqlerr=["sql syntax","mysql_fetch","ora-01756","postgresql query failed","sqlite3.operationalerror","unclosed quotation","syntax error at or near"]
+  found=0
+  for u in urls:
+   p=urlparse(u); qs=parse_qs(p.query)
+   for param in list(qs)[:3]:
+    try:
+     base_r=req_get(u,timeout=8)
+     q2=dict(qs); q2[param]=[marker+'<>"']
+     test=p._replace(query=urlencode(q2,doseq=True)).geturl()
+     r=req_get(test,timeout=8)
+     if marker+'<>"' in r.text:
+      cen("[!] XSS reflection (unescaped): "+p.path+"?"+param,R)
+      rep.add("Reflected XSS possible "+p.path,"high","Marker reflected unescaped in param "+param,"Escape output / encode HTML entities")
+      found+=1
+     elif marker in r.text:
+      cen("[+] "+p.path+"?"+param+" reflection escaped, safe",G)
+     q3=dict(qs); q3[param]=[qs[param][0]+"'"]
+     test2=p._replace(query=urlencode(q3,doseq=True)).geturl()
+     r2=req_get(test2,timeout=8)
+     hit=[e for e in sqlerr if e in r2.text.lower() and e not in base_r.text.lower()]
+     if hit:
+      cen("[!] SQL error signature: "+p.path+"?"+param+" ("+hit[0]+")",R)
+      rep.add("SQL injection possible "+p.path,"critical","DB error '"+hit[0]+"' on param "+param,"Use prepared statements")
+      found+=1
+    except Exception:
+     pass
+  for u in urls[:6]:
+   p=urlparse(u); qs=parse_qs(p.query)
+   for param in list(qs)[:2]:
+    try:
+     q=dict(qs); q[param]=["{{7*7}}bhx"]
+     r=req_get(p._replace(query=urlencode(q,doseq=True)).geturl(),timeout=8)
+     if "49bhx" in r.text and "{{7*7}}" not in r.text:
+      cen("[!] SSTI somvob: "+p.path+"?"+param,R)
+      rep.add("Template injection possible "+p.path,"critical","{{7*7}} evaluated to 49 in param "+param,"Never render user input as template")
+      found+=1
+     if param.lower() in ("file","page","path","template","include"):
+      q=dict(qs); q[param]=["../../../../etc/passwd"]
+      r=req_get(p._replace(query=urlencode(q,doseq=True)).geturl(),timeout=8)
+      if "root:x:0:0" in r.text:
+       cen("[!] LFI: "+p.path+"?"+param,R)
+       rep.add("Local file inclusion "+p.path,"critical","/etc/passwd content in param "+param,"Whitelist allowed files")
+       found+=1
+    except Exception:
+     pass
+  sinks=[s for s in ("innerHTML","document.write","eval(","insertAdjacentHTML") if s in home.text]
+  if sinks and ("location" in home.text or "document.URL" in home.text):
+   cen("[?] DOM sink ache: "+", ".join(sinks)+" (manual check lagbe)",Y)
+   rep.add("DOM XSS sinks present","low",", ".join(sinks)+" with location source","Use textContent, sanitize DOM input")
+  if urls and not found: cen("[+] Deep probe e XSS/SQLi/SSTI/LFI signature pawa jay nai",G)
+ except Exception as e:
+  cen("[-] Deep probe fail: "+str(e)[:50],R); mark_missing(d,"deepprobe")
+ j,m=rep.save(); cen("Report: "+m,G)
+def s30(d):
+ sector("30","CMS DETECTION")
+ rep=Report(d)
+ try:
+  r=req_get("https://"+d); body=r.text.lower(); gen=""
+  import re as _re
+  m=_re.search(r'name=["\']generator["\'][^>]+content=["\']([^"\']+)',r.text,_re.I)
+  if m: gen=m.group(1)
+  cms=None
+  if "wp-content" in body or "wordpress" in gen.lower(): cms="WordPress"
+  elif "joomla" in body or "/media/system/js" in body: cms="Joomla"
+  elif "drupal" in body or "sites/default/files" in body: cms="Drupal"
+  elif "shopify" in body or "cdn.shopify" in body: cms="Shopify"
+  elif "wix.com" in body: cms="Wix"
+  if cms:
+   cen("[+] CMS: "+cms+(" ("+gen+")" if gen else ""),G)
+   rep.add("CMS detected: "+cms,"info",gen or "signature in page source","Keep CMS, themes and plugins updated")
+   if gen and any(c.isdigit() for c in gen):
+    cen("[!] Version prokash pacche: "+gen,Y)
+    rep.add("CMS version disclosure","low",gen,"Remove generator meta tag")
+   if cms=="WordPress":
+    for p in ["/wp-json/wp/v2/users","/xmlrpc.php","/?author=1"]:
+     try:
+      rr=req_get("https://"+d+p,timeout=8,allow_redirects=False)
+      if rr.status_code==200 and ("slug" in rr.text or "XML-RPC" in rr.text):
+       cen("[!] "+p+" khola",R)
+       rep.add("WordPress exposure "+p,"medium","200 with user/method data","Restrict REST user listing / disable xmlrpc if unused")
+      else: cen("[+] "+p+" -> "+str(rr.status_code),G)
+     except Exception: pass
+  else:
+   cen("[*] Porichito CMS signature pawa jay nai (custom site hote pare)",W)
+ except Exception as e:
+  cen("[-] CMS check fail: "+str(e)[:50],R); mark_missing(d,"cms")
+ j,m=rep.save(); cen("Report: "+m,G)
+SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
@@ -720,7 +828,7 @@ if len(sys.argv)>1:
    else: i+=1
   if domain and (full or sec=="09"):
    d=dom(domain)
-   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28]:
+   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30]:
     f(d)
   elif domain and sec and sec.zfill(2) in SECTORS:
    SECTORS[sec.zfill(2)](dom(domain))
@@ -731,11 +839,11 @@ while True:
  banner()
  ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v7.0 - 25 scan sectors + Full Scan, Report, About (29 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v7.0 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -762,6 +870,8 @@ while True:
   elif ch=="26": s26(d)
   elif ch=="27": s27(d)
   elif ch=="28": s28(d)
+  elif ch=="29": s29(d)
+  elif ch=="30": s30(d)
   elif ch=="09":
    for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27]: f(d)
   else:

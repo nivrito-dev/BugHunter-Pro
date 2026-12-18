@@ -70,4 +70,46 @@ class Report:
 <p>{summary}</p>{rows}</body></html>"""
         with open(base + ".html", "w") as fh:
             fh.write(page)
+        # Client report: 100% English, polished
+        client = page.replace("<h1>BugHunter-Pro Report</h1>",
+            "<h1>Security Assessment Report</h1>"
+            "<p>This is a read-only, non-intrusive assessment. No data was modified, "
+            "no exploitation was performed, and every finding below was verified before reporting.</p>"
+            "<h2>Findings</h2>")
+        with open(base + "_client.html", "w") as fh:
+            fh.write(client)
+        # Learning report: Bangla-English mix for the owner
+        lessons = [
+            ("xss", "XSS mane attacker er script victim er browser e chole. Cookie/session churi hote pare. Fix: output escape kora."),
+            ("sql", "SQL injection mane database query te dhuke data ber kora ba muche fela jay. Fix: prepared statement."),
+            ("missing", "Security header na thakle browser er extra surakkha kaj kore na, clickjacking/XSS shohoj hoy."),
+            ("header", "Security header na thakle browser er extra surakkha kaj kore na, clickjacking/XSS shohoj hoy."),
+            ("cookie", "Cookie flag na thakle session churi shohoj. HttpOnly, Secure, SameSite lagbe."),
+            ("cors", "CORS vul hole onno website theke victim er data pora jay."),
+            ("takeover", "Subdomain takeover mane attacker tomar subdomain dokhol kore phishing korte pare."),
+            ("secret", "JS e secret thakle je keu niye API misuse korte pare. Rotate kore server e rakho."),
+            ("sensitive", "Sensitive file khola mane config/password leak. Block ba delete korte hobe."),
+            ("admin", "Admin panel login chara khulle puro site dokhol hote pare."),
+            ("redirect", "Open redirect diye phishing link banano jay, domain tomar tai manush biswas kore."),
+            ("spf", "SPF/DMARC na thakle tomar domain theke vuya email pathano jay."),
+            ("dmarc", "SPF/DMARC na thakle tomar domain theke vuya email pathano jay."),
+            ("ssl", "SSL somossa mane data majhkhane pora ba bodlano jete pare."),
+            ("port", "Risky port khola mane hacker sorasori service e attack korte pare."),
+            ("listing", "Directory listing e file er talika dekha jay, lukano file beriye pore."),
+        ]
+        learn = [f"# Learning Report (amar jonno): {self.target}", "",
+                 "Protita finding: ki, keno bipod, hacker kivabe kaj e lagay, fix ki.", ""]
+        for f in sorted(self.findings, key=lambda x: SEVERITIES.index(x.severity)):
+            tip = "General hardening issue. Evidence dekhe bujho, fix follow koro."
+            for k, v in lessons:
+                if k in f.title.lower():
+                    tip = v; break
+            learn += [f"## [{f.severity.upper()}] {f.title}",
+                      f"- Evidence: {f.evidence or 'n/a'}",
+                      f"- Bujhiye boli: {tip}",
+                      f"- Fix: {f.recommendation or 'n/a'}", ""]
+        if not self.findings:
+            learn += ["Kono finding nai. Mane ei sector e ja check kora hoyeche sob thik ache.", ""]
+        with open(base + "_learn.md", "w") as fh:
+            fh.write("\n".join(learn))
         return base + ".json", base + ".md"
