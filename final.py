@@ -15,14 +15,18 @@ def menu():
   ("09","Full Scan",G),("10","Report Dekho",W),
   ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("29","DeepProbe",W),("30","CMS",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
- bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
+ bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v8.0 - SELECT SECTOR".ljust(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v8.0 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
- for n,t,col in items:
-  if n=="09": print(pad+C+"╟"+"─"*(bw-2)+"╢"+X)
-  row=f"[{n}]  {t}"
-  print(pad+C+"║"+X+" "+col+row.ljust(inner-1)+X+C+"║"+X)
+ def cell(item,width):
+  if not item: return " "*width
+  n,t,col=item
+  return col+(" ["+n+"] "+t)[:width].ljust(width)+X
+ for i in range(0,len(items),2):
+  left=cell(items[i],half)
+  right=cell(items[i+1] if i+1<len(items) else None,inner-half)
+  print(pad+C+"║"+X+left+right+C+"║"+X)
  print(pad+C+"╚"+"═"*(bw-2)+"╝"+X)
 def banner():
  os.system("clear")
