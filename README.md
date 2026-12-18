@@ -39,12 +39,48 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - Scope Guard - no requests outside the allowed scope
 - SafeClient - safe requests with timeout
 
-## Installation
-    pkg install python -y
-    pip install requests
+## Installation (Termux - fresh setup)
+
+New Termux? Follow the steps. Everything needed for bug
+bounty work + this tool gets installed.
+
+Step 1 - Update Termux and allow storage access:
+
+    pkg update && pkg upgrade -y
+    termux-setup-storage
+
+Step 2 - Install essential packages:
+
+    pkg install -y git python curl wget openssl dnsutils whois jq nano
+
+- git: download/update tools from GitHub
+- python: run this tool
+- curl / wget: manual HTTP testing
+- openssl: SSL/TLS checking by hand
+- dnsutils: dig / nslookup for DNS recon
+- whois: domain ownership lookup
+- jq: read JSON reports nicely
+- nano: edit files in Termux
+
+Step 3 - Download BugHunter-Pro + Python packages:
+
     git clone https://github.com/nivrito-dev/BugHunter-Pro.git
     cd BugHunter-Pro
-    python final.py
+    pip install --upgrade pip
+    pip install -r requirements.txt
+
+(requests + dnspython - the only two Python packages needed)
+
+Step 4 - Run it:
+
+    python3 final.py
+
+Update later anytime:
+
+    cd ~/BugHunter-Pro && git pull
+
+Linux (Debian/Ubuntu): sudo apt install -y git python3 python3-pip curl dnsutils whois jq
+then Step 3-4 with python3.
 
 ## Tests
     python3 -m unittest discover tests
