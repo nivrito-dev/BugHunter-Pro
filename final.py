@@ -1,5 +1,7 @@
 import sys,requests,socket,dns.resolver,os,shutil,ssl
 from datetime import datetime,timezone
+dns.resolver.default_resolver=dns.resolver.Resolver(configure=False)
+dns.resolver.default_resolver.nameservers=["8.8.8.8","1.1.1.1"]
 R="\033[91m";G="\033[92m";Y="\033[93m";C="\033[96m";P="\033[95m";W="\033[97m";X="\033[0m"
 def cen(t,col=""):
  w=shutil.get_terminal_size().columns
@@ -11,7 +13,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -244,7 +246,38 @@ def s17(d):
    except Exception as e: cen("[-] "+p+" fail",R)
  except Exception as e: cen("[-] Sensitive check fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
-SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17}
+def s18(d):
+ sector("18","EMAIL SECURITY (SPF/DMARC)")
+ rep=Report(d)
+ def txt_lookup(name):
+  r=requests.get("https://dns.google/resolve",params={"name":name,"type":"TXT"},timeout=8)
+  return [a["data"].strip('"').replace('" "','') for a in r.json().get("Answer",[])]
+ try:
+  txts=txt_lookup(d)
+  if False:
+   pass
+  spf=[t for t in txts if t.lower().startswith("v=spf1")]
+  if spf:
+   cen("[+] SPF ache: "+spf[0][:70],G)
+   if "+all" in spf[0]:
+    cen("[!] SPF +all, keu mail pathate parbe!",R)
+    rep.add("SPF +all allows anyone","high",spf[0],"Use -all or ~all")
+  else:
+   cen("[-] SPF nai!",R)
+   rep.add("Missing SPF record","medium","No v=spf1 TXT","Add SPF record")
+  dmarc=txt_lookup("_dmarc."+d)
+  dm=[t for t in dmarc if "v=dmarc1" in t.lower()]
+  if dm:
+   cen("[+] DMARC ache: "+dm[0][:70],G)
+   if "p=none" in dm[0].lower():
+    cen("[*] DMARC p=none, sudhu monitoring",Y)
+    rep.add("DMARC policy none","low",dm[0],"Move to p=quarantine or p=reject")
+  else:
+   cen("[-] DMARC nai!",R)
+   rep.add("Missing DMARC record","medium","No _dmarc TXT","Add DMARC record")
+ except Exception as e: cen("[-] Email check fail: "+str(e)[:50],R)
+ j,m=rep.save(); cen("Report: "+m,G)
+SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18}
 if len(sys.argv)>1:
  arg=sys.argv[1]
  if arg in ("--help","-h"):
@@ -267,7 +300,7 @@ while True:
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -283,8 +316,9 @@ while True:
   elif ch=="15": s15(d)
   elif ch=="16": s16(d)
   elif ch=="17": s17(d)
+  elif ch=="18": s18(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13,s14,s15,s16,s17]: f(d)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13,s14,s15,s16,s17,s18]: f(d)
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")
