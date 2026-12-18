@@ -13,7 +13,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -95,7 +95,7 @@ def s2(d):
   else:
    cen("[!] DNSSEC OFF (DNSKEY nai)",R)
    rep.add("DNSSEC not enabled","low","No DNSKEY record via DoH","Enable DNSSEC signing")
- except Exception as e: cen("[-] DNSSEC fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] DNSSEC fail: "+str(e)[:50],R); mark_missing(d,"dnssec")
  j,m=rep.save(); cen("Report: "+m,G)
 def s3(d):
  sector("03","SUBDOMAIN")
@@ -118,7 +118,7 @@ def s3(d):
   for s in sorted(subs)[:20]: cen("- "+s,C)
   rep.add("Subdomains discovered","info",", ".join(sorted(subs)[:50]),"Review for takeover / staging exposure")
  else:
-  cen("[-] Subdomain pawa jay nai",R)
+  cen("[-] Subdomain pawa jay nai",R); mark_missing(d,"subdomains")
  j,m=rep.save(); cen("Report: "+m,G)
 from core.report import Report
 from core.http_client import SafeClient
@@ -239,7 +239,7 @@ def s9(d):
   if days<0: rep.add("SSL expired","high",str(days)+" days","Renew certificate now")
   elif days<30: rep.add("SSL expiring soon","medium",str(days)+" days left","Renew certificate")
   j,m=rep.save(); cen("Report: "+m,G)
- except Exception as e: cen("[-] SSL check fail: "+str(e)[:60],R)
+ except Exception as e: cen("[-] SSL check fail: "+str(e)[:60],R); mark_missing(d,"ssl")
 def s13(d):
  sector("13","ROBOTS / SITEMAP CHECKER")
  rep=Report(d)
@@ -281,7 +281,7 @@ def s14(d):
       flags.append(flag+"=NO")
       rep.add("Cookie missing "+flag,sev,name,"Set "+flag+" flag on cookie "+name)
     cen(name[:30]+" -> "+" ".join(flags),G if "NO" not in " ".join(flags) else R)
- except Exception as e: cen("[-] Cookie check fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] Cookie check fail: "+str(e)[:50],R); mark_missing(d,"cookie")
  j,m=rep.save(); cen("Report: "+m,G)
 def s15(d):
  sector("15","CORS CHECKER")
@@ -305,7 +305,7 @@ def s15(d):
    rep.add("CORS wildcard","low",acao,"Restrict if data is sensitive")
   else:
    cen("[+] CORS thik ache",G)
- except Exception as e: cen("[-] CORS check fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] CORS check fail: "+str(e)[:50],R); mark_missing(d,"cors")
  j,m=rep.save(); cen("Report: "+m,G)
 def s16(d):
  sector("16","HTTP METHODS CHECKER")
@@ -326,7 +326,7 @@ def s16(d):
     cen("[+] "+m,G)
   if not methods:
    cen("[*] Allow header nai, method list jana gelo na",Y)
- except Exception as e: cen("[-] Methods check fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] Methods check fail: "+str(e)[:50],R); mark_missing(d,"methods")
  j,m=rep.save(); cen("Report: "+m,G)
 def s17(d):
  sector("17","SENSITIVE FILES CHECKER")
@@ -346,7 +346,7 @@ def s17(d):
     else:
      cen("[+] "+p+" nai ("+str(r.status_code)+")",G)
    except Exception as e: cen("[-] "+p+" fail",R)
- except Exception as e: cen("[-] Sensitive check fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] Sensitive check fail: "+str(e)[:50],R); mark_missing(d,"sensitive")
  j,m=rep.save(); cen("Report: "+m,G)
 def s18(d):
  sector("18","EMAIL SECURITY (SPF/DMARC)")
@@ -377,7 +377,7 @@ def s18(d):
   else:
    cen("[-] DMARC nai!",R)
    rep.add("Missing DMARC record","medium","No _dmarc TXT","Add DMARC record")
- except Exception as e: cen("[-] Email check fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] Email check fail: "+str(e)[:50],R); mark_missing(d,"email")
  j,m=rep.save(); cen("Report: "+m,G)
 def s19(d):
  sector("19","HOST HEADER INJECTION")
@@ -395,7 +395,7 @@ def s19(d):
    rep.add("Host header reflected in body","medium","evil host in response body","Validate Host header")
   else:
    cen("[+] Host header reflect hoy nai",G)
- except Exception as e: cen("[-] Host check fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] Host check fail: "+str(e)[:50],R); mark_missing(d,"host")
  j,m=rep.save(); cen("Report: "+m,G)
 def s20(d):
  sector("20","CACHE SECURITY")
@@ -414,7 +414,7 @@ def s20(d):
    rep.add("Missing Cache-Control","low","No Cache-Control header","Set explicit Cache-Control")
   else:
    cen("[+] Cache setting thik ache",G)
- except Exception as e: cen("[-] Cache check fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] Cache check fail: "+str(e)[:50],R); mark_missing(d,"cache")
  j,m=rep.save(); cen("Report: "+m,G)
 def s21(d):
  sector("21","OPEN REDIRECT")
@@ -449,7 +449,7 @@ def s22(d):
    rep.add("No HTTPS redirect","medium","http:// returned 200","Redirect all HTTP to HTTPS")
   else:
    cen("[*] Onno response: "+str(r.status_code)+" "+loc[:40],Y)
- except Exception as e: cen("[-] Redirect check fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] Redirect check fail: "+str(e)[:50],R); mark_missing(d,"redirect")
  j,m=rep.save(); cen("Report: "+m,G)
 def s23(d):
  sector("23","DIRECTORY LISTING")
@@ -482,7 +482,7 @@ def s24(d):
      rep.add("Sensitive path in robots.txt","low",line.strip(),"Do not rely on robots.txt for secrecy")
     if low.startswith("sitemap:"):
      cen("[*] Sitemap: "+line.strip()[8:70],Y)
- except Exception as e: cen("[-] Robots fail: "+str(e)[:50],R)
+ except Exception as e: cen("[-] Robots fail: "+str(e)[:50],R); mark_missing(d,"robots")
  j,m=rep.save(); cen("Report: "+m,G)
 def s25(d):
  sector("25","PORT SCAN")
@@ -550,7 +550,7 @@ def s26(d):
   if not found:
    cen("[+] Kono secret pawa jay nai",G)
  except Exception as e:
-  cen("[-] JS scan fail: "+str(e)[:50],R)
+  cen("[-] JS scan fail: "+str(e)[:50],R); mark_missing(d,"js")
  j,m=rep.save(); cen("Report: "+m,G)
 def s27(d):
  sector("27","SUBDOMAIN TAKEOVER")
@@ -576,7 +576,7 @@ def s27(d):
  except Exception as e:
   cen("[-] crt.sh fail: "+str(e)[:40],R)
  if not subs:
-  cen("[!] crt.sh theke data ashe nai, common list diye check hobe",Y)
+  cen("[!] crt.sh theke data ashe nai, common list diye check hobe",Y); mark_missing(d,"takeover")
   subs={p+"."+d for p in ["www","blog","dev","staging","api","mail","shop","app","cdn","docs","support","test","beta","admin","portal","help","status","assets","img","static"]}
  subs=sorted(subs)[:30]
  cen("[*] "+str(len(subs))+" ta subdomain check hobe",W)
@@ -604,7 +604,87 @@ def s27(d):
  if not found:
   cen("[+] Takeover pawa jay nai",G)
  j,m=rep.save(); cen("Report: "+m,G)
-SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27}
+def mark_missing(d,kind):
+ import json,os
+ os.makedirs("reports",exist_ok=True)
+ f="reports/missing_"+d+".json"
+ cur=[]
+ try: cur=json.load(open(f))
+ except Exception: pass
+ if kind not in cur: cur.append(kind)
+ json.dump(cur,open(f,"w"))
+def s28(d):
+ import json,os
+ sector("28","MISSING RECOVERY")
+ rep=Report(d)
+ f="reports/missing_"+d+".json"
+ try: missing=json.load(open(f))
+ except Exception: missing=[]
+ if not missing:
+  cen("[+] Kono missing nai, ager sector gula sob data peyeche",G)
+  cen("[*] Age Full Scan chalale missing gula ekhane asbe",W)
+  j,m=rep.save(); cen("Report: "+m,G); return
+ cen("[*] "+str(len(missing))+" ta missing: "+", ".join(missing),W)
+ recovered=[]
+ for kind in missing:
+  cen("[*] Recovery: "+kind+" (vinno pontha)",W)
+  try:
+   if kind in ("subdomains","takeover"):
+    subs=set()
+    r=req_get("https://api.certspotter.com/v1/issuances?domain="+d+"&include_subdomains=true&expand=dns_names",timeout=20)
+    if r.status_code==200:
+     for e in r.json():
+      for n in e.get("dns_names",[]):
+       n=n.strip().lower().lstrip("*.")
+       if n.endswith(d): subs.add(n)
+    try:
+     r=req_get("https://api.hackertarget.com/hostsearch/?q="+d,timeout=20)
+     if r.status_code==200 and "," in r.text:
+      subs|={l.split(",")[0] for l in r.text.splitlines() if l.split(",")[0].endswith(d)}
+    except Exception:
+     pass
+    if subs:
+     cen("[+] "+str(len(subs))+" ta subdomain uddhar holo",G)
+     rep.add("Recovered subdomains","info",", ".join(sorted(subs)[:50]),"Via certspotter/hackertarget, crt.sh failed earlier")
+     recovered.append(kind)
+   elif kind in ("dns","email","dnssec"):
+    got=[]
+    for name,rtype in [(d,"TXT"),("_dmarc."+d,"TXT"),(d,"MX"),(d,"DNSKEY")]:
+     r=req_get("https://cloudflare-dns.com/dns-query?name="+name+"&type="+rtype,timeout=10,headers={"Accept":"application/dns-json"})
+     ans=[a["data"] for a in r.json().get("Answer",[])]
+     if ans: got.append(rtype+" "+name+": "+"; ".join(ans)[:120])
+    if got:
+     for g in got: cen("[+] "+g[:90],G)
+     rep.add("Recovered DNS ("+kind+")","info"," | ".join(got)[:300],"Via Cloudflare DoH, Google DoH failed earlier")
+     recovered.append(kind)
+   elif kind=="ssl":
+    r=req_get("https://crt.sh/?q="+d+"&output=json",timeout=30)
+    if r.status_code==200 and r.json():
+     import datetime
+     now=datetime.datetime.utcnow().isoformat()
+     live=[e["not_after"] for e in r.json() if e["not_before"]<=now<=e["not_after"]]
+     exp=max(live) if live else max(e["not_after"] for e in r.json())
+     cen("[+] Cert expiry (crt.sh): "+exp,G)
+     rep.add("Recovered SSL expiry","info",exp,"Via crt.sh, direct TLS failed earlier")
+     recovered.append(kind)
+   else:
+    done=False
+    for url in ["https://www."+d,"http://"+d]:
+     try:
+      r=req_get(url,timeout=10)
+      cen("[+] "+url+" status "+str(r.status_code)+" ("+kind+" ekhon check kora jabe)",G)
+      rep.add("Recovered access ("+kind+")","info",url+" -> "+str(r.status_code),"Apex HTTPS failed earlier, alternate host works")
+      recovered.append(kind); done=True; break
+     except Exception:
+      pass
+    if not done: cen("[-] "+kind+" ekhono uddhar holo na",R)
+  except Exception as e:
+   cen("[-] "+kind+" recovery fail: "+str(e)[:40],R)
+ still=[k for k in missing if k not in recovered]
+ json.dump(still,open(f,"w"))
+ cen("[*] Uddhar: "+str(len(recovered))+"/"+str(len(missing))+", baki: "+(", ".join(still) or "nai"),W)
+ j,m=rep.save(); cen("Report: "+m,G)
+SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28}
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
@@ -629,7 +709,7 @@ if len(sys.argv)>1:
    else: i+=1
   if domain and (full or sec=="09"):
    d=dom(domain)
-   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27]:
+   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28]:
     f(d)
   elif domain and sec and sec.zfill(2) in SECTORS:
    SECTORS[sec.zfill(2)](dom(domain))
@@ -644,7 +724,7 @@ while True:
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -670,6 +750,7 @@ while True:
   elif ch=="25": s25(d)
   elif ch=="26": s26(d)
   elif ch=="27": s27(d)
+  elif ch=="28": s28(d)
   elif ch=="09":
    for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27]: f(d)
   else:
