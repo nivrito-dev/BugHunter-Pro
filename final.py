@@ -11,7 +11,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -137,6 +137,25 @@ def s9(d):
   elif days<30: rep.add("SSL expiring soon","medium",str(days)+" days left","Renew certificate")
   j,m=rep.save(); cen("Report: "+m,G)
  except Exception as e: cen("[-] SSL check fail: "+str(e)[:60],R)
+def s13(d):
+ sector("13","ROBOTS / SITEMAP CHECKER")
+ rep=Report(d)
+ for path in ["/robots.txt","/sitemap.xml","/.well-known/security.txt"]:
+  try:
+   r=requests.get("https://"+d+path,timeout=5,headers={"User-Agent":"BugHunter-Pro"})
+   if r.status_code==200:
+    cen("[+] "+path+" paowa geche ("+str(len(r.text))+" bytes)",G)
+    if path=="/robots.txt":
+     for line in r.text.splitlines():
+      if line.lower().startswith("disallow:") and len(line)>10:
+       cen("    "+line.strip()[:60],Y)
+       rep.add("robots.txt disallow path","info",line.strip(),"Check if sensitive path exposed in robots.txt")
+   else:
+    cen("[-] "+path+" nai ("+str(r.status_code)+")",R)
+    if "security" in path:
+     rep.add("Missing security.txt","low",path+" not found","Add /.well-known/security.txt")
+  except Exception as e: cen("[-] "+path+" fail: "+str(e)[:40],R)
+ j,m=rep.save(); cen("Report: "+m,G)
 while True:
  banner()
  ch=input(Y+"[~] Choose an option:: "+X).zfill(2)
@@ -145,7 +164,7 @@ while True:
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09","12"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -156,8 +175,9 @@ while True:
   elif ch=="07": s7(d)
   elif ch=="08": s8(d)
   elif ch=="12": s9(d)
+  elif ch=="13": s13(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7,s9]: f(d)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13]: f(d)
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")
