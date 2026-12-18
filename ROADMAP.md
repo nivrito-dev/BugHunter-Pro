@@ -36,3 +36,4 @@ positives/negatives step by step.
 - [x] Duplicate findings removed automatically
 - [x] Full Scan combined report: one English client HTML + one Bangla-mix learning MD
 - [x] Finding spam caps (robots/open-redirect) and capped risk score
+- [x] Open redirect: check Location host, not substring (Wikipedia false positive fixed)

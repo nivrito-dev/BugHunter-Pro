@@ -437,7 +437,7 @@ def s21(d):
   try:
    r=requests.get("https://"+d+"/?"+p+"="+evil,headers={"User-Agent":"BugHunter-Pro"},timeout=8,allow_redirects=False)
    loc=r.headers.get("Location","")
-   if "evil.example.com" in loc:
+   if __import__("urllib.parse",fromlist=["urlparse"]).urlparse(loc).netloc == "evil.example.com":
     cen("[!] ?"+p+"= diye redirect hoy!",R); found+=1
     rep.add("Open redirect via "+p,"medium","Location: "+loc,"Whitelist relative paths only")
   except Exception: pass
