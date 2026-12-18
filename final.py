@@ -13,7 +13,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","CORS Check",W),("20","Cookie Security",W),("21","Open Redirect",W),("22","HTTP Methods",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","CORS Check",W),("20","Cookie Security",W),("21","Open Redirect",W),("22","HTTP Methods",W),("23","Directory Listing",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-4,46); pad=" "*((w-bw)//2); inner=bw-2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -354,7 +354,21 @@ def s22(d):
    cen("[+] TRACE bondho ("+str(r2.status_code)+")",G)
  except Exception as e: cen("[-] Methods fail: "+str(e)[:50],R)
  j,m=rep.save(); cen("Report: "+m,G)
-SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22}
+def s23(d):
+ sector("23","DIRECTORY LISTING")
+ rep=Report(d)
+ paths=["/uploads/","/files/","/backup/","/backups/","/images/","/assets/","/static/","/data/","/docs/","/private/","/tmp/","/logs/"]
+ found=0
+ for p in paths:
+  try:
+   r=requests.get("https://"+d+p,headers={"User-Agent":"BugHunter-Pro"},timeout=8)
+   if r.status_code==200 and ("Index of" in r.text or "Parent Directory" in r.text):
+    cen("[!] Listing khola: "+p,R); found+=1
+    rep.add("Directory listing enabled "+p,"medium","Index of page at "+p,"Disable autoindex")
+  except Exception: pass
+ if not found: cen("[+] Directory listing pawa jay nai",G)
+ j,m=rep.save(); cen("Report: "+m,G)
+SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23}
 if len(sys.argv)>1:
  arg=sys.argv[1]
  if arg in ("--help","-h"):
@@ -377,7 +391,7 @@ while True:
  elif ch=="10":
   try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
   except: cen("Report nai",Y)
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23"]:
   d=dom()
   if ch=="01": s1(d)
   elif ch=="02": s2(d)
@@ -398,8 +412,9 @@ while True:
   elif ch=="20": s20(d)
   elif ch=="21": s21(d)
   elif ch=="22": s22(d)
+  elif ch=="23": s23(d)
   elif ch=="09":
-   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22]: f(d)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23]: f(d)
   else:
    s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
    open("report.txt","w").write("Target: "+d+"\nFull Scan Done")
