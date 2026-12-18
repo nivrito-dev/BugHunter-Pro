@@ -486,18 +486,35 @@ def s24(d):
  j,m=rep.save(); cen("Report: "+m,G)
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24}
 if len(sys.argv)>1:
- arg=sys.argv[1]
- if arg in ("--help","-h"):
-  print("Usage: python3 final.py [sector] [domain]")
-  print("Example: python3 final.py 12 example.com")
-  print("Sectors:", ", ".join(sorted(SECTORS)))
- elif arg in ("--version","-v"):
+ args=sys.argv[1:]
+ if args[0] in ("--help","-h"):
   print("BugHunter-Pro v7.0")
- elif arg.zfill(2) in SECTORS and len(sys.argv)>2:
-  d=dom(sys.argv[2])
-  SECTORS[arg.zfill(2)](d)
+  print("Usage:")
+  print("  python3 final.py [sector] [domain]        old style")
+  print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
+  print("  python3 final.py -d DOMAIN --full         full scan")
+  print("  python3 final.py --version")
+  print("Sectors:", ", ".join(sorted(SECTORS)), "+ 09=full")
+ elif args[0] in ("--version","-v"):
+  print("BugHunter-Pro v7.0")
  else:
-  print("Bhull usage. python3 final.py --help dekho")
+  domain=None; sec=None; full=False; i=0
+  while i<len(args):
+   a=args[i]
+   if a in ("-d","--domain") and i+1<len(args): domain=args[i+1]; i+=2
+   elif a in ("-s","--sector") and i+1<len(args): sec=args[i+1]; i+=2
+   elif a=="--full": full=True; i+=1
+   elif a.zfill(2) in SECTORS or a=="09": sec=a; i+=1
+   elif domain is None: domain=a; i+=1
+   else: i+=1
+  if domain and (full or sec=="09"):
+   d=dom(domain)
+   for f in [s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24]:
+    f(d)
+  elif domain and sec and sec.zfill(2) in SECTORS:
+   SECTORS[sec.zfill(2)](dom(domain))
+  else:
+   print("Bhull usage. python3 final.py --help dekho"); sys.exit(2)
  sys.exit(0)
 while True:
  banner()
