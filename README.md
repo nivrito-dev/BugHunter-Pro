@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v8.1
+# BugHunter-Pro v8.3
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 

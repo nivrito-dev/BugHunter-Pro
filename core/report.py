@@ -5,6 +5,25 @@ from datetime import datetime, timezone
 
 SEVERITIES = ("critical", "high", "medium", "low", "info")
 
+
+CWE_MAP = [
+    ("xss", "CWE-79"), ("sql", "CWE-89"), ("cors", "CWE-942"),
+    ("cookie", "CWE-614"), ("clickjack", "CWE-1021"),
+    ("redirect", "CWE-601"), ("sensitive", "CWE-538"),
+    ("secret", "CWE-798"), ("listing", "CWE-548"),
+    ("header", "CWE-693"), ("missing", "CWE-693"),
+    ("ssl", "CWE-295"), ("tls", "CWE-295"),
+    ("spf", "CWE-290"), ("dmarc", "CWE-290"),
+    ("takeover", "CWE-350"), ("admin", "CWE-862"),
+]
+
+def guess_cwe(title):
+    t = title.lower()
+    for k, v in CWE_MAP:
+        if k in t:
+            return v
+    return ""
+
 @dataclass
 class Finding:
     title: str
@@ -13,6 +32,9 @@ class Finding:
     evidence: str = ""
     recommendation: str = ""
     confidence: str = "medium"
+    finding_id: str = ""
+    cwe: str = ""
+    status: str = "FAIL"
     def __post_init__(self):
         self.severity = self.severity.lower()
         if self.severity not in SEVERITIES:
@@ -20,6 +42,9 @@ class Finding:
         self.confidence = self.confidence.lower()
         if self.confidence not in ("high", "medium", "low"):
             raise ValueError("Bad confidence: " + self.confidence)
+        self.status = self.status.upper()
+        if self.status not in ("PASS", "INFO", "WARNING", "FAIL", "UNKNOWN", "ERROR"):
+            raise ValueError("Bad status: " + self.status)
 
 @dataclass
 class Report:
@@ -37,7 +62,9 @@ class Report:
         if confidence is None:
             t = title.lower()
             confidence = "high" if t.startswith(("missing", "no ")) or "not enabled" in t or "disclosure" in t else "medium"
-        f = Finding(title, severity, self.target, evidence, recommendation, confidence)
+        f = Finding(title, severity, self.target, evidence, recommendation, confidence,
+                    finding_id=f"BH-{len(self.findings)+1:03d}", cwe=guess_cwe(title),
+                    status="INFO" if severity == "info" else "FAIL")
         self.findings.append(f)
         return f
     def summary(self):
@@ -65,7 +92,8 @@ class Report:
                  f"Risk Score: {_score}/100 (Grade {_grade})",
                  "Summary: " + ", ".join(f"{k}={v}" for k, v in self.summary().items() if v), ""]
         for f in sorted(self.findings, key=lambda x: SEVERITIES.index(x.severity)):
-            lines += [f"## [{f.severity.upper()}] {f.title}",
+            lines += [f"## [{f.severity.upper()}] {f.finding_id} {f.title}",
+                      f"- Status: {f.status} | CWE: {f.cwe or 'n/a'}",
                       f"- Confidence: {f.confidence}",
                       f"- Evidence: {f.evidence or 'n/a'}",
                       f"- Fix: {f.recommendation or 'n/a'}", ""]
@@ -78,6 +106,7 @@ class Report:
             c = colors[f.severity]
             rows += (f'<div class="card" style="border-left:5px solid {c}">'
                      f'<h3 style="color:{c}">[{f.severity.upper()}] {html.escape(f.title)}</h3>'
+                     f'<p><b>ID:</b> {f.finding_id} &nbsp; <b>Status:</b> {f.status} &nbsp; <b>CWE:</b> {f.cwe or "n/a"}</p>'
                      f'<p><b>Confidence:</b> {f.confidence}</p>'
                      f'<p><b>Evidence:</b> {html.escape(f.evidence or "n/a")}</p>'
                      f'<p><b>Fix:</b> {html.escape(f.recommendation or "n/a")}</p></div>')

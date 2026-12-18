@@ -10,7 +10,7 @@ class TestCLI(unittest.TestCase):
     def test_version(self):
         r = self.run_cli("--version")
         self.assertEqual(r.returncode, 0)
-        self.assertIn("v8.1", r.stdout)
+        self.assertIn("v8.3", r.stdout)
     def test_bad_usage_exit_2(self):
         r = self.run_cli("--bogus")
         self.assertEqual(r.returncode, 2)

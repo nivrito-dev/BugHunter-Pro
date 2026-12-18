@@ -17,3 +17,11 @@ class TestReport(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestFindingModel(unittest.TestCase):
+    def test_id_cwe_status(self):
+        r = Report("example.com")
+        f = r.add("Missing CSP header", "medium", "no header")
+        self.assertEqual(f.finding_id, "BH-001")
+        self.assertEqual(f.cwe, "CWE-693")
+        self.assertEqual(f.status, "FAIL")

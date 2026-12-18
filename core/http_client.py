@@ -11,7 +11,7 @@ class SafeClient:
         self.timeout = timeout
         self._last = 0
         self.session = requests.Session()
-        self.session.headers.update({"User-Agent": "BugHunter-Pro/8.1 (authorized testing)"})
+        self.session.headers.update({"User-Agent": "BugHunter-Pro/8.3 (authorized testing)"})
 
     def _check(self, url):
         h = urlparse(url).hostname
