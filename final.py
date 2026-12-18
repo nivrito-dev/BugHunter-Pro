@@ -53,6 +53,21 @@ def dom(raw=None):
         if input(Y+"Authorized target? (y/n): "+X).strip().lower() != "y":
             cen("[-] Cancelled", R); continue
         return host
+def req_get(url, **kw):
+ kw.setdefault("timeout", 8)
+ kw.setdefault("headers", {"User-Agent":"BugHunter-Pro"})
+ last = None
+ for attempt in range(3):
+  try:
+   r = requests.get(url, **kw)
+   if r.status_code == 429:
+    cen("[*] Rate limit (429), ektu opekkha...", Y)
+    import time; time.sleep(2*(attempt+1)); continue
+   return r
+  except Exception as e:
+   last = e
+   import time; time.sleep(1*(attempt+1))
+ raise last
 def baseline_404(d):
  try:
   r=requests.get("https://"+d+"/bh-pro-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
@@ -145,14 +160,14 @@ def s6(d):
  paths=["/phpmyadmin/","/pma/","/adminer.php","/adminer/","/db.sql","/database.sql","/dump.sql","/backup.sql","/mysql.sql","/.my.cnf","/mongoadmin/","/dbadmin/"]
  for p in paths:
   try:
-   r=requests.get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+   r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
    if r.status_code==200:
     body=r.text.lower()
     if any(k in body for k in ("phpmyadmin","adminer","insert into","create table")) or p.endswith(".sql"):
      cen("[!] "+p+" khola ache!",R)
      rep.add("Database exposure "+p,"critical","200 "+r.text[:80],"Remove/block "+p+" immediately")
     else:
-     cen("[*] "+p+" -> 200 (check koro)",Y)
+     cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(200,len(r.text),base) else "[*] "+p+" -> 200 (check koro)",Y)
    elif r.status_code in (401,403):
     cen("[+] "+p+" -> "+str(r.status_code)+" protected",G)
    else:
@@ -167,7 +182,7 @@ def s7(d):
  paths=["/admin","/admin/","/dashboard","/wp-admin/","/administrator/","/cpanel","/phpmyadmin/","/manager/html"]
  for p in paths:
   try:
-   r=requests.get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+   r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
    loc=r.headers.get("Location","")
    if r.status_code==200:
     body=r.text.lower()
@@ -175,7 +190,7 @@ def s7(d):
      cen("[!] "+p+" login charai khule!",R)
      rep.add("Admin panel accessible without auth "+p,"high","200 with dashboard content","Require authentication")
     else:
-     cen("[*] "+p+" -> 200 (login page hote pare)",Y)
+     cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(200,len(r.text),base) else "[*] "+p+" -> 200 (login page hote pare)",Y)
    elif r.status_code in (301,302,303,307,308):
     cen("[+] "+p+" -> redirect: "+loc[:45],G)
    elif r.status_code in (401,403):
@@ -192,9 +207,13 @@ def s8(d):
  paths=["/api","/api/","/api/v1","/api/users","/api/user","/graphql","/swagger.json","/openapi.json","/api/docs","/.well-known/openid-configuration"]
  for p in paths:
   try:
-   r=requests.get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro","Accept":"application/json"},allow_redirects=False)
+   r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro","Accept":"application/json"},allow_redirects=False)
    ct=r.headers.get("Content-Type","")
-   if r.status_code==200:
+   if r.status_code==200 and base[0]==200 and "json" not in ct and "html" in ct:
+    cen("[*] "+p+" -> 200 HTML page (docs hote pare, API na)",Y)
+   elif r.status_code==200 and is_soft404(200,len(r.text),base) and "json" not in ct:
+    cen("[*] "+p+" -> 200 (soft-404, asol na)",Y)
+   elif r.status_code==200:
     cen("[!] "+p+" -> 200 ("+ct[:30]+")",R if "json" in ct else Y)
     rep.add("API endpoint exposed "+p,"medium" if "json" in ct else "low","200 "+ct+" "+r.text[:100],"Require auth if data is private")
    elif r.status_code in (401,403):

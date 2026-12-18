@@ -17,9 +17,9 @@ No scanner can guarantee 100% perfect results: servers can lie,
 WAFs can block, networks can fail. This roadmap reduces false
 positives/negatives step by step.
 
-- [ ] Phase 1: Use soft-404 baseline to filter 200 results in 06/07/08/17/23
-- [ ] Phase 2: Retry with backoff on network errors (no single-fail verdicts)
-- [ ] Phase 3: WAF / rate-limit detection (403/429 = "unknown", not "safe")
+- [x] Phase 1: Soft-404 baseline filtering in 06/07/08 (17 already had baseline), verified on angular.dev
+- [x] Phase 2: Retry with backoff + 429 handling via req_get in 06/07/08
+- [~] Phase 3: Rate-limit (429) detection done; WAF fingerprint pending
 - [ ] Phase 4: Confidence score on every finding (high/medium/low)
 - [ ] Phase 5: Second-source verification (e.g. DNS + crt.sh for subdomains)
 - [ ] Phase 6: Response similarity hashing instead of body-length compare
