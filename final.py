@@ -891,12 +891,88 @@ if len(sys.argv)>1:
  sys.exit(0)
 while True:
  banner()
- ch=input(Y+"[~] Choose an option: "+X).zfill(2)
+ try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
+ except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
  elif ch=="11": cen("BugHunter-Pro v8.0 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
-  try: print(open(sorted(__import__("glob").glob("reports/*.md"))[-1]).read())
-  except: cen("Report nai",Y)
+  import glob, os, shutil
+  def latest(pat):
+   f = sorted(glob.glob(pat), key=os.path.getmtime)
+   return f[-1] if f else None
+  def download(path, kind):
+   import re
+   stamp = re.search(r"(\d{8}_\d{6})", os.path.basename(path))
+   ext = ".html" if kind == "Client" else ".md"
+   name = kind + "_Report" + ("_" + stamp.group(1) if stamp else "") + ext
+   for dest in [os.path.expanduser("~/storage/downloads"), "/sdcard/Download", os.path.expanduser("~/Downloads")]:
+    if os.path.isdir(dest):
+     _pats = [kind + "_Report_*", "*_client.html" if kind == "Client" else "*_learn.md"]
+     for old_f in [f for p in _pats for f in glob.glob(os.path.join(dest, p))]:
+      if os.path.basename(old_f) != name:
+       os.remove(old_f)
+     shutil.copy(path, os.path.join(dest, name))
+     cen("Download hoise: " + os.path.join(dest, name), G)
+     return
+   cen("Download folder pai nai. termux-setup-storage chalao", Y)
+  while True:
+   cen("=== Report ===", C)
+   import re as _re
+   _files = glob.glob("reports/*")
+   _scans = {m.group(1) for f in _files for m in [_re.search(r"(\d{8}_\d{6})", f)] if m}
+   cen("Mot scan joma: " + str(len(_scans)) + " ta | Mot file: " + str(len(_files)) + " ta", C)
+   cen("1. Client Report", W)
+   cen("2. Learning Report (amar)", W)
+   cen("3. Purono report muche felo (shudhu latest thakbe)", W)
+   cen("0. Back", W)
+   try: r = input(Y+"[~] Choose: "+X).strip()
+   except (EOFError, KeyboardInterrupt): break
+   if r == "0" or r == "":
+    break
+   if r == "3":
+    import re
+    files = glob.glob("reports/*")
+    stamps = sorted({m.group(1) for f in files for m in [re.search(r"(\d{8}_\d{6})", f)] if m})
+    if len(stamps) <= 1:
+     cen("Muchar moto purono report nai", Y); continue
+    keep = stamps[-1]
+    purono = [f for f in files if keep not in f]
+    cen(str(len(purono)) + " ta purono file muchbe, latest (" + keep + ") thakbe", Y)
+    try: sure = input(Y+"[~] Sure? (y/n): "+X).strip().lower()
+    except (EOFError, KeyboardInterrupt): sure = "n"
+    if sure == "y":
+     for f in purono: os.remove(f)
+     cen("Muche gese: " + str(len(purono)) + " ta file", G)
+    else:
+     cen("Batill, kichu mucha hoi nai", Y)
+    continue
+   if r == "1":
+    path, kind = latest("reports/*_client.html"), "Client"
+   elif r == "2":
+    path, kind = latest("reports/*_learn.md"), "Learning"
+   else:
+    cen("Bhull number", R); continue
+   if not path:
+    cen(kind + " report nai, age scan chalao", Y); continue
+   while True:
+    cen(kind + ": " + os.path.basename(path), C)
+    cen("1. See (dekho)", W)
+    cen("2. Download (phone memory te)", W)
+    cen("0. Back", W)
+    try: a = input(Y+"[~] Choose: "+X).strip()
+    except (EOFError, KeyboardInterrupt): a = "0"
+    if a == "0" or a == "":
+     break
+    elif a == "1":
+     if kind == "Client":
+      os.system("termux-open " + path + " 2>/dev/null || xdg-open " + path + " 2>/dev/null")
+      cen("Browser e khula hoise", G)
+     else:
+      print(open(path).read())
+    elif a == "2":
+     download(path, kind)
+    else:
+     cen("Bhull number", R)
  elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]:
   d=dom()
   if ch=="01": s1(d)

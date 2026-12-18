@@ -1,9 +1,10 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v7.0
+## Current status: v8.0
 - 31 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
+- Report manager (10): client/learning report viewer + phone Download export
 
 ## Done in the accuracy audit
 - [x] Fixed DNSSEC (02) and Subdomain (03) checks
@@ -37,3 +38,13 @@ positives/negatives step by step.
 - [x] Full Scan combined report: one English client HTML + one Bangla-mix learning MD
 - [x] Finding spam caps (robots/open-redirect) and capped risk score
 - [x] Open redirect: check Location host, not substring (Wikipedia false positive fixed)
+
+## Done in v8.0 (report manager)
+- [x] Report menu (10): Client Report (HTML) + Learning Report (MD) sub-menus
+- [x] See: client report opens in browser, learning report prints in terminal
+- [x] Download: copy to phone Download folder with clean name (Client_Report_<date>.html)
+- [x] Latest report picked by modification time, not filename
+- [x] Old downloaded reports auto-removed on new download (only latest stays)
+- [x] Cleanup option: delete old reports, keep only the latest scan (with confirmation)
+- [x] Report menu shows total scans / files stored
+- [x] Graceful exit on EOF / Ctrl+C in menus (no traceback)
