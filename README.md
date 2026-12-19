@@ -31,11 +31,11 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [23] Directory Listing - directory fuzzing, backup files, autoindex exposure
 - [24] Robots Secrets - sensitive Disallow paths
 - [25] Port Scan - 21 common ports, risky port alerts
-- [26] JS Secret Scanner - API keys/JWT in JS files (masked)
-- [27] Subdomain Takeover - dangling CNAME check
+- [26] JS Secret Scanner - API keys/JWT in JS files (masked in reports)
+- [27] Subdomain Takeover - dangling CNAME check (crt.sh + fallback list)
 - [28] Missing Recovery - retries failed sectors via alternate sources
-- [29] Deep Probe - reflected XSS / SQLi error checks (read-only)
-- [30] CMS Detection - WordPress/Joomla/Drupal fingerprint
+- [29] Deep Probe - reflected XSS, SQLi, SSTI, LFI, DOM sinks (read-only markers)
+- [30] CMS Detection - WordPress/Joomla/Drupal/Shopify/Wix + WP exposure checks
 - Scope Guard - no requests outside the allowed scope
 - SafeClient - safe requests with timeout
 
@@ -85,28 +85,11 @@ then Step 3-4 with python3.
 ## Tests
     python3 -m unittest discover tests
 
-## Roadmap
-- [x] Report system (JSON + Markdown)
-- [x] Scope Guard + SafeClient
-- [x] Full Scan
-- [x] Professional boxed menu UI
-- [x] SSL Certificate Checker
-- [x] HTML Report Generator
-- [x] More sectors (SSL, Robots, Cookie, CORS, Methods, Sensitive Files)
-
 ## Rules
 Only use on sites you have permission to test, such as bug bounty programs.
 
 ## Author
 GitHub: https://github.com/nivrito-dev
-
-## Reports
-Full Scan (09) produces ONE combined report:
-- `*_client.html` - polished 100% English report for the client
-- `*_learn.md` - Bangla-English learning report for the owner
-Every finding has severity + confidence (high/medium/low), evidence and fix.
-Risk score is capped per severity so spam findings cannot distort the grade.
-Reports are saved in `reports/`; copy the client file to Download to share it.
 
 ## Accuracy
 - Subdomains verified via crt.sh + certspotter + DNS resolve
@@ -148,11 +131,7 @@ python3 final.py -d example.com --full  # flag style, full scan
 ```
 
 ## Roadmap
-See [ROADMAP.md](ROADMAP.md) for status and the accuracy plan.
-- [25] Port Scan - 21 common ports, risky port alerts
-- [26] JS Secret Scanner - API keys/JWT in JS files (masked in reports)
-- [27] Subdomain Takeover - dangling CNAME check (crt.sh + fallback list)
-- [28] Missing Recovery - retries failed sectors via alternate sources
+See [ROADMAP.md](ROADMAP.md) for status. Phase 7 complete (44/44), Phase 8 planned.
 
 ## Safety guarantee
 - Read-only: only GET/OPTIONS-style checks, never POST/PUT/DELETE, no payloads that change data
@@ -160,10 +139,11 @@ See [ROADMAP.md](ROADMAP.md) for status and the accuracy plan.
 - 0.2s delay between requests to avoid load on the target
 - Findings are reported with evidence and fix advice, never exploited
 - Only scan targets you own or are authorized to test
-- [29] Deep Probe - reflected XSS, SQLi, SSTI, LFI, DOM sinks (read-only markers)
-- [30] CMS Detection - WordPress/Joomla/Drupal/Shopify/Wix + WP exposure checks
 
-## Reports (two kinds)
+## Reports
 - `*_client.html` - for the client: 100% English, polished, no mixed language
 - `*_learn.md` - for the owner: Bangla-English mix, explains each bug, how an attacker uses it, and the fix
 - Also JSON + Markdown + HTML for tooling
+Full Scan (09) produces ONE combined report in `reports/`; copy the client file to Download to share it.
+Every finding has severity + confidence (high/medium/low), evidence and fix.
+Risk score is capped per severity so spam findings cannot distort the grade.
