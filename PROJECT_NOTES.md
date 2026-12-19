@@ -27,5 +27,13 @@
 - DNS rebinding: scope check resolves DNS, then requests resolves again.
   IP pinning is not implemented yet, so a fast-changing DNS answer could
   differ between check and connection. Treat as PARTIALLY SUPPORTED.
-- Redirects to subdomains (including www) are blocked; authorize the
-  exact host you intend to scan.
+- Redirects outside the target host and its apex/www twin are blocked.
+  The canonical twin (apex <-> www) is followed once before scanning.
+
+## Current status (v8.7)
+- Roadmap complete: no open items in ROADMAP.md
+- Checks Performed registry: PASS/FAIL/UNKNOWN per sector in combined reports
+- Evidence-less findings: UNKNOWN status, low confidence
+- Risk score: confidence-weighted, capped below A when checks are UNKNOWN
+- CLI: --sectors 04,13 for subset combined scan, --yes skips authorization prompt (use only for authorized targets)
+- 59 unit tests passing; live-verified on example.com and google.com

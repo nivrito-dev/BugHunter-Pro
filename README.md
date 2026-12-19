@@ -4,6 +4,8 @@
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
+27 read-only scan sectors, scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 59 unit tests.
+
 ![Screenshot](screenshot-v8.1.jpg)
 
 ## Features
@@ -16,7 +18,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [07] Broken Sector
 - [08] App / API Sector - GraphQL introspection, JWT alg/expiry, API discovery
 - [09] Full Scan - all sectors together
-- [10] Reports - findings saved as JSON + Markdown
+- [10] Reports - client HTML + learning MD viewer, Download export
 - [12] SSL Checker - protocol, issuer, expiry
 - [13] Robots/Sitemap - robots.txt, sitemap.xml, security.txt
 - [14] Cookie Checker - Secure, HttpOnly, SameSite flags
@@ -116,7 +118,7 @@ GitHub: https://github.com/nivrito-dev
 - WAF/CDN fingerprint (Cloudflare/Akamai/AWS/Imperva/Sucuri/Fastly/ModSecurity)
 - Report diff between two scans, subdomain brute-force with wildcard detection
 - Screenshot capture via headless Chromium (optional)
-- Host-header false positive on CDN error pages fixed; 59 unit tests
+- Host-header false positive on CDN error pages fixed; 53 unit tests
 ### v8.5
 - Directory fuzzing + backup file detection in sector 23
 - GraphQL introspection and JWT weakness checks in sector 08
@@ -144,14 +146,18 @@ python3 final.py --help
 python3 final.py --version
 python3 final.py -d example.com -s 08   # flag style, one sector
 python3 final.py -d example.com --full  # flag style, full scan
+python3 final.py -d example.com --sectors 04,13 --yes  # selected sectors, combined report
+python3 final.py --diff OLD.json NEW.json  # compare two scans
+python3 final.py --screenshot example.com  # optional, needs Chromium
 ```
 
 ## Roadmap
-See [ROADMAP.md](ROADMAP.md) for status. Phase 7 complete (44/44), Phase 8 planned.
+See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v8.7. No open roadmap items.
 
 ## Safety guarantee
 - Read-only: only GET/OPTIONS-style checks, never POST/PUT/DELETE, no payloads that change data
-- No brute force, no exploitation, no file upload, no account creation
+- No credential brute force, no exploitation, no file upload, no account creation
+- Subdomain/directory wordlists are small, scope-guarded, and rate-limited
 - 0.2s delay between requests to avoid load on the target
 - Findings are reported with evidence and fix advice, never exploited
 - Only scan targets you own or are authorized to test
@@ -161,5 +167,5 @@ See [ROADMAP.md](ROADMAP.md) for status. Phase 7 complete (44/44), Phase 8 plann
 - `*_learn.md` - for the owner: Bangla-English mix, explains each bug, how an attacker uses it, and the fix
 - Also JSON + Markdown + HTML for tooling
 Full Scan (09) produces ONE combined report in `reports/`; copy the client file to Download to share it.
-Every finding has severity + confidence (high/medium/low), evidence and fix.
+Every finding has severity, confidence (high/medium/low), status, CWE, evidence and fix. Client reports include an executive summary, scope/method, limitations, and a Checks Performed table (PASS/FAIL/UNKNOWN per sector).
 Risk score is capped per severity so spam findings cannot distort the grade.
