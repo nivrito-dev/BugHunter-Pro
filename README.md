@@ -1,15 +1,15 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v8.5
+# BugHunter-Pro v8.6
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
 ![Screenshot](screenshot-v8.1.jpg)
 
 ## Features
-- [01] Network & IP - geolocation, ASN, reverse IP
+- [01] Network & IP + WAF/CDN fingerprint
 - [02] DNSSEC Check
-- [03] Subdomain Finder (crt.sh)
+- [03] Subdomain Finder (crt.sh + certspotter + scope-guarded brute-force, wildcard-safe)
 - [04] Security Headers Checker
 - [05] Server Sector
 - [06] Database Sector - sensitive files check
@@ -98,9 +98,16 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 47 unit tests, parsers verified against fixture responses
+- 53 unit tests, parsers verified against fixture responses
+- Report diff: `python3 final.py --diff OLD.json NEW.json`
+- Screenshot: `python3 final.py --screenshot DOMAIN` (needs Chromium)
 
 ## Changelog
+### v8.6
+- WAF/CDN fingerprint (Cloudflare/Akamai/AWS/Imperva/Sucuri/Fastly/ModSecurity)
+- Report diff between two scans, subdomain brute-force with wildcard detection
+- Screenshot capture via headless Chromium (optional)
+- Host-header false positive on CDN error pages fixed; 53 unit tests
 ### v8.5
 - Directory fuzzing + backup file detection in sector 23
 - GraphQL introspection and JWT weakness checks in sector 08

@@ -1,6 +1,6 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v8.1
+## Current status: v8.6
 - 31 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
@@ -20,7 +20,7 @@ positives/negatives step by step.
 
 - [x] Phase 1: Soft-404 baseline filtering in 06/07/08 (17 already had baseline), verified on angular.dev
 - [x] Phase 2: Retry with backoff + 429 handling via req_get in 06/07/08
-- [~] Phase 3: Rate-limit (429) detection done; WAF fingerprint pending
+- [x] Phase 3: Rate-limit (429) detection + WAF/CDN fingerprint (sector 01)
 - [x] Phase 4: Confidence on every finding (high/medium/low, auto + explicit, shown in all reports)
 - [x] Phase 5: Second-source verification (crt.sh + certspotter + DNS resolve, sector 03)
 - [x] Phase 6: Response similarity (normalized difflib ratio) instead of body-length compare
@@ -67,9 +67,14 @@ positives/negatives step by step.
 - [x] JWT check: alg none, weak secret, expiry
 - [x] Rate-limit / 429 handling in full scan
 
-## Phase 8 (planned)
+## Phase 8 (done in v8.6)
 - [x] Live full-scan regression on example.com after every phase
-- [ ] False-positive review pass on all 27 sectors
-- [ ] Report diff: compare two scans of same target
-- [ ] Subdomain brute-force with small wordlist (scope-guarded)
-- [ ] Screenshot capture for client report
+- [x] False-positive review pass on all 27 sectors
+- [x] Report diff: compare two scans of same target
+- [x] Subdomain brute-force with small wordlist (scope-guarded)
+- [x] Screenshot capture for client report
+
+## Done in v8.6
+- [x] WAF/CDN fingerprint, report diff (--diff), scope-guarded subdomain brute-force with wildcard detection
+- [x] Screenshot capture (--screenshot, needs Chromium installed)
+- [x] Host-header false positive fixed; TLS version negotiation verified

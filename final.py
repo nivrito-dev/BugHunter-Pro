@@ -17,7 +17,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v8.5 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v8.6 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -36,7 +36,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v8.5",C)
+ cen("HUNTER-PRO v8.6",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -102,6 +102,11 @@ def s1(d):
   try: cen("[+] Reverse: "+socket.gethostbyaddr(ip)[0],G)
   except: cen("[-] Reverse nai",Y)
  except: cen("[-] IP nai",R)
+ try:
+  r=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+  waf=waf_fingerprint(r.headers,r.text)
+  cen("[+] WAF/CDN: "+", ".join(n+" ("+e+")" for n,e in waf),G) if waf else cen("[*] WAF/CDN fingerprint pawa jay nai",Y)
+ except Exception as e: cen("[-] WAF check fail: "+str(e)[:40],R)
 def s2(d):
  sector("02","DNSSEC")
  rep=Report(d)
@@ -143,6 +148,9 @@ def s3(d):
  except Exception: pass
  both=subs & subs2
  allsubs=subs | subs2
+ brute,wild=brute_subdomains(d)
+ cen("[*] Brute-force: wildcard DNS, bad dilam" if wild else "[*] Brute-force e paowa: "+str(len(brute))+" ta",Y)
+ allsubs|=set(brute)
  cen("[*] crt.sh: "+str(len(subs))+", certspotter: "+str(len(subs2))+", duitay mileche: "+str(len(both)),Y)
  alive=0
  for s in sorted(allsubs)[:30]:
@@ -161,6 +169,7 @@ def s3(d):
 from core.report import Report
 from core.parsers import parse_cookie, spf_issues, dmarc_issues, csp_issues, hsts_issues, tls_issues, cors_issues, cookie_issues, dkim_issues, caa_issues, method_issues, secret_scan, takeover_check, fuzz_paths, retry_delay, graphql_issues, jwt_issues
 from core.tls import proto_issues, cert_issues, probe_versions
+from core.features import waf_fingerprint, brute_subdomains, load_diff, capture_screenshot
 from core.http_client import SafeClient
 def s4(d):
  sector("04","HEADERS")
@@ -176,7 +185,10 @@ def s4(d):
   for t,sev,ev in hsts_issues(r.headers.get("Strict-Transport-Security","")):
    cen("[!] "+t,Y); rep.add(t,sev,ev,"max-age=31536000; includeSubDomains")
   j,m=rep.save(); cen("Report: "+m,G)
- except: cen("[-] Site khule na",R)
+ except Exception as e:
+  cen("[-] Site khule na: "+str(e)[:50],R); mark_missing(d,"headers")
+  rep.add("Headers check incomplete (network error)","info",str(e)[:120],"Re-run sector 04",confidence="low")
+  j,m=rep.save(); cen("Report: "+m,G)
 def s5(d):
  sector("05","SERVER")
  rep=Report(d)
@@ -194,7 +206,9 @@ def s5(d):
    rep.add("X-Powered-By disclosure","low",powr,"Remove X-Powered-By header")
   if "Index of /" in r.text: cen("[!] Directory Listing ON",R)
   else: cen("[+] Directory Listing OFF",G)
- except Exception as e: cen("[-] Error: "+str(e)[:40],R)
+ except Exception as e:
+  cen("[-] Error: "+str(e)[:40],R); mark_missing(d,"server")
+  rep.add("Server check incomplete (network error)","info",str(e)[:120],"Re-run sector 05",confidence="low")
  j,m=rep.save(); cen("Report: "+m,G)
 def s6(d):
  sector("06","DATABASE EXPOSURE")
@@ -901,15 +915,27 @@ SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v8.5")
+  print("BugHunter-Pro v8.6")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
   print("  python3 final.py -d DOMAIN --full         full scan")
+  print("  python3 final.py --diff OLD.json NEW.json")
+  print("  python3 final.py --screenshot DOMAIN")
   print("  python3 final.py --version")
   print("Sectors:", ", ".join(sorted(SECTORS)), "+ 09=full")
+ elif args[0]=="--diff" and len(args)==3:
+  try:
+   d=load_diff(args[1],args[2])
+   print("Target:",d["target"],"| Score:",d["score_old"],"->",d["score_new"],"| Unchanged:",d["unchanged"])
+   for f in d["added"]: print("+ NEW ["+f["severity"].upper()+"]",f["title"])
+   for f in d["removed"]: print("- FIXED ["+f["severity"].upper()+"]",f["title"])
+   if not d["added"] and not d["removed"]: print("Kono poriborton nai")
+  except Exception as e: print("Diff fail:",e); sys.exit(2)
+ elif args[0]=="--screenshot" and len(args)==2:
+  path,msg=capture_screenshot(dom(args[1])); print("Screenshot:",path) if path else print("Screenshot hoy nai:",msg)
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v8.5")
+  print("BugHunter-Pro v8.6")
  else:
   domain=None; sec=None; full=False; i=0
   while i<len(args):
@@ -933,7 +959,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v8.5 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v8.6 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):
