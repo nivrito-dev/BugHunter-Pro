@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v8.4
+# BugHunter-Pro v8.5
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -14,7 +14,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [05] Server Sector
 - [06] Database Sector - sensitive files check
 - [07] Broken Sector
-- [08] App / API Sector
+- [08] App / API Sector - GraphQL introspection, JWT alg/expiry, API discovery
 - [09] Full Scan - all sectors together
 - [10] Reports - findings saved as JSON + Markdown
 - [12] SSL Checker - protocol, issuer, expiry
@@ -28,7 +28,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [20] Cache Security - sensitive response caching
 - [21] Open Redirect - common redirect parameters
 - [22] HTTPS Redirect - HTTP to HTTPS enforcement
-- [23] Directory Listing - autoindex exposure
+- [23] Directory Listing - directory fuzzing, backup files, autoindex exposure
 - [24] Robots Secrets - sensitive Disallow paths
 - [25] Port Scan - 21 common ports, risky port alerts
 - [26] JS Secret Scanner - API keys/JWT in JS files (masked)
@@ -113,8 +113,17 @@ Reports are saved in `reports/`; copy the client file to Download to share it.
 - Soft-404 detection by response similarity, not body length
 - Open redirect checks the Location host, not substrings
 - Duplicate/spam findings are capped automatically
+- GraphQL/JWT findings parsed from real responses, not substring guesses
+- Rate-limit (429/503) honours Retry-After, capped at 30s
+- 47 unit tests, parsers verified against fixture responses
 
 ## Changelog
+### v8.5
+- Directory fuzzing + backup file detection in sector 23
+- GraphQL introspection and JWT weakness checks in sector 08
+- Retry-After aware rate-limit handling in all requests
+- CWE mapping extended (GraphQL, JWT, takeover, backup, listing)
+- 47 unit tests; live-verified on example.com, no false positives
 ### v8.1
 - All 27 sectors verified on example.com
 - Full Scan auto-deletes intermediate sector files, only combined report stays
@@ -134,6 +143,9 @@ python3 final.py                 # interactive menu
 python3 final.py 12 example.com  # run one sector directly
 python3 final.py --help
 python3 final.py --version
+python3 final.py -d example.com -s 08   # flag style, one sector
+python3 final.py -d example.com --full  # flag style, full scan
+```
 
 ## Roadmap
 See [ROADMAP.md](ROADMAP.md) for status and the accuracy plan.

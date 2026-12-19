@@ -66,3 +66,10 @@ positives/negatives step by step.
 - [x] GraphQL introspection check
 - [x] JWT check: alg none, weak secret, expiry
 - [x] Rate-limit / 429 handling in full scan
+
+## Phase 8 (planned)
+- [ ] Live full-scan regression on example.com after every phase
+- [ ] False-positive review pass on all 27 sectors
+- [ ] Report diff: compare two scans of same target
+- [ ] Subdomain brute-force with small wordlist (scope-guarded)
+- [ ] Screenshot capture for client report
