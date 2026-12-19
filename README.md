@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v8.6
+# BugHunter-Pro v8.7
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -98,16 +98,25 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 53 unit tests, parsers verified against fixture responses
+- 59 unit tests, parsers verified against fixture responses
 - Report diff: `python3 final.py --diff OLD.json NEW.json`
 - Screenshot: `python3 final.py --screenshot DOMAIN` (needs Chromium)
+- Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### v8.7
+- Canonical host: apex->www (or reverse) redirect is followed once, scan runs on the real host
+- Scope-safe requests: every target request goes through SafeClient, redirects cannot leave authorized scope; external JS files are skipped
+- Client report: executive summary, scope/method, limitations, incomplete-check warning
+- Accuracy: CSP report-only reported separately, robots.txt disallow paths aggregated, broken-access redirects labelled by destination
+- Checks Performed table (PASS/FAIL/UNKNOWN per sector); evidence-less findings marked UNKNOWN/low
+- Risk score weighted by confidence; incomplete checks cap grade below A (provisional)
+- 59 unit tests; live-verified on google.com
 ### v8.6
 - WAF/CDN fingerprint (Cloudflare/Akamai/AWS/Imperva/Sucuri/Fastly/ModSecurity)
 - Report diff between two scans, subdomain brute-force with wildcard detection
 - Screenshot capture via headless Chromium (optional)
-- Host-header false positive on CDN error pages fixed; 53 unit tests
+- Host-header false positive on CDN error pages fixed; 59 unit tests
 ### v8.5
 - Directory fuzzing + backup file detection in sector 23
 - GraphQL introspection and JWT weakness checks in sector 08

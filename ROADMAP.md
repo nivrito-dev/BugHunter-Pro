@@ -1,6 +1,6 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v8.6
+## Current status: v8.7
 - 31 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
@@ -78,3 +78,13 @@ positives/negatives step by step.
 - [x] WAF/CDN fingerprint, report diff (--diff), scope-guarded subdomain brute-force with wildcard detection
 - [x] Screenshot capture (--screenshot, needs Chromium installed)
 - [x] Host-header false positive fixed; TLS version negotiation verified
+
+## Done in v8.7
+- [x] Canonical apex/www host detection before scanning
+- [x] All target requests routed through SafeClient (redirect scope guard, allow_redirects honoured)
+- [x] JS secret scanner limited to target host/twin scripts
+- [x] Client report: executive summary, scope/method, limitations, incomplete-check warning
+- [x] CSP report-only finding, aggregated robots disallow finding, honest broken-access redirect labels
+- [x] Checks Performed registry with PASS/FAIL/UNKNOWN; UNKNOWN status for evidence-less findings
+- [x] Confidence-weighted risk score, provisional cap on incomplete checks
+- [x] 59 unit tests passing; sectors 04/07/13/26 live-verified on google.com

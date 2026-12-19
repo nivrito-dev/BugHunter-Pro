@@ -17,7 +17,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v8.6 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v8.7 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -54,8 +54,14 @@ def dom(raw=None):
         except ScopeError as e:
             cen("[-] BLOCKED: "+str(e), R); continue
         cen("[+] Scope OK: "+host+" -> "+",".join(ips), G)
-        if input(Y+"Authorized target? (y/n): "+X).strip().lower() != "y":
+        if not globals().get("_YES") and input(Y+"Authorized target? (y/n): "+X).strip().lower() != "y":
             cen("[-] Cancelled", R); continue
+        try:
+            from core.http_client import canonical_twin
+            _r=requests.head("https://"+host,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+            _c=canonical_twin(host,_r.headers.get("Location",""))
+            if _c!=host: cen("[*] Canonical host: "+host+" -> "+_c+" (scan ekhanei hobe)",Y); host=_c
+        except Exception: pass
         return host
 def req_get(url, **kw):
  # READ-ONLY GUARANTEE: only GET, never writes/changes target data
@@ -67,7 +73,13 @@ def req_get(url, **kw):
  last = None
  for attempt in range(3):
   try:
-   r = requests.get(url, **kw)
+   from urllib.parse import urlparse as _up
+   _h=_up(url).hostname or ""
+   if _h in ("dns.google","crt.sh","api.certspotter.com","api.hackertarget.com","cloudflare-dns.com"):
+    r = requests.get(url, **kw)
+   else:
+    from core.http_client import SafeClient as _SC
+    r = _SC(_h,delay=0).get(url, **kw)
    delay=retry_delay(r.status_code,r.headers,attempt)
    if delay is not None:
     cen("[*] Server "+str(r.status_code)+", "+str(delay)+"s wait...", Y)
@@ -79,7 +91,7 @@ def req_get(url, **kw):
  raise last
 def baseline_404(d):
  try:
-  r=requests.get("https://"+d+"/bh-pro-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+  r=req_get("https://"+d+"/bh-pro-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
   return r.status_code, len(r.text), r.text[:6000]
  except Exception:
   return 0, 0, ""
@@ -103,7 +115,7 @@ def s1(d):
   except: cen("[-] Reverse nai",Y)
  except: cen("[-] IP nai",R)
  try:
-  r=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+  r=req_get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
   waf=waf_fingerprint(r.headers,r.text)
   cen("[+] WAF/CDN: "+", ".join(n+" ("+e+")" for n,e in waf),G) if waf else cen("[*] WAF/CDN fingerprint pawa jay nai",Y)
  except Exception as e: cen("[-] WAF check fail: "+str(e)[:40],R)
@@ -179,7 +191,10 @@ def s4(d):
   cen("Status: "+str(r.status_code),W)
   for h in ["Strict-Transport-Security","Content-Security-Policy","X-Frame-Options","X-Content-Type-Options","Referrer-Policy"]:
    cen(("OK " if h in r.headers else "X ")+h,G if h in r.headers else R)
-   if h not in r.headers: rep.add("Missing "+h,"medium","Header absent","Add "+h+" header")
+   if h not in r.headers:
+    if h=="Content-Security-Policy" and "Content-Security-Policy-Report-Only" in r.headers:
+     rep.add("CSP report-only (not enforcing)","low","Content-Security-Policy-Report-Only present, enforcing CSP absent","Switch CSP to enforcing mode after monitoring reports")
+    else: rep.add("Missing "+h,"medium","Header absent","Add "+h+" header")
   for t,sev,ev in csp_issues(r.headers.get("Content-Security-Policy","")):
    cen("[!] "+t,Y); rep.add(t,sev,ev,"Tighten CSP")
   for t,sev,ev in hsts_issues(r.headers.get("Strict-Transport-Security","")):
@@ -250,7 +265,7 @@ def s7(d):
     else:
      cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(200,r.text,base) else "[*] "+p+" -> 200 (login page hote pare)",Y)
    elif r.status_code in (301,302,303,307,308):
-    cen("[+] "+p+" -> redirect: "+loc[:45],G)
+    cen(("[+] "+p+" -> login redirect (protected): " if any(k in loc.lower() for k in ("login","signin","sign-in","auth")) else "[*] "+p+" -> redirect (jachai koro): ")+loc[:45],G if any(k in loc.lower() for k in ("login","signin","sign-in","auth")) else Y)
    elif r.status_code in (401,403):
     cen("[+] "+p+" -> "+str(r.status_code)+" protected",G)
    else:
@@ -324,14 +339,14 @@ def s13(d):
  rep=Report(d)
  for path in ["/robots.txt","/sitemap.xml","/.well-known/security.txt"]:
   try:
-   r=requests.get("https://"+d+path,timeout=5,headers={"User-Agent":"BugHunter-Pro"})
+   r=req_get("https://"+d+path,timeout=5,headers={"User-Agent":"BugHunter-Pro"})
    if r.status_code==200:
     cen("[+] "+path+" paowa geche ("+str(len(r.text))+" bytes)",G)
     if path=="/robots.txt":
-     for line in r.text.splitlines():
-      if line.lower().startswith("disallow:") and len(line)>10:
-       cen("    "+line.strip()[:60],Y)
-       rep.add("robots.txt disallow path","info",line.strip(),"Check if sensitive path exposed in robots.txt")
+     _dis=[l.strip() for l in r.text.splitlines() if l.lower().startswith("disallow:") and len(l)>10]
+     for line in _dis[:10]: cen("    "+line[:60],Y)
+     if len(_dis)>10: cen("    ... aro "+str(len(_dis)-10)+" ta disallow path",Y)
+     if _dis: rep.add("robots.txt disallow paths ("+str(len(_dis))+")","info","; ".join(_dis[:5]),"Check if sensitive paths are exposed in robots.txt")
    else:
     cen("[-] "+path+" nai ("+str(r.status_code)+")",R)
     if "security" in path:
@@ -342,7 +357,7 @@ def s14(d):
  sector("14","COOKIE CHECKER")
  rep=Report(d)
  try:
-  r=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"})
+  r=req_get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"})
   raw_list=r.raw.headers.getlist("Set-Cookie") if hasattr(r.raw.headers,"getlist") else []
   raw="\n".join(raw_list)
   if not raw:
@@ -370,7 +385,7 @@ def s15(d):
  rep=Report(d)
  evil="https://evil.example.com"
  try:
-  r=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","Origin":evil})
+  r=req_get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","Origin":evil})
   acao=r.headers.get("Access-Control-Allow-Origin","")
   acac=r.headers.get("Access-Control-Allow-Credentials","")
   cen("Allow-Origin: "+(acao or "(nai)"),W)
@@ -389,7 +404,7 @@ def s15(d):
    cen("[+] CORS thik ache",G)
   for origin in ["null","https://evil."+d,"https://"+d+".evil.example.com","http://"+d,"https://evil"+d]:
    try:
-    rr=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","Origin":origin})
+    rr=req_get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","Origin":origin})
     for t,sev,ev in cors_issues(origin,rr.headers.get("Access-Control-Allow-Origin",""),rr.headers.get("Access-Control-Allow-Credentials","")):
      if t=="CORS wildcard": continue
      cen("[!] "+t+" <- "+origin,R); rep.add(t,sev,ev,"Whitelist trusted origins only")
@@ -431,11 +446,11 @@ def s17(d):
  rep=Report(d)
  paths=["/.env","/.git/config","/.DS_Store","/wp-config.php.bak","/config.php.bak","/backup.zip","/phpinfo.php","/adminer.php","/.git/HEAD","/.svn/entries","/composer.json","/package.json","/.aws/credentials","/id_rsa","/.env.bak","/database.sql","/dump.sql","/web.config","/.htpasswd","/server-status"]
  try:
-  base=requests.head("https://"+d+"/bughunter-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+  base=req_get("https://"+d+"/bughunter-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
   cen("Baseline (fake path): "+str(base.status_code),W)
   for p in paths:
    try:
-    r=requests.head("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+    r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
     if r.status_code==200 and base.status_code!=200:
      sig={".env":(b"=",),"config":(b"[core]",),"DS_Store":(b"Bud1",),".bak":(b"<?php",b"DB_"),"backup.zip":(b"PK\x03\x04",),"phpinfo":(b"phpinfo()",b"PHP Version"),"adminer":(b"adminer",b"Adminer"),"HEAD":(b"ref:",),"entries":(b"dir",),"composer":(b"require",),"package":(b"dependencies",),"credentials":(b"aws_access",),"id_rsa":(b"PRIVATE KEY",),".sql":(b"CREATE TABLE",b"INSERT INTO"),"web.config":(b"<configuration",),"htpasswd":(b":$apr1$",b":$2y$"),"server-status":(b"Apache Server Status",)}
      key=[k for k in sig if k in p][0]
@@ -489,7 +504,7 @@ def s19(d):
  rep=Report(d)
  evil="evil.example.com"
  try:
-  r=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","Host":evil},allow_redirects=False)
+  r=req_get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","Host":evil},allow_redirects=False)
   loc=r.headers.get("Location","")
   cen("[*] Status: "+str(r.status_code),W)
   if evil in loc:
@@ -506,7 +521,7 @@ def s20(d):
  sector("20","CACHE SECURITY")
  rep=Report(d)
  try:
-  r=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"})
+  r=req_get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"})
   cc=r.headers.get("Cache-Control","")
   cen("[*] Cache-Control: "+(cc or "header nai"),Y)
   cen("[*] Pragma: "+(r.headers.get("Pragma") or "nai"),Y)
@@ -529,7 +544,7 @@ def s21(d):
  found=0
  for p in params:
   try:
-   r=requests.get("https://"+d+"/?"+p+"="+evil,headers={"User-Agent":"BugHunter-Pro"},timeout=8,allow_redirects=False)
+   r=req_get("https://"+d+"/?"+p+"="+evil,headers={"User-Agent":"BugHunter-Pro"},timeout=8,allow_redirects=False)
    loc=r.headers.get("Location","")
    if __import__("urllib.parse",fromlist=["urlparse"]).urlparse(loc).netloc == "evil.example.com":
     cen("[!] ?"+p+"= diye redirect hoy!",R); found+=1
@@ -541,7 +556,7 @@ def s22(d):
  sector("22","HTTPS REDIRECT")
  rep=Report(d)
  try:
-  r=requests.get("http://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+  r=req_get("http://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
   loc=r.headers.get("Location","")
   cen("[*] HTTP status: "+str(r.status_code),W)
   if r.status_code in (301,302,303,307,308) and loc.startswith("https://"):
@@ -564,7 +579,7 @@ def s23(d):
  found=0
  for p in paths:
   try:
-   r=requests.get("https://"+d+p,headers={"User-Agent":"BugHunter-Pro"},timeout=8)
+   r=req_get("https://"+d+p,headers={"User-Agent":"BugHunter-Pro"},timeout=8)
    if r.status_code==200 and p.endswith((".zip",".tar.gz",".sql",".bak",".old")) and not is_soft404(200,r.text,base):
     cen("[!] Archive/backup khola: "+p,R); found+=1
     rep.add("Backup file exposed "+p,"high","200 at "+p,"Remove backup from web root")
@@ -578,7 +593,7 @@ def s24(d):
  sector("24","ROBOTS.TXT ANALYSIS")
  rep=Report(d)
  try:
-  r=requests.get("https://"+d+"/robots.txt",headers={"User-Agent":"BugHunter-Pro"},timeout=8)
+  r=req_get("https://"+d+"/robots.txt",headers={"User-Agent":"BugHunter-Pro"},timeout=8)
   if r.status_code!=200 or "user-agent" not in r.text.lower():
    cen("[*] robots.txt nai ("+str(r.status_code)+")",Y)
   else:
@@ -634,7 +649,10 @@ def s26(d):
   scripts=re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', r.text)
   links=re.findall(r'<link[^>]+href=["\']([^"\']+\.js[^"\']*)["\']', r.text)
   urls=[urljoin("https://"+d+"/", s) for s in scripts+links]
-  urls=list(dict.fromkeys(urls))[:15]
+  from urllib.parse import urlparse as _up2
+  _twin=d[4:] if d.startswith("www.") else "www."+d
+  _all=list(dict.fromkeys(urls)); urls=[u for u in _all if _up2(u).hostname in (d,_twin)][:15]
+  if len(_all)>len(urls): cen("[*] "+str(len(_all)-len(urls))+" ta bahirer JS skip (scope er baire)",Y)
   cen("[*] "+str(len(urls))+" ta JS file + inline scan hobe",W)
   found=0
   for u in urls+["inline"]:
@@ -886,14 +904,27 @@ def combined(d, funcs):
  import glob as _g, json as _j, os as _o
  before=set(_g.glob("reports/"+d+"_*.json"))
  before_all=set(_g.glob("reports/*"))
- for f in funcs:
-  f(d)
  rep=Report(d)
+ _lbl={"01":"Network & IP","02":"DNSSEC","03":"Subdomains","04":"Security Headers","05":"Server Fingerprint","06":"Database Exposure","07":"Broken Access Control","08":"API Security","12":"TLS/SSL","13":"Robots & Sitemap","14":"Cookies","15":"CORS","16":"HTTP Methods","17":"Sensitive Files","18":"Email Security (SPF/DKIM/DMARC)","19":"Host Header Injection","20":"Cache Security","21":"Open Redirect","22":"HTTPS Redirect","23":"Directory Listing & Fuzzing","24":"Robots Secrets","25":"Port Scan","26":"JS Secrets","27":"Subdomain Takeover","28":"Recovery Files","29":"Deep Probe","30":"CMS Fingerprint"}
+ _names={v:k+" "+_lbl.get(k,"") for k,v in SECTORS.items()}
+ for f in funcs:
+  _b=set(_g.glob("reports/"+d+"_*.json"))
+  try: f(d)
+  except Exception as e: rep.add_check("Sector "+_names.get(f,f.__name__),"UNKNOWN","error: "+str(e)[:80]); continue
+  _fs=[]
+  for _path in set(_g.glob("reports/"+d+"_*.json"))-_b:
+   try: _fs+=_j.load(open(_path)).get("findings",[])
+   except Exception: pass
+  _inc=[x for x in _fs if "incomplete" in x["title"].lower()]
+  _real=[x for x in _fs if x["severity"]!="info" and x not in _inc]
+  rep.add_check("Sector "+_names.get(f,f.__name__),
+   "UNKNOWN" if _inc else ("FAIL" if _real else "PASS"),
+   str(len(_real))+" finding(s)"+(", "+str(len(_inc))+" incomplete" if _inc else ""))
  for path in sorted(set(_g.glob("reports/"+d+"_*.json"))-before):
   try:
    data=_j.load(open(path))
    for x in data.get("findings",[]):
-    rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""))
+    rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
   except Exception:
    pass
  j,m=rep.save()
@@ -915,11 +946,12 @@ SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v8.6")
+  print("BugHunter-Pro v8.7")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
   print("  python3 final.py -d DOMAIN --full         full scan")
+  print("  python3 final.py -d DOMAIN --sectors 04,13  selected sectors, combined report")
   print("  python3 final.py --diff OLD.json NEW.json")
   print("  python3 final.py --screenshot DOMAIN")
   print("  python3 final.py --version")
@@ -935,18 +967,22 @@ if len(sys.argv)>1:
  elif args[0]=="--screenshot" and len(args)==2:
   path,msg=capture_screenshot(dom(args[1])); print("Screenshot:",path) if path else print("Screenshot hoy nai:",msg)
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v8.6")
+  print("BugHunter-Pro v8.7")
  else:
-  domain=None; sec=None; full=False; i=0
+  domain=None; sec=None; full=False; secs=None; i=0
   while i<len(args):
    a=args[i]
    if a in ("-d","--domain") and i+1<len(args): domain=args[i+1]; i+=2
    elif a in ("-s","--sector") and i+1<len(args): sec=args[i+1]; i+=2
    elif a=="--full": full=True; i+=1
+   elif a=="--yes": _YES=True; i+=1
+   elif a=="--sectors" and i+1<len(args): secs=[x.strip().zfill(2) for x in args[i+1].split(",")]; i+=2
    elif a.zfill(2) in SECTORS or a=="09": sec=a; i+=1
    elif domain is None: domain=a; i+=1
    else: i+=1
-  if domain and (full or sec=="09"):
+  if domain and secs:
+   combined(dom(domain),[SECTORS[x] for x in secs if x in SECTORS])
+  elif domain and (full or sec=="09"):
    d=dom(domain)
    combined(d,[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30])
   elif domain and sec and sec.zfill(2) in SECTORS:
@@ -959,7 +995,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v8.6 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v8.7 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):

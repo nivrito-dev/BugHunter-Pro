@@ -50,6 +50,7 @@ class Finding:
 class Report:
     target: str
     findings: list = field(default_factory=list)
+    checks: list = field(default_factory=list)
     created: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     def add(self, title, severity, evidence="", recommendation="", confidence=None):
         for old_f in self.findings:
@@ -62,18 +63,27 @@ class Report:
         if confidence is None:
             t = title.lower()
             confidence = "high" if t.startswith(("missing", "no ")) or "not enabled" in t or "disclosure" in t else "medium"
+        _status = "INFO" if severity == "info" else "FAIL"
+        if severity != "info" and not str(evidence).strip():
+            confidence, _status = "low", "UNKNOWN"
+            evidence = "No evidence captured; manual verification required before reporting."
         f = Finding(title, severity, self.target, evidence, recommendation, confidence,
                     finding_id=f"BH-{len(self.findings)+1:03d}", cwe=guess_cwe(title),
-                    status="INFO" if severity == "info" else "FAIL")
+                    status=_status)
         self.findings.append(f)
         return f
+    def add_check(self, name, status, detail=""):
+        self.checks.append({"name": name, "status": status.upper(), "detail": detail})
     def summary(self):
         return {s: sum(1 for f in self.findings if f.severity == s) for s in SEVERITIES}
     def score(self):
         w = {"critical": 25, "high": 15, "medium": 7, "low": 3, "info": 0}
         cap = {"critical": 50, "high": 30, "medium": 21, "low": 9, "info": 0}
-        ded = sum(min(cap[k], w[k] * sum(1 for f in self.findings if f.severity == k)) for k in w)
-        s = max(0, 100 - ded)
+        _cf = {"high": 1.0, "medium": 0.8, "low": 0.5}
+        ded = sum(min(cap[k], w[k] * sum(_cf[f.confidence] for f in self.findings if f.severity == k)) for k in w)
+        s = max(0, 100 - round(ded))
+        if any(c["status"] == "UNKNOWN" for c in self.checks):
+            s = min(s, 89)  # provisional: incomplete checks cannot earn an A
         g = "A" if s >= 90 else "B" if s >= 75 else "C" if s >= 60 else "D" if s >= 40 else "F"
         return s, g
     def save(self, folder="reports"):
@@ -84,13 +94,16 @@ class Report:
         data = {"target": self.target, "created": self.created,
                 "risk_score": _score, "grade": _grade,
                 "summary": self.summary(),
-                "findings": [asdict(f) for f in self.findings]}
+                "checks": self.checks, "findings": [asdict(f) for f in self.findings]}
         with open(base + ".json", "w") as fh:
             json.dump(data, fh, indent=2)
         lines = [f"# BugHunter-Pro Report: {self.target}", "",
                  f"Created: {self.created}", "",
                  f"Risk Score: {_score}/100 (Grade {_grade})",
                  "Summary: " + ", ".join(f"{k}={v}" for k, v in self.summary().items() if v), ""]
+        if self.checks:
+            lines += ["## Checks Performed", "", "| Check | Status | Detail |", "|---|---|---|"]
+            lines += [f"| {c['name']} | {c['status']} | {c['detail']} |" for c in self.checks] + [""]
         for f in sorted(self.findings, key=lambda x: SEVERITIES.index(x.severity)):
             lines += [f"## [{f.severity.upper()}] {f.finding_id} {f.title}",
                       f"- Status: {f.status} | CWE: {f.cwe or 'n/a'}",
@@ -127,11 +140,16 @@ class Report:
         with open(base + ".html", "w") as fh:
             fh.write(page)
         # Client report: 100% English, polished
-        client = page.replace("<h1>BugHunter-Pro Report</h1>",
-            "<h1>Security Assessment Report</h1>"
-            "<p>This is a read-only, non-intrusive assessment. No data was modified, "
-            "no exploitation was performed, and every finding below was verified before reporting.</p>"
-            "<h2>Findings</h2>")
+        _inc=[f.title for f in self.findings if "incomplete" in f.title.lower()]
+        _top=[f for f in sorted(self.findings,key=lambda x:SEVERITIES.index(x.severity)) if f.severity in ("critical","high","medium")][:5]
+        _prov=" Score is provisional: some checks were incomplete, so the grade is capped below A until they are re-run." if any(c["status"]=="UNKNOWN" for c in self.checks) else ""
+        _exec="<h2>Executive Summary</h2><p>"+str(len(self.findings))+" finding(s) recorded. "+("Priority items: "+", ".join(html.escape(f.title) for f in _top)+"." if _top else "No critical, high, or medium severity findings were recorded.")+_prov+"</p>"
+        _scope="<h2>Scope and Method</h2><p>Read-only, non-intrusive checks against the authorized target only. No data was modified and no exploitation was performed. Findings are based on observable responses at scan time; low-confidence findings should be manually confirmed before remediation.</p>"
+        _lim="<h2>Limitations</h2><p>Automated checks cannot prove the absence of vulnerabilities. WAF/CDN behaviour, rate limiting, and network errors can affect results.</p>"+("<p><b>Incomplete checks (re-run recommended):</b> "+", ".join(html.escape(t) for t in _inc)+"</p>" if _inc else "")
+        _chk=""
+        if self.checks:
+            _chk="<h2>Checks Performed</h2><table border=1 cellpadding=6 cellspacing=0><tr><th>Check</th><th>Status</th><th>Detail</th></tr>"+"".join(f"<tr><td>{html.escape(c['name'])}</td><td>{c['status']}</td><td>{html.escape(c['detail'])}</td></tr>" for c in self.checks)+"</table><p>PASS means the check ran and recorded no finding. It does not prove the target is free of that issue.</p>"
+        client = page.replace("<h1>BugHunter-Pro Report</h1>","<h1>Security Assessment Report</h1>"+_exec+_scope+_lim+_chk+"<h2>Findings</h2>")
         with open(base + "_client.html", "w") as fh:
             fh.write(client)
         # Learning report: Bangla-English mix for the owner
