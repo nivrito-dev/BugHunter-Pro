@@ -52,3 +52,9 @@ positives/negatives step by step.
 - [x] Cleanup option: delete old reports, keep only the latest scan (with confirmation)
 - [x] Report menu shows total scans / files stored
 - [x] Graceful exit on EOF / Ctrl+C in menus (no traceback)
+- [x] CSP/HSTS deep check (unsafe-inline/eval, wildcard, frame-ancestors)
+- [x] TLS deep check (old version probe, hostname, self-signed, weak cipher)
+- [x] CORS origin reflection variants (null/subdomain/prefix/http)
+- [x] Cookie prefix/domain/expiry checks
+- [x] DKIM selectors + CAA + MTA-STS
+- [x] TRACE reflection + ACAM + expanded sensitive files

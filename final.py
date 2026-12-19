@@ -158,7 +158,8 @@ def s3(d):
   cen("[-] Subdomain pawa jay nai",R); mark_missing(d,"subdomains")
  j,m=rep.save(); cen("Report: "+m,G)
 from core.report import Report
-from core.parsers import parse_cookie, spf_issues, dmarc_issues
+from core.parsers import parse_cookie, spf_issues, dmarc_issues, csp_issues, hsts_issues, tls_issues, cors_issues, cookie_issues, dkim_issues, caa_issues, method_issues
+from core.tls import proto_issues, cert_issues, probe_versions
 from core.http_client import SafeClient
 def s4(d):
  sector("04","HEADERS")
@@ -169,6 +170,10 @@ def s4(d):
   for h in ["Strict-Transport-Security","Content-Security-Policy","X-Frame-Options","X-Content-Type-Options","Referrer-Policy"]:
    cen(("OK " if h in r.headers else "X ")+h,G if h in r.headers else R)
    if h not in r.headers: rep.add("Missing "+h,"medium","Header absent","Add "+h+" header")
+  for t,sev,ev in csp_issues(r.headers.get("Content-Security-Policy","")):
+   cen("[!] "+t,Y); rep.add(t,sev,ev,"Tighten CSP")
+  for t,sev,ev in hsts_issues(r.headers.get("Strict-Transport-Security","")):
+   cen("[!] "+t,Y); rep.add(t,sev,ev,"max-age=31536000; includeSubDomains")
   j,m=rep.save(); cen("Report: "+m,G)
  except: cen("[-] Site khule na",R)
 def s5(d):
@@ -277,6 +282,12 @@ def s9(d):
   cen("Expires: "+exp.strftime("%Y-%m-%d")+" ("+str(days)+" din baki)",G if days>30 else R)
   if days<0: rep.add("SSL expired","high",str(days)+" days","Renew certificate now")
   elif days<30: rep.add("SSL expiring soon","medium",str(days)+" days left","Renew certificate")
+  for t,sev,ev in proto_issues(proto)+cert_issues(cert,d):
+   cen("[!] "+t,Y); rep.add(t,sev,ev,"Fix TLS configuration")
+  vers=probe_versions(d)
+  cen("Supported: "+", ".join(vers),W)
+  for v in ("TLSv1","TLSv1.1"):
+   if v in vers: rep.add("Server supports "+v,"medium",vers[v],"Disable TLS below 1.2")
   j,m=rep.save(); cen("Report: "+m,G)
  except Exception as e: cen("[-] SSL check fail: "+str(e)[:60],R); mark_missing(d,"ssl")
 def s13(d):
@@ -320,6 +331,8 @@ def s14(d):
       rep.add("Cookie missing "+flag,sev,name,"Set "+flag+" flag on cookie "+name)
     if pc["samesite"]=="none" and not pc["secure"]:
      rep.add("Cookie SameSite=None without Secure","medium",name,"Add Secure or use Lax")
+    for t,sev,ev in cookie_issues(c):
+     cen("[!] "+t,Y); rep.add(t,sev,ev,"Fix cookie attributes")
     cen(name[:30]+" -> "+" ".join(flags),G if "NO" not in " ".join(flags) else R)
  except Exception as e: cen("[-] Cookie check fail: "+str(e)[:50],R); mark_missing(d,"cookie")
  j,m=rep.save(); cen("Report: "+m,G)
@@ -345,6 +358,13 @@ def s15(d):
    rep.add("CORS wildcard","low",acao,"Restrict if data is sensitive")
   else:
    cen("[+] CORS thik ache",G)
+  for origin in ["null","https://evil."+d,"https://"+d+".evil.example.com","http://"+d,"https://evil"+d]:
+   try:
+    rr=requests.get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","Origin":origin})
+    for t,sev,ev in cors_issues(origin,rr.headers.get("Access-Control-Allow-Origin",""),rr.headers.get("Access-Control-Allow-Credentials","")):
+     if t=="CORS wildcard": continue
+     cen("[!] "+t+" <- "+origin,R); rep.add(t,sev,ev,"Whitelist trusted origins only")
+   except Exception: pass
  except Exception as e: cen("[-] CORS check fail: "+str(e)[:50],R); mark_missing(d,"cors")
  j,m=rep.save(); cen("Report: "+m,G)
 def s16(d):
@@ -366,12 +386,21 @@ def s16(d):
     cen("[+] "+m,G)
   if not methods:
    cen("[*] Allow header nai, method list jana gelo na",Y)
+  acam=r.headers.get("Access-Control-Allow-Methods","")
+  for t,sev,ev in method_issues("",acam):
+   if ev not in methods: rep.add(t,sev,"ACAM: "+acam,"Restrict allowed methods")
+  try:
+   tr=requests.request("TRACE","https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","X-BugHunter":"trace-test-123"})
+   if tr.status_code==200 and "trace-test-123" in tr.text:
+    cen("[!] TRACE reflect kore, XST possible!",R)
+    rep.add("TRACE reflects headers (XST)","medium","TRACE 200 with reflected header","Disable TRACE")
+  except Exception: pass
  except Exception as e: cen("[-] Methods check fail: "+str(e)[:50],R); mark_missing(d,"methods")
  j,m=rep.save(); cen("Report: "+m,G)
 def s17(d):
  sector("17","SENSITIVE FILES CHECKER")
  rep=Report(d)
- paths=["/.env","/.git/config","/.DS_Store","/wp-config.php.bak","/config.php.bak","/backup.zip","/phpinfo.php","/adminer.php"]
+ paths=["/.env","/.git/config","/.DS_Store","/wp-config.php.bak","/config.php.bak","/backup.zip","/phpinfo.php","/adminer.php","/.git/HEAD","/.svn/entries","/composer.json","/package.json","/.aws/credentials","/id_rsa","/.env.bak","/database.sql","/dump.sql","/web.config","/.htpasswd","/server-status"]
  try:
   base=requests.head("https://"+d+"/bughunter-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
   cen("Baseline (fake path): "+str(base.status_code),W)
@@ -379,7 +408,7 @@ def s17(d):
    try:
     r=requests.head("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
     if r.status_code==200 and base.status_code!=200:
-     sig={".env":(b"=",),"config":(b"[core]",),"DS_Store":(b"Bud1",),".bak":(b"<?php",b"DB_"),"backup.zip":(b"PK\x03\x04",),"phpinfo":(b"phpinfo()",b"PHP Version"),"adminer":(b"adminer",b"Adminer")}
+     sig={".env":(b"=",),"config":(b"[core]",),"DS_Store":(b"Bud1",),".bak":(b"<?php",b"DB_"),"backup.zip":(b"PK\x03\x04",),"phpinfo":(b"phpinfo()",b"PHP Version"),"adminer":(b"adminer",b"Adminer"),"HEAD":(b"ref:",),"entries":(b"dir",),"composer":(b"require",),"package":(b"dependencies",),"credentials":(b"aws_access",),"id_rsa":(b"PRIVATE KEY",),".sql":(b"CREATE TABLE",b"INSERT INTO"),"web.config":(b"<configuration",),"htpasswd":(b":$apr1$",b":$2y$"),"server-status":(b"Apache Server Status",)}
      key=[k for k in sig if k in p][0]
      body=req_get("https://"+d+p,timeout=8).content[:4000]
      if any(s in body for s in sig[key]) and b"<html" not in body[:200].lower() or key in ("phpinfo","adminer") and any(s in body for s in sig[key]):
@@ -412,6 +441,18 @@ def s18(d):
   for title,sev,ev in di:
    cen("[!] "+title,Y); rep.add(title,sev,ev,"Fix DMARC record")
   if not di: cen("[+] DMARC thik ache",G)
+  dk=[]
+  for sel in ("default","google","selector1","selector2","k1","mail","dkim"):
+   dk+=txt_lookup(sel+"._domainkey."+d)
+  for t,sev,ev in dkim_issues(dk):
+   cen("[!] "+t,Y); rep.add(t,sev,ev,"Publish DKIM 2048-bit key")
+  if dk: cen("[+] DKIM paowa geche",G)
+  r=requests.get("https://dns.google/resolve",params={"name":d,"type":"CAA"},timeout=8)
+  caa=[a["data"] for a in r.json().get("Answer",[])]
+  for t,sev,ev in caa_issues(caa):
+   cen("[!] "+t,Y); rep.add(t,sev,ev,"Add CAA issue record")
+  if not txt_lookup("_mta-sts."+d):
+   rep.add("Missing MTA-STS","info","No _mta-sts TXT","Publish MTA-STS policy")
  except Exception as e: cen("[-] Email check fail: "+str(e)[:50],R); mark_missing(d,"email")
  j,m=rep.save(); cen("Report: "+m,G)
 def s19(d):

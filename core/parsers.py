@@ -43,3 +43,119 @@ def dmarc_issues(txts):
     if "rua" not in tags:
         issues.append(("DMARC missing rua reporting", "info", dm[0]))
     return issues
+
+def csp_issues(value):
+    if not value: return []
+    dirs = {}
+    for part in value.split(";"):
+        toks = part.strip().split()
+        if toks: dirs[toks[0].lower()] = [t.lower() for t in toks[1:]]
+    issues = []
+    script = dirs.get("script-src", dirs.get("default-src", []))
+    if "'unsafe-inline'" in script:
+        issues.append(("CSP allows unsafe-inline scripts", "medium", value[:120]))
+    if "'unsafe-eval'" in script:
+        issues.append(("CSP allows unsafe-eval", "medium", value[:120]))
+    if "*" in script:
+        issues.append(("CSP wildcard script source", "high", value[:120]))
+    if "data:" in script:
+        issues.append(("CSP allows data: scripts", "low", value[:120]))
+    if "object-src" not in dirs and "'none'" not in dirs.get("default-src", []):
+        issues.append(("CSP missing object-src none", "low", value[:120]))
+    if "frame-ancestors" not in dirs:
+        issues.append(("CSP missing frame-ancestors", "low", value[:120]))
+    return issues
+
+def hsts_issues(value):
+    if not value: return []
+    low = value.lower(); issues = []
+    age = 0
+    for part in low.split(";"):
+        part = part.strip()
+        if part.startswith("max-age="):
+            try: age = int(part.split("=", 1)[1])
+            except ValueError: pass
+    if age < 31536000:
+        issues.append(("HSTS max-age too short", "low", value))
+    if "includesubdomains" not in low:
+        issues.append(("HSTS missing includeSubDomains", "info", value))
+    return issues
+
+def tls_issues(proto, cipher):
+    issues = []
+    if proto in ("SSLv2", "SSLv3", "TLSv1", "TLSv1.1"):
+        issues.append(("Outdated TLS protocol " + str(proto), "medium", str(proto)))
+    c = (cipher or "").upper()
+    for weak in ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "MD5", "ADH", "AECDH"):
+        if weak in c:
+            issues.append(("Weak TLS cipher " + weak, "medium", cipher))
+            break
+    return issues
+
+def cors_issues(origin, acao, acac):
+    cred = (acac or "").lower() == "true"
+    if acao == "*" and cred:
+        return [("CORS wildcard with credentials", "high", acao)]
+    if origin and acao == origin:
+        if origin == "null":
+            return [("CORS null origin trusted", "high" if cred else "medium", acao)]
+        return [("CORS origin reflection", "high" if cred else "medium", origin)]
+    if acao == "*":
+        return [("CORS wildcard", "low", acao)]
+    return []
+
+def cookie_issues(raw):
+    pc = parse_cookie(raw)
+    parts = [p.strip() for p in raw.split(";")]
+    attrs = {}
+    for p in parts[1:]:
+        if "=" in p:
+            k, v = p.split("=", 1); attrs[k.strip().lower()] = v.strip()
+    name = pc["name"]; issues = []
+    if name.startswith("__Host-") and (not pc["secure"] or attrs.get("path", "/") != "/" or "domain" in attrs):
+        issues.append(("Cookie __Host- prefix violated", "medium", name))
+    if name.startswith("__Secure-") and not pc["secure"]:
+        issues.append(("Cookie __Secure- prefix without Secure", "medium", name))
+    if attrs.get("domain", "").startswith("."):
+        issues.append(("Cookie Domain too broad", "low", name + " Domain=" + attrs["domain"]))
+    try:
+        if int(attrs.get("max-age", 0)) > 34560000:
+            issues.append(("Cookie lifetime over 400 days", "low", name))
+    except ValueError:
+        issues.append(("Cookie invalid Max-Age", "info", name))
+    if any(s in name.lower() for s in ("sess", "auth", "token", "jwt")) and not pc["httponly"]:
+        issues.append(("Session cookie without HttpOnly", "high", name))
+    return issues
+
+def dkim_issues(txts):
+    recs = [t for t in txts if "v=dkim1" in t.lower() or "k=rsa" in t.lower() or "p=" in t.lower()]
+    if not recs: return [("DKIM record not found", "low", "common selectors")]
+    issues = []
+    for rec in recs:
+        tags = {}
+        for part in rec.split(";"):
+            if "=" in part:
+                k, v = part.split("=", 1); tags[k.strip().lower()] = v.strip()
+        if not tags.get("p"):
+            issues.append(("DKIM key revoked or empty", "medium", rec[:80]))
+        elif len(tags["p"]) < 200:
+            issues.append(("DKIM key likely under 1024-bit", "medium", str(len(tags["p"])) + " chars"))
+        if tags.get("t", "").lower() == "y":
+            issues.append(("DKIM in test mode", "low", rec[:80]))
+    return issues
+
+def caa_issues(recs):
+    if not recs: return [("Missing CAA record", "low", "No CAA")]
+    low = " ".join(recs).lower()
+    if "issue" not in low:
+        return [("CAA without issue property", "low", recs[0][:80])]
+    return []
+
+def method_issues(allow, acam=""):
+    methods = {m.strip().upper() for m in (allow + "," + acam).split(",") if m.strip()}
+    issues = []
+    for m in sorted(methods & {"TRACE", "TRACK", "CONNECT"}):
+        issues.append((m + " method enabled", "medium", m))
+    for m in sorted(methods & {"PUT", "DELETE", "PATCH"}):
+        issues.append((m + " method enabled", "low", m))
+    return issues
