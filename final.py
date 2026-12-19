@@ -481,7 +481,7 @@ def s19(d):
   if evil in loc:
    cen("[!] Redirect e evil host: "+loc[:60],R)
    rep.add("Host header injection in redirect","high","Location: "+loc,"Validate Host header against whitelist")
-  elif evil in r.text:
+  elif evil in r.text and r.status_code<400:
    cen("[!] Page body te evil host reflect hoise",R)
    rep.add("Host header reflected in body","medium","evil host in response body","Validate Host header")
   else:

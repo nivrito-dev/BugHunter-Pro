@@ -35,7 +35,8 @@ def probe_versions(domain, timeout=5):
             ctx.set_ciphers("DEFAULT:@SECLEVEL=0")
             with socket.create_connection((domain, 443), timeout=timeout) as sock:
                 with ctx.wrap_socket(sock, server_hostname=domain) as ss:
-                    out[name] = ss.cipher()[0] if ss.cipher() else "?"
+                    out[name] = ss.cipher()[0] if ss.version()==name else None
+                    if out[name] is None: del out[name]
         except Exception:
             pass
     return out
