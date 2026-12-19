@@ -158,7 +158,7 @@ def s3(d):
   cen("[-] Subdomain pawa jay nai",R); mark_missing(d,"subdomains")
  j,m=rep.save(); cen("Report: "+m,G)
 from core.report import Report
-from core.parsers import parse_cookie, spf_issues, dmarc_issues, csp_issues, hsts_issues, tls_issues, cors_issues, cookie_issues, dkim_issues, caa_issues, method_issues, secret_scan
+from core.parsers import parse_cookie, spf_issues, dmarc_issues, csp_issues, hsts_issues, tls_issues, cors_issues, cookie_issues, dkim_issues, caa_issues, method_issues, secret_scan, takeover_check
 from core.tls import proto_issues, cert_issues, probe_versions
 from core.http_client import SafeClient
 def s4(d):
@@ -621,16 +621,6 @@ def s26(d):
 def s27(d):
  sector("27","SUBDOMAIN TAKEOVER")
  rep=Report(d)
- fingers={
-  "github.io":"There isn't a GitHub Pages site here",
-  "herokuapp.com":"No such app",
-  "netlify.app":"Not Found - Request ID",
-  "s3.amazonaws.com":"NoSuchBucket",
-  "azurewebsites.net":"404 Web Site not found",
-  "shopify.com":"Sorry, this shop is currently unavailable",
-  "fastly.net":"Fastly error: unknown domain",
-  "pantheonsite.io":"The gods are wise",
- }
  subs=set()
  try:
   r=req_get("https://crt.sh/?q=%25."+d+"&output=json",timeout=30,headers={"User-Agent":"Mozilla/5.0 BugHunter-Pro"})
@@ -649,19 +639,20 @@ def s27(d):
  found=0
  for sub in subs:
   try:
-   q=req_get("https://dns.google/resolve?name="+sub+"&type=CNAME",timeout=10)
-   answers=q.json().get("Answer",[])
-   cname=answers[0]["data"].rstrip(".").lower() if answers else ""
-   svc=[s for s in fingers if cname.endswith(s)]
-   if svc:
-    cen("[*] "+sub+" -> "+cname,W)
-    try:
-     body=req_get("http://"+sub,timeout=8).text
-    except Exception:
-     body=""
-    if fingers[svc[0]] in body:
-     cen("[!] TAKEOVER somvob: "+sub,R)
-     rep.add("Subdomain takeover: "+sub,"critical","CNAME "+cname+" unclaimed signature","Claim the service or remove DNS record")
+   chain=[]; cur=sub
+   for _ in range(5):
+    q=req_get("https://dns.google/resolve?name="+cur+"&type=CNAME",timeout=10)
+    ans=[a["data"].rstrip(".").lower() for a in q.json().get("Answer",[]) if a.get("type")==5]
+    if not ans or ans[0] in chain: break
+    chain.append(ans[0]); cur=ans[0]
+   if chain:
+    cen("[*] "+sub+" -> "+" -> ".join(chain),W)
+    try: body=req_get("http://"+sub,timeout=8).text
+    except Exception: body=""
+    svc=takeover_check(chain,body)
+    if svc:
+     cen("[!] TAKEOVER somvob: "+sub+" ("+svc+")",R)
+     rep.add("Subdomain takeover: "+sub,"critical","CNAME chain "+" -> ".join(chain)+" unclaimed "+svc,"Claim the service or remove DNS record")
      found+=1
     else:
      cen("[+] "+sub+" claimed ache",G)

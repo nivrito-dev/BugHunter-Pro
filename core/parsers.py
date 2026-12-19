@@ -191,3 +191,33 @@ def secret_scan(text):
         seen.append(v)
         out.append(("Generic Secret in JS","medium",v[:6]+"****"+v[-4:]))
     return out
+
+TAKEOVER_FINGERS={
+ "github.io":"There isn't a GitHub Pages site here",
+ "herokuapp.com":"No such app",
+ "netlify.app":"Not Found - Request ID",
+ "s3.amazonaws.com":"NoSuchBucket",
+ "azurewebsites.net":"404 Web Site not found",
+ "cloudapp.net":"404 Web Site not found",
+ "trafficmanager.net":"404 Web Site not found",
+ "shopify.com":"Sorry, this shop is currently unavailable",
+ "fastly.net":"Fastly error: unknown domain",
+ "pantheonsite.io":"The gods are wise",
+ "wordpress.com":"Do you want to register",
+ "tumblr.com":"There's nothing here",
+ "ghost.io":"The thing you were looking for is no longer here",
+ "surge.sh":"project not found",
+ "bitbucket.io":"Repository not found",
+ "gitlab.io":"The page you're looking for could not be found",
+ "webflow.io":"The page you are looking for doesn't exist",
+ "zendesk.com":"Help Center Closed",
+ "readme.io":"Project doesnt exist",
+ "helpscoutdocs.com":"No settings were found for this company",
+}
+def takeover_check(chain, body):
+    for cname in chain:
+        c=cname.rstrip(".").lower()
+        for svc, sig in TAKEOVER_FINGERS.items():
+            if c==svc or c.endswith("."+svc):
+                return svc if sig.lower() in body.lower() else None
+    return None

@@ -87,3 +87,17 @@ class TestSecrets(unittest.TestCase):
         from core.parsers import secret_scan
         k="AKIA"+"1"*16; r=secret_scan(k+" "+k)
         self.assertEqual(len(r),1); self.assertIn("****",r[0][2])
+
+class TestTakeover(unittest.TestCase):
+    def test_match(self):
+        from core.parsers import takeover_check
+        self.assertEqual(takeover_check(["x.s3.amazonaws.com"],"NoSuchBucket"),"s3.amazonaws.com")
+    def test_claimed(self):
+        from core.parsers import takeover_check
+        self.assertIsNone(takeover_check(["x.github.io"],"my blog"))
+    def test_chain_second_hop(self):
+        from core.parsers import takeover_check
+        self.assertEqual(takeover_check(["a.example.net","b.herokuapp.com"],"No such app"),"herokuapp.com")
+    def test_lookalike_no_match(self):
+        from core.parsers import takeover_check
+        self.assertIsNone(takeover_check(["evilgithub.io"],"There isn't a GitHub Pages site here"))
