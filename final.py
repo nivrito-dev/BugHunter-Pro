@@ -68,9 +68,10 @@ def req_get(url, **kw):
  for attempt in range(3):
   try:
    r = requests.get(url, **kw)
-   if r.status_code in (429,502,503,504) and attempt < 2:
-    cen("[*] Server "+str(r.status_code)+", abar try...", Y)
-    import time; time.sleep(2*(attempt+1)); continue
+   delay=retry_delay(r.status_code,r.headers,attempt)
+   if delay is not None:
+    cen("[*] Server "+str(r.status_code)+", "+str(delay)+"s wait...", Y)
+    import time; time.sleep(delay); continue
    return r
   except Exception as e:
    last = e
@@ -158,7 +159,7 @@ def s3(d):
   cen("[-] Subdomain pawa jay nai",R); mark_missing(d,"subdomains")
  j,m=rep.save(); cen("Report: "+m,G)
 from core.report import Report
-from core.parsers import parse_cookie, spf_issues, dmarc_issues, csp_issues, hsts_issues, tls_issues, cors_issues, cookie_issues, dkim_issues, caa_issues, method_issues, secret_scan, takeover_check
+from core.parsers import parse_cookie, spf_issues, dmarc_issues, csp_issues, hsts_issues, tls_issues, cors_issues, cookie_issues, dkim_issues, caa_issues, method_issues, secret_scan, takeover_check, fuzz_paths, retry_delay, graphql_issues, jwt_issues
 from core.tls import proto_issues, cert_issues, probe_versions
 from core.http_client import SafeClient
 def s4(d):
@@ -265,6 +266,20 @@ def s8(d):
    else:
     cen("[-] "+p+" -> "+str(r.status_code),W)
   except Exception: cen("[-] "+p+" fail",Y)
+ try:
+  import urllib.parse,re
+  q=urllib.parse.quote("{__schema{types{name}}}")
+  for gp in ("/graphql","/api/graphql","/v1/graphql"):
+   r=req_get("https://"+d+gp+"?query="+q,timeout=8,headers={"Accept":"application/json"})
+   for t,sev,ev in graphql_issues(r.text):
+    cen("[!] "+t+" "+gp,R); rep.add(t,sev,ev+" at "+gp,"Disable introspection in production")
+  r=req_get("https://"+d,timeout=8)
+  toks=set(re.findall(r"eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]*",r.text+" "+str(r.headers)+" "+str(r.cookies.get_dict())))
+  for tok in toks:
+   for t,sev,ev in jwt_issues(tok):
+    cen("[!] "+t,Y); rep.add(t,sev,ev,"Fix JWT configuration")
+  if not toks: cen("[+] JWT pawa jay nai",G)
+ except Exception as e: cen("[-] GraphQL/JWT check fail: "+str(e)[:40],Y)
  j,m=rep.save(); cen("Report: "+m,G)
 def s9(d):
  sector("12","SSL CHECKER")
@@ -530,12 +545,16 @@ def s22(d):
 def s23(d):
  sector("23","DIRECTORY LISTING")
  rep=Report(d)
- paths=["/uploads/","/files/","/backup/","/backups/","/images/","/assets/","/static/","/data/","/docs/","/private/","/tmp/","/logs/"]
+ paths=fuzz_paths()
+ base=baseline_404(d)
  found=0
  for p in paths:
   try:
    r=requests.get("https://"+d+p,headers={"User-Agent":"BugHunter-Pro"},timeout=8)
-   if r.status_code==200 and ("Index of" in r.text or "Parent Directory" in r.text):
+   if r.status_code==200 and p.endswith((".zip",".tar.gz",".sql",".bak",".old")) and not is_soft404(200,r.text,base):
+    cen("[!] Archive/backup khola: "+p,R); found+=1
+    rep.add("Backup file exposed "+p,"high","200 at "+p,"Remove backup from web root")
+   elif r.status_code==200 and ("Index of" in r.text or "Parent Directory" in r.text):
     cen("[!] Listing khola: "+p,R); found+=1
     rep.add("Directory listing enabled "+p,"medium","Index of page at "+p,"Disable autoindex")
   except Exception: pass

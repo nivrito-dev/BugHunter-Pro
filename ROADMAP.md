@@ -62,7 +62,7 @@ positives/negatives step by step.
 ## Phase 7
 - [x] JS secrets: entropy + provider patterns (AWS/GitHub/Stripe/Slack)
 - [x] Subdomain takeover: more fingerprints + CNAME chain
-- [ ] Directory fuzz: wordlist + extension variants
-- [ ] GraphQL introspection check
-- [ ] JWT check: alg none, weak secret, expiry
-- [ ] Rate-limit / 429 handling in full scan
+- [x] Directory fuzz: wordlist + extension variants
+- [x] GraphQL introspection check
+- [x] JWT check: alg none, weak secret, expiry
+- [x] Rate-limit / 429 handling in full scan

@@ -101,3 +101,29 @@ class TestTakeover(unittest.TestCase):
     def test_lookalike_no_match(self):
         from core.parsers import takeover_check
         self.assertIsNone(takeover_check(["evilgithub.io"],"There isn't a GitHub Pages site here"))
+
+class TestPhase7Rest(unittest.TestCase):
+    def test_fuzz(self):
+        from core.parsers import fuzz_paths
+        p=fuzz_paths(); self.assertIn("/admin/",p); self.assertIn("/backup.zip",p)
+        self.assertEqual(len(p),len(set(p)))
+    def test_retry(self):
+        from core.parsers import retry_delay
+        self.assertEqual(retry_delay(429,{"Retry-After":"999"},0),30.0)
+        self.assertEqual(retry_delay(503,{},1),4.0)
+        self.assertIsNone(retry_delay(429,{},2))
+    def test_graphql(self):
+        from core.parsers import graphql_issues
+        self.assertEqual(len(graphql_issues('{"data":{"__schema":{"types":[1]}}}')),1)
+        self.assertEqual(graphql_issues('{"errors":[]}'),[])
+        self.assertEqual(graphql_issues('not json'),[])
+    def test_jwt_none(self):
+        from core.parsers import jwt_issues
+        r=[x[0] for x in jwt_issues("eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.")]
+        self.assertIn("JWT alg none",r); self.assertIn("JWT no expiry",r)
+    def test_jwt_ok(self):
+        from core.parsers import jwt_issues
+        import base64,json
+        e=lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip("=")
+        t=e({"alg":"RS256"})+"."+e({"exp":9999999999})+".sig"
+        self.assertEqual(jwt_issues(t,now=1000),[])

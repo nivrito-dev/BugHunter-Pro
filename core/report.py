@@ -7,11 +7,11 @@ SEVERITIES = ("critical", "high", "medium", "low", "info")
 
 
 CWE_MAP = [
-    ("xss", "CWE-79"), ("sql", "CWE-89"), ("cors", "CWE-942"), ("cookie", "CWE-614"), ("dkim", "CWE-345"), ("spf", "CWE-345"), ("dmarc", "CWE-345"), ("caa", "CWE-295"), ("trace", "CWE-693"), ("method enabled", "CWE-650"), ("sensitive file", "CWE-538"), ("in js", "CWE-798"),
-    ("cookie", "CWE-614"), ("dkim", "CWE-345"), ("spf", "CWE-345"), ("dmarc", "CWE-345"), ("caa", "CWE-295"), ("trace", "CWE-693"), ("method enabled", "CWE-650"), ("sensitive file", "CWE-538"), ("in js", "CWE-798"), ("clickjack", "CWE-1021"),
+    ("xss", "CWE-79"), ("sql", "CWE-89"), ("cors", "CWE-942"), ("cookie", "CWE-614"), ("dkim", "CWE-345"), ("spf", "CWE-345"), ("dmarc", "CWE-345"), ("caa", "CWE-295"), ("trace", "CWE-693"), ("method enabled", "CWE-650"), ("sensitive file", "CWE-538"), ("in js", "CWE-798"), ("graphql", "CWE-200"), ("jwt", "CWE-347"), ("takeover", "CWE-350"), ("backup file", "CWE-538"), ("directory listing", "CWE-548"),
+    ("cookie", "CWE-614"), ("dkim", "CWE-345"), ("spf", "CWE-345"), ("dmarc", "CWE-345"), ("caa", "CWE-295"), ("trace", "CWE-693"), ("method enabled", "CWE-650"), ("sensitive file", "CWE-538"), ("in js", "CWE-798"), ("graphql", "CWE-200"), ("jwt", "CWE-347"), ("takeover", "CWE-350"), ("backup file", "CWE-538"), ("directory listing", "CWE-548"), ("clickjack", "CWE-1021"),
     ("redirect", "CWE-601"), ("sensitive", "CWE-538"),
     ("secret", "CWE-798"), ("listing", "CWE-548"),
-    ("header", "CWE-693"), ("csp", "CWE-693"), ("hsts", "CWE-319"), ("tls", "CWE-326"), ("ssl", "CWE-326"), ("certificate", "CWE-295"), ("cors", "CWE-942"), ("cookie", "CWE-614"), ("dkim", "CWE-345"), ("spf", "CWE-345"), ("dmarc", "CWE-345"), ("caa", "CWE-295"), ("trace", "CWE-693"), ("method enabled", "CWE-650"), ("sensitive file", "CWE-538"), ("in js", "CWE-798"), ("missing", "CWE-693"),
+    ("header", "CWE-693"), ("csp", "CWE-693"), ("hsts", "CWE-319"), ("tls", "CWE-326"), ("ssl", "CWE-326"), ("certificate", "CWE-295"), ("cors", "CWE-942"), ("cookie", "CWE-614"), ("dkim", "CWE-345"), ("spf", "CWE-345"), ("dmarc", "CWE-345"), ("caa", "CWE-295"), ("trace", "CWE-693"), ("method enabled", "CWE-650"), ("sensitive file", "CWE-538"), ("in js", "CWE-798"), ("graphql", "CWE-200"), ("jwt", "CWE-347"), ("takeover", "CWE-350"), ("backup file", "CWE-538"), ("directory listing", "CWE-548"), ("missing", "CWE-693"),
     ("ssl", "CWE-295"), ("tls", "CWE-295"),
     ("spf", "CWE-290"), ("dmarc", "CWE-290"),
     ("takeover", "CWE-350"), ("admin", "CWE-862"),

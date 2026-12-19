@@ -221,3 +221,41 @@ def takeover_check(chain, body):
             if c==svc or c.endswith("."+svc):
                 return svc if sig.lower() in body.lower() else None
     return None
+
+def fuzz_paths():
+    dirs=["admin","login","dashboard","api","uploads","files","backup","backups","images","assets","static","data","docs","private","tmp","logs","config",".git","wp-admin","phpmyadmin","server-status","actuator","swagger","graphql"]
+    paths=["/"+x+"/" for x in dirs]
+    for base in ("backup","config","database","db","dump","site","www"):
+        for ext in (".zip",".tar.gz",".sql",".bak",".old"):
+            paths.append("/"+base+ext)
+    return paths
+def retry_delay(status, headers, attempt):
+    if status not in (429,502,503,504) or attempt>=2: return None
+    ra=(headers or {}).get("Retry-After","")
+    try: return min(float(ra),30.0)
+    except Exception: return 2.0*(attempt+1)
+
+def graphql_issues(body):
+    import json
+    try: data=json.loads(body)
+    except Exception: return []
+    schema=(data.get("data") or {}).get("__schema")
+    if schema and schema.get("types"):
+        return [("GraphQL introspection enabled","medium",str(len(schema["types"]))+" types exposed")]
+    return []
+def jwt_issues(token, now=None):
+    import base64,json,time
+    parts=token.strip().split(".")
+    if len(parts)!=3: return [("Malformed JWT","low","not 3 parts")]
+    def dec(p):
+        return json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4)))
+    try: head,payload=dec(parts[0]),dec(parts[1])
+    except Exception: return [("Malformed JWT","low","bad base64/json")]
+    out=[]; alg=str(head.get("alg","")).lower()
+    if alg=="none": out.append(("JWT alg none","critical","alg=none"))
+    if alg.startswith("hs"): out.append(("JWT HMAC alg, weak secret check koro","low","alg="+alg))
+    if not parts[2]: out.append(("JWT empty signature","critical","no signature"))
+    exp=payload.get("exp")
+    if not exp: out.append(("JWT no expiry","medium","exp missing"))
+    elif exp < (now or time.time()): out.append(("JWT expired","low","exp passed"))
+    return out
