@@ -159,3 +159,35 @@ def method_issues(allow, acam=""):
     for m in sorted(methods & {"PUT", "DELETE", "PATCH"}):
         issues.append((m + " method enabled", "low", m))
     return issues
+
+import re as _re, math as _math
+SECRET_PATTERNS=[
+ ("AWS Access Key",r"(?:AKIA|ASIA)[0-9A-Z]{16}","critical"),
+ ("GitHub Token",r"gh[pousr]_[0-9A-Za-z]{36,}","critical"),
+ ("Stripe Live Key",r"[sr]k_live_[0-9A-Za-z]{20,}","critical"),
+ ("Slack Token",r"xox[baprs]-[0-9A-Za-z-]{10,}","high"),
+ ("Google API Key",r"AIza[0-9A-Za-z_-]{35}","high"),
+ ("SendGrid Key",r"SG\.[0-9A-Za-z_-]{22}\.[0-9A-Za-z_-]{43}","critical"),
+ ("Private Key",r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----","critical"),
+ ("JWT Token",r"eyJ[0-9A-Za-z_-]{10,}\.eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}","medium"),
+]
+def _entropy(s):
+    from collections import Counter
+    n=len(s)
+    return -sum(c/n*_math.log2(c/n) for c in Counter(s).values())
+def secret_scan(text):
+    out,seen=[],[]
+    for name,pat,sev in SECRET_PATTERNS:
+        for m in _re.finditer(pat,text):
+            v=m.group(0)
+            if v in seen: continue
+            seen.append(v)
+            out.append((name+" in JS",sev,v[:6]+"****"+v[-4:]))
+    pat=r"(?i)(?:api[_-]?key|secret|password|token)['\"]?\s*[:=]\s*['\"]([0-9A-Za-z_\-]{20,})['\"]"
+    for m in _re.finditer(pat,text):
+        v=m.group(1); low=v.lower()
+        if any(x in low for x in ("example","your_","xxxx","placeholder","changeme")): continue
+        if _entropy(v)<3.5 or v in seen: continue
+        seen.append(v)
+        out.append(("Generic Secret in JS","medium",v[:6]+"****"+v[-4:]))
+    return out

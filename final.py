@@ -158,7 +158,7 @@ def s3(d):
   cen("[-] Subdomain pawa jay nai",R); mark_missing(d,"subdomains")
  j,m=rep.save(); cen("Report: "+m,G)
 from core.report import Report
-from core.parsers import parse_cookie, spf_issues, dmarc_issues, csp_issues, hsts_issues, tls_issues, cors_issues, cookie_issues, dkim_issues, caa_issues, method_issues
+from core.parsers import parse_cookie, spf_issues, dmarc_issues, csp_issues, hsts_issues, tls_issues, cors_issues, cookie_issues, dkim_issues, caa_issues, method_issues, secret_scan
 from core.tls import proto_issues, cert_issues, probe_versions
 from core.http_client import SafeClient
 def s4(d):
@@ -596,13 +596,6 @@ def s26(d):
  rep=Report(d)
  import re
  from urllib.parse import urljoin
- patterns=[
-  ("AWS Access Key", r"AKIA[0-9A-Z]{16}", "critical"),
-  ("Google API Key", r"AIza[0-9A-Za-z_-]{35}", "high"),
-  ("Private Key", r"-----BEGIN (?:RSA |EC )?PRIVATE KEY-----", "critical"),
-  ("JWT Token", r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}", "medium"),
-  ("Generic API Key", r"(?i)(?:api[_-]?key|secret|token)['\"]?\s*[:=]\s*['\"]([A-Za-z0-9_-]{20,})['\"]", "medium"),
- ]
  try:
   r=req_get("https://"+d)
   scripts=re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', r.text)
@@ -614,13 +607,10 @@ def s26(d):
   for u in urls+["inline"]:
    try:
     js=r.text if u=="inline" else req_get(u).text
-    for name,pat,sev in patterns:
-     for m in re.finditer(pat, js):
-      val=m.group(0)
-      masked=val[:6]+"****"+val[-4:] if len(val)>12 else "****"
-      cen("[!] "+name+": "+masked+" ("+u.split("/")[-1][:30]+")",R)
-      rep.add(name+" in JS",sev,masked+" in "+u,"Rotate the secret and move it server-side")
-      found+=1
+    for title,sev,masked in secret_scan(js):
+     cen("[!] "+title+": "+masked+" ("+u.split("/")[-1][:30]+")",R)
+     rep.add(title,sev,masked+" in "+u,"Rotate the secret and move it server-side")
+     found+=1
    except Exception:
     cen("[-] JS load fail: "+u.split("/")[-1][:30],Y)
   if not found:

@@ -58,3 +58,11 @@ positives/negatives step by step.
 - [x] Cookie prefix/domain/expiry checks
 - [x] DKIM selectors + CAA + MTA-STS
 - [x] TRACE reflection + ACAM + expanded sensitive files
+
+## Phase 7
+- [x] JS secrets: entropy + provider patterns (AWS/GitHub/Stripe/Slack)
+- [ ] Subdomain takeover: more fingerprints + CNAME chain
+- [ ] Directory fuzz: wordlist + extension variants
+- [ ] GraphQL introspection check
+- [ ] JWT check: alg none, weak secret, expiry
+- [ ] Rate-limit / 429 handling in full scan

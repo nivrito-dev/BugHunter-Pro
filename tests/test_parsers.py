@@ -71,3 +71,19 @@ class TestMethods(unittest.TestCase):
     def test_safe(self):
         from core.parsers import method_issues
         self.assertEqual(method_issues("GET, POST, HEAD"),[])
+
+class TestSecrets(unittest.TestCase):
+    def test_providers(self):
+        from core.parsers import secret_scan
+        t="AKIA"+"1"*16+" ghp_"+"A"*36+" sk_live_"+"B"*24
+        self.assertEqual(len(secret_scan(t)),3)
+    def test_placeholder(self):
+        from core.parsers import secret_scan
+        self.assertEqual(secret_scan('api_key="your_api_key_here_123456"'),[])
+    def test_low_entropy(self):
+        from core.parsers import secret_scan
+        self.assertEqual(secret_scan('secret="aaaaaaaaaaaaaaaaaaaa"'),[])
+    def test_dedupe_mask(self):
+        from core.parsers import secret_scan
+        k="AKIA"+"1"*16; r=secret_scan(k+" "+k)
+        self.assertEqual(len(r),1); self.assertIn("****",r[0][2])
