@@ -4,9 +4,9 @@
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
-27 read-only scan sectors, scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 59 unit tests.
+27 read-only scan sectors, scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 69 unit tests.
 
-![Screenshot](screenshot-v8.8.jpg)
+![Screenshot](screenshot-v8.9.1.jpg)
 
 ## Features
 - [01] Network & IP + WAF/CDN fingerprint
@@ -38,6 +38,9 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [28] Missing Recovery - retries failed sectors via alternate sources
 - [29] Deep Probe - reflected XSS, SQLi, SSTI, LFI, DOM sinks (read-only markers)
 - [30] CMS Detection - WordPress/Joomla/Drupal/Shopify/Wix + WP exposure checks
+- [31] Resume - interrupted sector/full scan resume or cancel
+- [32] Performance - per-sector timing, average, slowest, success rate
+- Every sector: mode 1 = report only, mode 2 = report + solution, 0 = Back; reports saved in reports/client/ and reports/my/
 - Scope Guard - no requests outside the allowed scope
 - SafeClient - safe requests with timeout
 
@@ -100,7 +103,7 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 59 unit tests, parsers verified against fixture responses
+- 69 unit tests, parsers verified against fixture responses
 - Report diff: `python3 final.py --diff OLD.json NEW.json`
 - Screenshot: `python3 final.py --screenshot DOMAIN` (needs Chromium)
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
@@ -132,7 +135,7 @@ GitHub: https://github.com/nivrito-dev
 - Accuracy: CSP report-only reported separately, robots.txt disallow paths aggregated, broken-access redirects labelled by destination
 - Checks Performed table (PASS/FAIL/UNKNOWN per sector); evidence-less findings marked UNKNOWN/low
 - Risk score weighted by confidence; incomplete checks cap grade below A (provisional)
-- 59 unit tests; live-verified on google.com
+- 69 unit tests; live-verified on google.com
 ### v8.6
 - WAF/CDN fingerprint (Cloudflare/Akamai/AWS/Imperva/Sucuri/Fastly/ModSecurity)
 - Report diff between two scans, subdomain brute-force with wildcard detection
@@ -171,7 +174,7 @@ python3 final.py --screenshot example.com  # optional, needs Chromium
 ```
 
 ## Roadmap
-See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v8.9. No open roadmap items.
+See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v8.9.1. No open roadmap items.
 
 ## Safety guarantee
 - Read-only: only GET/OPTIONS-style checks, never POST/PUT/DELETE, no payloads that change data
