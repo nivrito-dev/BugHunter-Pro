@@ -1,6 +1,6 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v8.9
+## Current status: v8.9.1
 - 31 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
@@ -127,3 +127,4 @@ positives/negatives step by step.
 - [x] Live test + unit test + docs + version bump v8.9
 - [x] Note: single-sector resume re-runs that sector; Full Scan resumes from the next unfinished sector
 - [x] 69 unit tests passing; mode/resume/performance live-verified on example.com
+- [x] v8.9.1: back on every sector, short mode labels, reports/client + reports/my separation

@@ -4,7 +4,7 @@ from core.report import Report, set_mode
 class TestV89(unittest.TestCase):
  def test_mode_report_no_learn(self):
   set_mode("report"); j,m=Report("example.com").save(tempfile.mkdtemp())
-  self.assertFalse(os.path.exists(m[:-3]+"_learn.md")); self.assertTrue(os.path.exists(m[:-3]+"_client.html"))
+  self.assertFalse(os.path.exists(m[:-3]+"_learn.md")); self.assertTrue(os.path.exists(os.path.join(os.path.dirname(os.path.dirname(m)),"client",os.path.basename(m)[:-3]+"_client.html")))
  def test_mode_solution_learn(self):
   set_mode("solution"); j,m=Report("example.com").save(tempfile.mkdtemp())
   self.assertTrue(os.path.exists(m[:-3]+"_learn.md"))

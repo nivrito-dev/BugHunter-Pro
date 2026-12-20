@@ -18,7 +18,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v8.9 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v8.9.1 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -37,7 +37,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v8.9",C)
+ cen("HUNTER-PRO v8.9.1",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -51,10 +51,12 @@ def banner():
 def sector(n,t): cen(f"==== [ {n} ] {t} ====",P)
 
 def ask_mode():
- cen("1. Shudhu porikkha + Report (client)",W)
- cen("2. Porikkha + Report + Somadhan report (amar jonno)",G)
- try: a=input(Y+"[~] Mode (1/2, Enter=2): "+X).strip()
- except (EOFError,KeyboardInterrupt): a="2"
+ cen("1. Shudhu porikkhar report",W)
+ cen("2. Porikkhar report o somadhan",G)
+ cen("0. Back",W)
+ try: a=input(Y+"[~] Mode (1/2/0, Enter=2): "+X).strip()
+ except (EOFError,KeyboardInterrupt): return None
+ if a=="0": return None
  from core.report import set_mode
  return set_mode("report" if a=="1" else "solution")
 def run_wrapped(code,func,d,mode):
@@ -961,8 +963,8 @@ def s30(d):
 def combined(d, funcs):
  import glob as _g, json as _j, os as _o, sys as _sys
  from dataclasses import asdict as _asdict
- before=set(_g.glob("reports/"+d+"_*.json"))
- before_all=set(_g.glob("reports/*"))
+ before=set(_g.glob("reports/my/"+d+"_*.json"))
+ before_all=set(_g.glob("reports/*/*"))
  _prev=sorted(before,key=_o.path.getmtime)[-1] if before else None
  rep=Report(d)
  _lbl={"01":"Network & IP","02":"DNSSEC","03":"Subdomains","04":"Security Headers","05":"Server Fingerprint","06":"Database Exposure","07":"Broken Access Control","08":"API Security","12":"TLS/SSL","13":"Robots & Sitemap","14":"Cookies","15":"CORS","16":"HTTP Methods","17":"Sensitive Files","18":"Email Security (SPF/DKIM/DMARC)","19":"Host Header Injection","20":"Cache Security","21":"Open Redirect","22":"HTTPS Redirect","23":"Directory Listing & Fuzzing","24":"Robots Secrets","25":"Port Scan","26":"JS Secrets","27":"Subdomain Takeover","28":"Recovery Files","29":"Deep Probe","30":"CMS Fingerprint"}
@@ -988,14 +990,14 @@ def combined(d, funcs):
  for f in funcs:
   _name=_names.get(f,f.__name__)
   if _name in _done: continue
-  _b=set(_g.glob("reports/"+d+"_*.json"))
+  _b=set(_g.glob("reports/my/"+d+"_*.json"))
   try: f(d)
   except KeyboardInterrupt:
    _save_ckpt(); cen("Theme gelo. Abar Full Scan dile jekhane themeche sekhan theke resume hobe",Y); return
   except Exception as e:
    rep.add_check("Sector "+_name,"UNKNOWN","error: "+str(e)[:80]); _done.append(_name); _save_ckpt(); continue
   _fs=[]
-  for _path in sorted(set(_g.glob("reports/"+d+"_*.json"))-_b):
+  for _path in sorted(set(_g.glob("reports/my/"+d+"_*.json"))-_b):
    try: _fs+=_j.load(open(_path)).get("findings",[])
    except Exception: pass
   for x in _fs: rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
@@ -1006,17 +1008,17 @@ def combined(d, funcs):
  j,m=rep.save(); base=m[:-3]
  if _o.path.exists(_ckpt): _o.remove(_ckpt)
  _mucha=0
- for _f in set(_g.glob("reports/*"))-before_all:
-  if not _f.startswith(base):
+ for _f in set(_g.glob("reports/*/*"))-before_all:
+  if _o.path.basename(base) not in _f:
    try: _o.remove(_f); _mucha+=1
    except Exception: pass
  cen("Majher sector file mucha hoise: "+str(_mucha)+" ta, shudhu combined report thaklo",C)
  score,grade=rep.score()
  cen("="*50,C)
  cen("FULL SCAN SHESH. Risk Score: "+str(score)+"/100 Grade "+grade,G)
- cen("HTML Report: "+base+".html",G)
- cen("CLIENT ke dibe (English): "+base+"_client.html",G)
- cen("TOMAR jonno (Bangla mix): "+base+"_learn.md",Y) if __import__("os").path.exists(base+"_learn.md") else cen("Mode: shudhu Report (somadhan report banano hoi nai)",Y)
+ cen("Report: "+base+".md",G)
+ cen("Client report: reports/client/"+_o.path.basename(base)+"_client.html",G)
+ cen("Somadhan report (amar): "+base+"_learn.md",Y) if __import__("os").path.exists(base+"_learn.md") else cen("Mode: shudhu Report (somadhan report banano hoi nai)",Y)
  if _prev:
   try:
    _diff=load_diff(_prev,j); _lines=["Scan Diff vs ager scan","Score: "+str(_diff["score_old"])+" -> "+str(_diff["score_new"])+" | Unchanged: "+str(_diff["unchanged"])]
@@ -1033,7 +1035,7 @@ SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v8.9")
+  print("BugHunter-Pro v8.9.1")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
@@ -1054,7 +1056,7 @@ if len(sys.argv)>1:
  elif args[0]=="--screenshot" and len(args)==2:
   path,msg=capture_screenshot(dom(args[1])); print("Screenshot:",path) if path else print("Screenshot hoy nai:",msg)
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v8.9")
+  print("BugHunter-Pro v8.9.1")
  else:
   domain=None; sec=None; full=False; secs=None; i=0
   while i<len(args):
@@ -1084,7 +1086,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v8.9 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v8.9.1 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):
@@ -1108,7 +1110,7 @@ while True:
   while True:
    cen("=== Report ===", C)
    import re as _re
-   _files = glob.glob("reports/*")
+   _files = glob.glob("reports/*/*")
    _scans = {m.group(1) for f in _files for m in [_re.search(r"(\d{8}_\d{6})", f)] if m}
    from core.session import list_incomplete as _li2
    for _x in _li2(): cen("!! OSOMMPURNO: "+_x["target"]+" sector "+str(_x["sector"])+" - menu 31 Resume",R)
@@ -1138,7 +1140,7 @@ while True:
     continue
    if r == "3":
     import re
-    files = glob.glob("reports/*")
+    files = [f for f in glob.glob("reports/*/*") if os.path.isfile(f)]
     stamps = sorted({m.group(1) for f in files for m in [re.search(r"(\d{8}_\d{6})", f)] if m})
     if len(stamps) <= 1:
      cen("Muchar moto purono report nai", Y); continue
@@ -1154,9 +1156,9 @@ while True:
      cen("Batill, kichu mucha hoi nai", Y)
     continue
    if r == "1":
-    path, kind = latest("reports/*_client.html"), "Client"
+    path, kind = latest("reports/client/*_client.html"), "Client"
    elif r == "2":
-    path, kind = latest("reports/*_learn.md"), "Learning"
+    path, kind = latest("reports/my/*_learn.md"), "Learning"
    else:
     cen("Bhull number", R); continue
    if not path:
@@ -1183,7 +1185,9 @@ while True:
  elif ch=="31": resume_menu()
  elif ch=="32": perf_menu()
  elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]:
-  _mode=ask_mode(); d=dom()
+  _mode=ask_mode()
+  if _mode is None: continue
+  d=dom()
   if ch=="09":
    import time as _t
    from core.session import start as _st, finish as _fi, record_perf as _rp

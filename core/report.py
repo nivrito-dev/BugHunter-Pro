@@ -93,9 +93,11 @@ class Report:
         g = "A" if s >= 90 else "B" if s >= 75 else "C" if s >= 60 else "D" if s >= 40 else "F"
         return s, g
     def save(self, folder="reports"):
-        os.makedirs(folder, exist_ok=True)
+        os.makedirs(os.path.join(folder, "my"), exist_ok=True)
+        os.makedirs(os.path.join(folder, "client"), exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-        base = os.path.join(folder, f"{self.target}_{stamp}")
+        base = os.path.join(folder, "my", f"{self.target}_{stamp}")
+        client_base = os.path.join(folder, "client", f"{self.target}_{stamp}")
         _score, _grade = self.score()
         data = {"target": self.target, "created": self.created, "mode": MODE, "incomplete": self.incomplete,
                 "risk_score": _score, "grade": _grade,
@@ -143,20 +145,18 @@ class Report:
 <p><b>Target:</b> {html.escape(self.target)}<br><b>Created:</b> {self.created}</p>
 <p style="font-size:28px"><b>Risk Score: {_score}/100 &nbsp; Grade {_grade}</b></p>
 <p>{summary}</p>{rows}</body></html>"""
-        with open(base + ".html", "w") as fh:
-            fh.write(page)
         # Client report: 100% English, polished
         _inc=[f.title for f in self.findings if "incomplete" in f.title.lower()]
         _top=[f for f in sorted(self.findings,key=lambda x:SEVERITIES.index(x.severity)) if f.severity in ("critical","high","medium")][:5]
         _prov=" Score is provisional: some checks were incomplete, so the grade is capped below A until they are re-run." if any(c["status"]=="UNKNOWN" for c in self.checks) else ""
-        _exec="<h2>Executive Summary</h2><p>"+str(len(self.findings))+" finding(s) recorded. "+("Priority items: "+", ".join(html.escape(f.title) for f in _top)+"." if _top else "No critical, high, or medium severity findings were recorded.")+_prov+"</p>"
+        _exec=("<p><b>INCOMPLETE SCAN:</b> this scan did not finish. Re-run or resume before relying on it.</p>" if self.incomplete else "")+"<h2>Executive Summary</h2><p>"+str(len(self.findings))+" finding(s) recorded. "+("Priority items: "+", ".join(html.escape(f.title) for f in _top)+"." if _top else "No critical, high, or medium severity findings were recorded.")+_prov+"</p>"
         _scope="<h2>Scope and Method</h2><p>Read-only, non-intrusive checks against the authorized target only. No data was modified and no exploitation was performed. Findings are based on observable responses at scan time; low-confidence findings should be manually confirmed before remediation.</p>"
         _lim="<h2>Limitations</h2><p>Automated checks cannot prove the absence of vulnerabilities. WAF/CDN behaviour, rate limiting, and network errors can affect results.</p>"+("<p><b>Incomplete checks (re-run recommended):</b> "+", ".join(html.escape(t) for t in _inc)+"</p>" if _inc else "")
-        _chk=""
+        _chk="<h2>Checks Performed</h2><p>Automated read-only checks were performed for the selected sector. PASS/FAIL detail is recorded in the accompanying data file.</p>"
         if self.checks:
             _chk="<h2>Checks Performed</h2><table border=1 cellpadding=6 cellspacing=0><tr><th>Check</th><th>Status</th><th>Detail</th></tr>"+"".join(f"<tr><td>{html.escape(c['name'])}</td><td>{c['status']}</td><td>{html.escape(c['detail'])}</td></tr>" for c in self.checks)+"</table><p>PASS means the check ran and recorded no finding. It does not prove the target is free of that issue.</p>"
         client = page.replace("<h1>BugHunter-Pro Report</h1>","<h1>Security Assessment Report</h1>"+_exec+_scope+_lim+_chk+"<h2>Findings</h2>")
-        with open(base + "_client.html", "w") as fh:
+        with open(client_base + "_client.html", "w") as fh:
             fh.write(client)
         # Learning report: Bangla-English mix for the owner
         lessons = [

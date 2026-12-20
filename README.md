@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v8.9
+# BugHunter-Pro v8.9.1
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -106,6 +106,12 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### v8.9.1
+- Back (0) on every sector mode prompt
+- Short mode labels: 1 = Shudhu porikkhar report, 2 = Porikkhar report o somadhan
+- Reports stored separately: reports/client/ for client report, reports/my/ for owner reports
+- Client report is a single self-contained HTML with score, executive summary, scope, limitations, checks, findings and fixes; redundant plain HTML removed
+
 ### v8.9
 - Per-sector mode: 1 = test + client report only, 2 = test + report + solution (learn) report. CLI: --mode report|solution
 - Menu 31 Resume: interrupted sector/full scan is marked incomplete and can be resumed or cancelled

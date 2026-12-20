@@ -13,7 +13,7 @@ class TestReport(unittest.TestCase):
             data = json.load(open(j))
             self.assertEqual(data["summary"]["medium"], 1)
             self.assertIn("Missing CSP", open(m).read())
-            self.assertIn("Missing CSP", open(m.replace(".md", ".html")).read())
+            self.assertIn("Missing CSP", open(m.replace("/my/","/client/")[:-3]+"_client.html").read())
 
 if __name__ == "__main__":
     unittest.main()
@@ -36,7 +36,7 @@ class TestChecks(unittest.TestCase):
             data = json.load(open(j))
             self.assertEqual([c["status"] for c in data["checks"]], ["PASS", "UNKNOWN"])
             self.assertIn("Checks Performed", open(m).read())
-            self.assertIn("Checks Performed", open(m[:-3] + "_client.html").read())
+            self.assertIn("Checks Performed", open(m.replace("/my/","/client/")[:-3] + "_client.html").read())
 
 class TestEvidenceAndScore(unittest.TestCase):
     def test_no_evidence_is_unknown_low(self):
