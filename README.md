@@ -6,7 +6,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 
 27 read-only scan sectors, scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 59 unit tests.
 
-![Screenshot](screenshot-v8.7.jpg?v=2)
+![Screenshot](screenshot-v8.8.jpg)
 
 ## Features
 - [01] Network & IP + WAF/CDN fingerprint
