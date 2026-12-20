@@ -1,3 +1,4 @@
+from core.scope_guard import is_subdomain
 import sys,requests,socket,dns.resolver,os,shutil,ssl
 from datetime import datetime,timezone
 dns.resolver.default_resolver=dns.resolver.Resolver(configure=False)
@@ -17,7 +18,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v8.7 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v8.8 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -36,7 +37,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v8.7",C)
+ cen("HUNTER-PRO v8.8",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -58,7 +59,7 @@ def dom(raw=None):
             cen("[-] Cancelled", R); continue
         try:
             from core.http_client import canonical_twin
-            _r=requests.head("https://"+host,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
+            from core.http_client import SafeClient as _SC2; _r=_SC2(host,delay=0,timeout=8).head("https://"+host)
             _c=canonical_twin(host,_r.headers.get("Location",""))
             if _c!=host: cen("[*] Canonical host: "+host+" -> "+_c+" (scan ekhanei hobe)",Y); host=_c
         except Exception: pass
@@ -75,11 +76,9 @@ def req_get(url, **kw):
   try:
    from urllib.parse import urlparse as _up
    _h=_up(url).hostname or ""
-   if _h in ("dns.google","crt.sh","api.certspotter.com","api.hackertarget.com","cloudflare-dns.com"):
-    r = requests.get(url, **kw)
-   else:
-    from core.http_client import SafeClient as _SC
-    r = _SC(_h,delay=0).get(url, **kw)
+   from core.http_client import SafeClient as _SC
+   _ext=_h in ("dns.google","crt.sh","api.certspotter.com","api.hackertarget.com","cloudflare-dns.com")
+   r = _SC(_h,delay=0,strict=_ext).get(url, **kw)
    delay=retry_delay(r.status_code,r.headers,attempt)
    if delay is not None:
     cen("[*] Server "+str(r.status_code)+", "+str(delay)+"s wait...", Y)
@@ -110,7 +109,7 @@ def is_soft404(status, body, base):
 def s1(d):
  sector("01","NETWORK")
  try:
-  ip=socket.gethostbyname(d);cen("[+] IP: "+ip,G)
+  from core.scope_guard import check_public_ip; ip=check_public_ip(d)[0];cen("[+] IP: "+ip,G)
   try: cen("[+] Reverse: "+socket.gethostbyaddr(ip)[0],G)
   except: cen("[-] Reverse nai",Y)
  except: cen("[-] IP nai",R)
@@ -123,7 +122,7 @@ def s2(d):
  sector("02","DNSSEC")
  rep=Report(d)
  try:
-  r=requests.get("https://dns.google/resolve",params={"name":d,"type":"DNSKEY"},timeout=8)
+  r=req_get("https://dns.google/resolve",params={"name":d,"type":"DNSKEY"},timeout=8)
   data=r.json()
   if data.get("Answer"):
    cen("[+] DNSSEC ON (DNSKEY ache)",G)
@@ -139,24 +138,24 @@ def s3(d):
  subs=set()
  for attempt in range(2):
   try:
-   r=requests.get("https://crt.sh/?q=%25."+d+"&output=json",timeout=30,headers={"User-Agent":"Mozilla/5.0 BugHunter-Pro"})
+   r=req_get("https://crt.sh/?q=%25."+d+"&output=json",timeout=30,headers={"User-Agent":"Mozilla/5.0 BugHunter-Pro"})
    if r.status_code==200:
     for e in r.json():
      for name in e["name_value"].splitlines():
       name=name.strip().lower().lstrip("*.")
-      if name.endswith(d): subs.add(name)
+      if is_subdomain(name,d): subs.add(name)
     break
    cen("[*] crt.sh status "+str(r.status_code)+", abar try...",Y)
   except Exception as e:
    cen("[*] Try "+str(attempt+1)+" fail: "+str(e)[:40],Y)
  subs2=set()
  try:
-  r2=requests.get("https://api.certspotter.com/v1/issuances?domain="+d+"&include_subdomains=true&expand=dns_names",timeout=20,headers={"User-Agent":"BugHunter-Pro"})
+  r2=req_get("https://api.certspotter.com/v1/issuances?domain="+d+"&include_subdomains=true&expand=dns_names",timeout=20,headers={"User-Agent":"BugHunter-Pro"})
   if r2.status_code==200:
    for e in r2.json():
     for name in e.get("dns_names",[]):
      name=name.strip().lower().lstrip("*.")
-     if name.endswith(d): subs2.add(name)
+     if is_subdomain(name,d): subs2.add(name)
  except Exception: pass
  both=subs & subs2
  allsubs=subs | subs2
@@ -471,7 +470,7 @@ def s18(d):
  sector("18","EMAIL SECURITY (SPF/DMARC)")
  rep=Report(d)
  def txt_lookup(name):
-  r=requests.get("https://dns.google/resolve",params={"name":name,"type":"TXT"},timeout=8)
+  r=req_get("https://dns.google/resolve",params={"name":name,"type":"TXT"},timeout=8)
   return [a["data"].strip('"').replace('" "','') for a in r.json().get("Answer",[])]
  try:
   txts=txt_lookup(d)
@@ -491,7 +490,7 @@ def s18(d):
   for t,sev,ev in dkim_issues(dk):
    cen("[!] "+t,Y); rep.add(t,sev,ev,"Publish DKIM 2048-bit key")
   if dk: cen("[+] DKIM paowa geche",G)
-  r=requests.get("https://dns.google/resolve",params={"name":d,"type":"CAA"},timeout=8)
+  r=req_get("https://dns.google/resolve",params={"name":d,"type":"CAA"},timeout=8)
   caa=[a["data"] for a in r.json().get("Answer",[])]
   for t,sev,ev in caa_issues(caa):
    cen("[!] "+t,Y); rep.add(t,sev,ev,"Add CAA issue record")
@@ -615,7 +614,7 @@ def s25(d):
  from concurrent.futures import ThreadPoolExecutor
  ports={21:"FTP",22:"SSH",23:"Telnet",25:"SMTP",53:"DNS",80:"HTTP",110:"POP3",143:"IMAP",443:"HTTPS",445:"SMB",993:"IMAPS",995:"POP3S",1433:"MSSQL",3306:"MySQL",3389:"RDP",5432:"PostgreSQL",5900:"VNC",6379:"Redis",8080:"HTTP-Alt",8443:"HTTPS-Alt",27017:"MongoDB"}
  try:
-  ip=socket.gethostbyname(d)
+  from core.scope_guard import check_public_ip; ip=check_public_ip(d)[0]
   cen("[*] Target IP: "+ip,W)
  except Exception as e:
   cen("[-] DNS fail: "+str(e)[:40],R); j,m=rep.save(); cen("Report: "+m,G); return
@@ -628,8 +627,8 @@ def s25(d):
   finally:
    s.close()
  risky={23:"Telnet plaintext",445:"SMB exposed",3389:"RDP exposed",3306:"MySQL exposed",5432:"PostgreSQL exposed",6379:"Redis exposed",27017:"MongoDB exposed",5900:"VNC exposed"}
- with ThreadPoolExecutor(max_workers=20) as ex:
-  for p,open_ in sorted(ex.map(check, ports)):
+ import time as _t
+ for p,open_ in [(p,(_t.sleep(0.2),check(p))[1]) for p in sorted(ports)]:
    if open_:
     cen("[+] "+str(p)+"/tcp OPEN ("+ports[p]+")",R if p in risky else G)
     if p in risky:
@@ -679,7 +678,7 @@ def s27(d):
    for e in r.json():
     for name in e["name_value"].splitlines():
      name=name.strip().lower().lstrip("*.")
-     if name.endswith(d) and name!=d: subs.add(name)
+     if is_subdomain(name,d) and name!=d: subs.add(name)
  except Exception as e:
   cen("[-] crt.sh fail: "+str(e)[:40],R)
  if not subs:
@@ -744,11 +743,11 @@ def s28(d):
      for e in r.json():
       for n in e.get("dns_names",[]):
        n=n.strip().lower().lstrip("*.")
-       if n.endswith(d): subs.add(n)
+       if is_subdomain(n,d): subs.add(n)
     try:
      r=req_get("https://api.hackertarget.com/hostsearch/?q="+d,timeout=20)
      if r.status_code==200 and "," in r.text:
-      subs|={l.split(",")[0] for l in r.text.splitlines() if l.split(",")[0].endswith(d)}
+      subs|={l.split(",")[0] for l in r.text.splitlines() if is_subdomain(l.split(",")[0],d)}
     except Exception:
      pass
     if subs:
@@ -803,7 +802,7 @@ def s29(d):
   urls=[]
   for l in links:
    u=urljoin("https://"+d+"/",l)
-   if urlparse(u).netloc.endswith(d) and u not in urls: urls.append(u)
+   if is_subdomain(urlparse(u).hostname or "",d) and u not in urls: urls.append(u)
   for cand in ["/?s=test","/?q=test","/?search=test","/?id=1","/?page=1","/search?q=test"]:
    u="https://"+d+cand
    if u not in urls: urls.append(u)
@@ -901,34 +900,52 @@ def s30(d):
   cen("[-] CMS check fail: "+str(e)[:50],R); mark_missing(d,"cms")
  j,m=rep.save(); cen("Report: "+m,G)
 def combined(d, funcs):
- import glob as _g, json as _j, os as _o
+ import glob as _g, json as _j, os as _o, sys as _sys
+ from dataclasses import asdict as _asdict
  before=set(_g.glob("reports/"+d+"_*.json"))
  before_all=set(_g.glob("reports/*"))
+ _prev=sorted(before,key=_o.path.getmtime)[-1] if before else None
  rep=Report(d)
  _lbl={"01":"Network & IP","02":"DNSSEC","03":"Subdomains","04":"Security Headers","05":"Server Fingerprint","06":"Database Exposure","07":"Broken Access Control","08":"API Security","12":"TLS/SSL","13":"Robots & Sitemap","14":"Cookies","15":"CORS","16":"HTTP Methods","17":"Sensitive Files","18":"Email Security (SPF/DKIM/DMARC)","19":"Host Header Injection","20":"Cache Security","21":"Open Redirect","22":"HTTPS Redirect","23":"Directory Listing & Fuzzing","24":"Robots Secrets","25":"Port Scan","26":"JS Secrets","27":"Subdomain Takeover","28":"Recovery Files","29":"Deep Probe","30":"CMS Fingerprint"}
  _names={v:k+" "+_lbl.get(k,"") for k,v in SECTORS.items()}
+ _ckpt="reports/.checkpoint_"+d+".json"; _done=[]
+ if _o.path.exists(_ckpt):
+  _ans="y"
+  if _sys.stdin.isatty():
+   try: _ans=input(Y+"Agertaa majhpothe themechilo. Resume korbe? (y/n): "+X).strip().lower()
+   except (EOFError,KeyboardInterrupt): _ans="n"
+  if _ans=="y":
+   try:
+    _ck=_j.load(open(_ckpt)); _done=_ck.get("done",[])
+    for x in _ck.get("findings",[]): rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
+    rep.checks=_ck.get("checks",[])
+    cen("Resume: "+str(len(_done))+" ta sector agei shesh, baki gulo cholbe",G)
+   except Exception: _done=[]
+  else:
+   _o.remove(_ckpt); cen("Checkpoint batill, notun kore shuru",Y)
+ def _save_ckpt():
+  _o.makedirs("reports",exist_ok=True)
+  _j.dump({"target":d,"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w"))
  for f in funcs:
+  _name=_names.get(f,f.__name__)
+  if _name in _done: continue
   _b=set(_g.glob("reports/"+d+"_*.json"))
   try: f(d)
-  except Exception as e: rep.add_check("Sector "+_names.get(f,f.__name__),"UNKNOWN","error: "+str(e)[:80]); continue
+  except KeyboardInterrupt:
+   _save_ckpt(); cen("Theme gelo. Abar Full Scan dile jekhane themeche sekhan theke resume hobe",Y); return
+  except Exception as e:
+   rep.add_check("Sector "+_name,"UNKNOWN","error: "+str(e)[:80]); _done.append(_name); _save_ckpt(); continue
   _fs=[]
-  for _path in set(_g.glob("reports/"+d+"_*.json"))-_b:
+  for _path in sorted(set(_g.glob("reports/"+d+"_*.json"))-_b):
    try: _fs+=_j.load(open(_path)).get("findings",[])
    except Exception: pass
+  for x in _fs: rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
   _inc=[x for x in _fs if "incomplete" in x["title"].lower()]
   _real=[x for x in _fs if x["severity"]!="info" and x not in _inc]
-  rep.add_check("Sector "+_names.get(f,f.__name__),
-   "UNKNOWN" if _inc else ("FAIL" if _real else "PASS"),
-   str(len(_real))+" finding(s)"+(", "+str(len(_inc))+" incomplete" if _inc else ""))
- for path in sorted(set(_g.glob("reports/"+d+"_*.json"))-before):
-  try:
-   data=_j.load(open(path))
-   for x in data.get("findings",[]):
-    rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
-  except Exception:
-   pass
- j,m=rep.save()
- base=m[:-3]
+  rep.add_check("Sector "+_name,"UNKNOWN" if _inc else ("FAIL" if _real else "PASS"),str(len(_real))+" finding(s)"+(", "+str(len(_inc))+" incomplete" if _inc else ""))
+  _done.append(_name); _save_ckpt()
+ j,m=rep.save(); base=m[:-3]
+ if _o.path.exists(_ckpt): _o.remove(_ckpt)
  _mucha=0
  for _f in set(_g.glob("reports/*"))-before_all:
   if not _f.startswith(base):
@@ -938,15 +955,26 @@ def combined(d, funcs):
  score,grade=rep.score()
  cen("="*50,C)
  cen("FULL SCAN SHESH. Risk Score: "+str(score)+"/100 Grade "+grade,G)
+ cen("HTML Report: "+base+".html",G)
  cen("CLIENT ke dibe (English): "+base+"_client.html",G)
  cen("TOMAR jonno (Bangla mix): "+base+"_learn.md",Y)
- cen("File gulo ache: ~/BugHunter-Pro/"+base+"_client.html",W)
+ if _prev:
+  try:
+   _diff=load_diff(_prev,j); _lines=["Scan Diff vs ager scan","Score: "+str(_diff["score_old"])+" -> "+str(_diff["score_new"])+" | Unchanged: "+str(_diff["unchanged"])]
+   _lines+=["+ NEW ["+x["severity"].upper()+"] "+x["title"] for x in _diff["added"]]
+   _lines+=["- FIXED ["+x["severity"].upper()+"] "+x["title"] for x in _diff["removed"]]
+   if not _diff["added"] and not _diff["removed"]: _lines.append("Kono poriborton nai")
+   open(base+"_diff.txt","w").write("\n".join(_lines))
+   cen("--- Scan Diff (ager scan er sathe) ---",C)
+   for _l in _lines[1:]: cen(_l,G if _l.startswith("-") else R if _l.startswith("+") else W)
+   cen("Diff file: "+base+"_diff.txt",W)
+  except Exception as e: cen("Diff hoi nai: "+str(e)[:60],Y)
  cen("="*50,C)
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v8.7")
+  print("BugHunter-Pro v8.8")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
@@ -967,7 +995,7 @@ if len(sys.argv)>1:
  elif args[0]=="--screenshot" and len(args)==2:
   path,msg=capture_screenshot(dom(args[1])); print("Screenshot:",path) if path else print("Screenshot hoy nai:",msg)
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v8.7")
+  print("BugHunter-Pro v8.8")
  else:
   domain=None; sec=None; full=False; secs=None; i=0
   while i<len(args):
@@ -995,7 +1023,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v8.7 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v8.8 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):
@@ -1025,11 +1053,26 @@ while True:
    cen("1. Client Report", W)
    cen("2. Learning Report (amar)", W)
    cen("3. Purono report muche felo (shudhu latest thakbe)", W)
+   from core.report_trash import purge_old as _po, days_left as _dl
+   _po(); _left=_dl()
+   cen("4. Sob report DELETE (trash e jabe, 3 din por auto muchbe)", R)
+   cen("5. Recovery (trash theke ferot"+((" - "+str(_left)+" din baki") if _left is not None else " - trash khali")+")", G)
    cen("0. Back", W)
    try: r = input(Y+"[~] Choose: "+X).strip()
    except (EOFError, KeyboardInterrupt): break
    if r == "0" or r == "":
     break
+   if r in ("4","5"):
+    from core.report_trash import delete_all as _da, recover as _rc
+    if r == "5":
+     _n=_rc(); cen(str(_n)+" ta file ferot asche" if _n else "Trash khali, ferot anar kichu nai", G if _n else Y); continue
+    cen("SOB report trash e jabe. 3 diner moddhe Recovery diye ferot ana jabe, tarpor auto delete.", Y)
+    try: sure = input(Y+"[~] Sure? (y/n): "+X).strip().lower()
+    except (EOFError, KeyboardInterrupt): sure = "n"
+    if sure == "y":
+     _n,_b=_da(); cen(str(_n)+" ta file trash e gese" if _n else "Delete korar moto report nai", G if _n else Y)
+    else: cen("Batill, kichu delete hoi nai", Y)
+    continue
    if r == "3":
     import re
     files = glob.glob("reports/*")

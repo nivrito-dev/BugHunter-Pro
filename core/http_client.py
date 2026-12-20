@@ -1,72 +1,95 @@
-"""Safe HTTP client: never leaves authorized scope, even via redirects."""
-import time
-from urllib.parse import urljoin, urlparse
+"""Safe HTTP client: scope-checked, IP-pinned (no DNS rebinding), size-limited."""
+import http.client, socket, ssl, time
+from types import SimpleNamespace
+from urllib.parse import urlencode, urljoin, urlparse
 import requests
+from requests.structures import CaseInsensitiveDict
 from core.scope_guard import validate, ScopeError
 
+LIMIT = 2 * 1024 * 1024
+
+class _RawHeaders:
+    def __init__(self, pairs): self._pairs = pairs
+    def getlist(self, name): return [v for k, v in self._pairs if k.lower() == name.lower()]
+
 class SafeClient:
-    def __init__(self, host, delay=0.5, timeout=10):
-        self.host = host
-        self.delay = delay
-        self.timeout = timeout
+    def __init__(self, host, delay=0.5, timeout=10, strict=False):
+        self.host, self.delay, self.timeout, self.strict = host, delay, timeout, strict
         self._last = 0
-        self.session = requests.Session()
-        self.session.headers.update({"User-Agent": "BugHunter-Pro/8.7 (authorized testing)"})
 
     def _check(self, url):
         h = urlparse(url).hostname
         if not h:
             raise ScopeError("Bad URL: " + url)
-        # Exact host, plus apex<->www twin only; other subdomains need separate authorization
         twin = self.host[4:] if self.host.startswith("www.") else "www." + self.host
-        if h not in (self.host, twin):
+        allowed = (self.host,) if self.strict else (self.host, twin)
+        if h not in allowed:
             raise ScopeError(f"Redirect out of scope blocked: {h}")
-        validate(url)  # scheme/port/public-IP check
+        return validate(url)[1]  # validated public IPs, pinned below
+
+    def _once(self, method, url, headers, params, timeout):
+        ips = self._check(url)
+        if not ips:
+            raise ScopeError("No validated IP for " + url)
+        p = urlparse(url)
+        ip = next((i for i in ips if ":" not in i), ips[0])
+        port = p.port or (443 if p.scheme == "https" else 80)
+        path = p.path or "/"
+        q = p.query
+        if params:
+            q = (q + "&" if q else "") + urlencode(params)
+        if q: path += "?" + q
+        hdrs = {"Host": p.hostname, "User-Agent": "BugHunter-Pro/8.8 (authorized testing)",
+                "Accept-Encoding": "identity", "Connection": "close"}
+        for k, v in (headers or {}).items():
+            if k.lower() != "host": hdrs[k] = v
+        wait = self.delay - (time.time() - self._last)
+        if wait > 0: time.sleep(wait)
+        raw = socket.create_connection((ip, port), timeout=timeout)
+        if p.scheme == "https":
+            raw = ssl.create_default_context().wrap_socket(raw, server_hostname=p.hostname)
+        conn = http.client.HTTPConnection(ip, port, timeout=timeout)
+        conn.sock = raw
+        try:
+            conn.request(method, path, headers=hdrs)
+            resp = conn.getresponse()
+            pairs = resp.getheaders()
+            data = resp.read(LIMIT + 1)[:LIMIT] if method != "HEAD" else b""
+            status = resp.status
+        finally:
+            conn.close()
+        self._last = time.time()
+        r = requests.Response()
+        r.status_code, r.url, r._content = status, url, data
+        r.headers = CaseInsensitiveDict(pairs)
+        r.raw = SimpleNamespace(headers=_RawHeaders(pairs))
+        ct = r.headers.get("Content-Type", "")
+        r.encoding = ct.split("charset=")[-1].strip() if "charset=" in ct else "utf-8"
+        for sc in r.raw.headers.getlist("Set-Cookie"):
+            pair = sc.split(";")[0]
+            if "=" in pair:
+                k, v = pair.split("=", 1); r.cookies.set(k.strip(), v.strip())
+        return r
 
     def get(self, url, **kw):
-        _follow = kw.pop("allow_redirects", True)
-        _timeout = kw.pop("timeout", self.timeout)
-        if url.startswith("/"):
-            url = "https://" + self.host + url
-        for _ in range(6):  # max 5 redirects
-            self._check(url)
-            wait = self.delay - (time.time() - self._last)
-            if wait > 0:
-                time.sleep(wait)
-            kw.setdefault("stream", True)
-            r = self.session.get(url, timeout=_timeout,
-                                 allow_redirects=False, **kw)
-            self._last = time.time()
-            if _follow and r.status_code in (301, 302, 303, 307, 308) and "Location" in r.headers:
-                url = urljoin(url, r.headers["Location"])
-                r.close()
-                continue
-            limit = 2 * 1024 * 1024
-            data = b""
-            for chunk in r.iter_content(65536):
-                data += chunk
-                if len(data) >= limit:
-                    data = data[:limit]
-                    break
-            r._content = data
-            r.close()
+        follow = kw.pop("allow_redirects", True)
+        timeout = kw.pop("timeout", self.timeout)
+        headers, params = kw.pop("headers", None), kw.pop("params", None)
+        kw.pop("stream", None)
+        if url.startswith("/"): url = "https://" + self.host + url
+        for _ in range(6):
+            r = self._once("GET", url, headers, params, timeout)
+            params = None
+            if follow and r.status_code in (301, 302, 303, 307, 308) and "Location" in r.headers:
+                url = urljoin(url, r.headers["Location"]); continue
             return r
         raise ScopeError("Too many redirects")
 
     def head(self, url, **kw):
-        if url.startswith("/"):
-            url = "https://" + self.host + url
-        self._check(url)
-        wait = self.delay - (time.time() - self._last)
-        if wait > 0:
-            time.sleep(wait)
-        r = self.session.head(url, timeout=self.timeout,
-                              allow_redirects=False, **kw)
-        self._last = time.time()
-        return r
+        if url.startswith("/"): url = "https://" + self.host + url
+        return self._once("HEAD", url, kw.get("headers"), None, kw.get("timeout", self.timeout))
 
 def canonical_twin(host, location):
-    """Return www/apex twin if redirect Location points there, else host."""
     h = urlparse(location or "").hostname
     twin = host[4:] if host.startswith("www.") else "www." + host
     return h if h == twin else host

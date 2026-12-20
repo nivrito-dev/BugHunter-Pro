@@ -66,3 +66,7 @@ def validate(raw, allowed=None, resolve=True):
         raise ScopeError(f"Out of scope: {host}")
     ips = check_public_ip(host) if resolve else []
     return host, ips
+
+def is_subdomain(name, domain):
+    name, domain = name.lower().rstrip("."), domain.lower().rstrip(".")
+    return name == domain or name.endswith("." + domain)

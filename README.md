@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v8.7
+# BugHunter-Pro v8.8
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -106,6 +106,13 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### v8.8
+- DNS rebinding protection: target requests connect only to the validated IP (pinned IP + SNI/Host preserved), lookalike hosts blocked
+- Report trash: delete all reports to trash, recover within 3 days, then auto-delete (Report menu 4/5)
+- Full Scan resume: interrupted scan resumes from checkpoint instead of starting over
+- Auto scan diff: Full Scan compares with the previous scan and writes a *_diff.txt
+- Standalone HTML report saved alongside client HTML / learning MD / JSON
+
 ### v8.7
 - Canonical host: apex->www (or reverse) redirect is followed once, scan runs on the real host
 - Scope-safe requests: every target request goes through SafeClient, redirects cannot leave authorized scope; external JS files are skipped
@@ -152,7 +159,7 @@ python3 final.py --screenshot example.com  # optional, needs Chromium
 ```
 
 ## Roadmap
-See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v8.7. No open roadmap items.
+See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v8.8. No open roadmap items.
 
 ## Safety guarantee
 - Read-only: only GET/OPTIONS-style checks, never POST/PUT/DELETE, no payloads that change data

@@ -1,6 +1,6 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v8.7
+## Current status: v8.8
 - 31 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
@@ -88,3 +88,11 @@ positives/negatives step by step.
 - [x] Checks Performed registry with PASS/FAIL/UNKNOWN; UNKNOWN status for evidence-less findings
 - [x] Confidence-weighted risk score, provisional cap on incomplete checks
 - [x] 59 unit tests passing; sectors 04/07/13/26 live-verified on google.com
+
+## Done in v8.8
+- [x] DNS rebinding / pinned-IP connections (validated IP only, SNI + Host preserved, lookalike host blocked)
+- [x] Report trash + recovery (3-day auto-delete, Report menu 4/5, live-verified: 114 files deleted and recovered)
+- [x] Full Scan resume from checkpoint (live-verified)
+- [x] Auto scan diff after Full Scan (*_diff.txt, live-verified on example.com)
+- [x] Standalone HTML report in combined output
+- [x] 65 unit tests passing
