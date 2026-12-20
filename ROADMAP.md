@@ -128,3 +128,22 @@ positives/negatives step by step.
 - [x] Note: single-sector resume re-runs that sector; Full Scan resumes from the next unfinished sector
 - [x] 69 unit tests passing; mode/resume/performance live-verified on example.com
 - [x] v8.9.1: back on every sector, short mode labels, reports/client + reports/my separation
+
+## Unified Platform Plan (approved)
+Goal: one shared security engine for web, API, APK, source code, dependencies, authorized infra. Termux non-root first, then Windows/Linux/macOS/server. Developer controls version numbers.
+Every finding must have: what the problem is, evidence, safe remediation + retest steps. Severity and confidence separate. Confirmed vs suspected vs informational separate. Zero findings is not zero risk.
+
+- [x] Phase 0: Repository audit and baseline (69 tests passing, clean tree)
+- [x] Partial: scope guard, safe HTTP client, TLS, reports (HTML/JSON/MD), resume, performance, client/my separation
+- [ ] Phase 1: Core hardening: every socket/request through shared client, no os.system, DNS rebinding + redirect + SSRF tests, rate limit + request budget everywhere
+- [ ] Phase 2: Unified finding model: ID, severity, confidence, evidence (redacted), lifecycle New/Triaged/Confirmed/Fix proposed/Fixed/Retest pending/Resolved/Accepted risk/False positive, retest comparison
+- [ ] Phase 3: Recon/asset intelligence: DNS records A/AAAA/CNAME/MX/NS/TXT/CAA/SRV, ASN, CT, asset inventory + history compare
+- [ ] Phase 4: Web/API: OpenAPI/Swagger parser, endpoint inventory, GraphQL review, auth/session config review
+- [ ] Phase 5: APK static analysis: manifest, permissions, exported components, debuggable, backup, cleartext, deep links, secret indicators (redacted)
+- [ ] Phase 6: Source code + dependencies: secret/injection/crypto indicators, SBOM, CVE matching with source+freshness
+- [ ] Phase 7: Network/cloud: authorized port/TLS inventory, read-only cloud posture (official APIs only)
+- [ ] Phase 8: Auth + business logic assisted workflow: role matrix, test plans, human verification
+- [ ] Phase 9: Evidence/risk/remediation engine: coverage, skipped/unknown honesty, scoring methodology explained
+- [ ] Phase 10: Beginner/Advanced/Professional modes, same safety rules in all
+- [ ] Phase 11: Reporting/monitoring/retesting: scheduled checks, before-after compare
+- [ ] Phase 12: Cross-platform validation: Windows, Linux, macOS, server headless; honest unsupported list

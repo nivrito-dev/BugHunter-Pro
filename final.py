@@ -1,5 +1,5 @@
 from core.scope_guard import is_subdomain
-import sys,requests,socket,dns.resolver,os,shutil,ssl
+import sys,requests,socket,dns.resolver,os,shutil,ssl,subprocess
 from datetime import datetime,timezone
 dns.resolver.default_resolver=dns.resolver.Resolver(configure=False)
 dns.resolver.default_resolver.nameservers=["8.8.8.8","1.1.1.1"]
@@ -30,7 +30,7 @@ def menu():
   print(pad+C+"║"+X+left+right+C+"║"+X)
  print(pad+C+"╚"+"═"*(bw-2)+"╝"+X)
 def banner():
- os.system("clear")
+ print("\033[2J\033[H",end="")
  cen("██████╗ ██╗   ██╗ ██████╗",R)
  cen("██╔══██╗██║   ██║██╔════╝",R)
  cen("██████╔╝██║   ██║██║  ███╗",Y)
@@ -1097,7 +1097,9 @@ while True:
    stamp = re.search(r"(\d{8}_\d{6})", os.path.basename(path))
    ext = ".html" if kind == "Client" else ".md"
    name = kind + "_Report" + ("_" + stamp.group(1) if stamp else "") + ext
-   for dest in [os.path.expanduser("~/storage/downloads"), "/sdcard/Download", os.path.expanduser("~/Downloads")]:
+   _dl=os.path.expanduser("~/Downloads")
+   if not os.path.isdir(os.path.expanduser("~/storage")): os.makedirs(_dl,exist_ok=True)
+   for dest in [os.path.expanduser("~/storage/downloads"), "/sdcard/Download", _dl]:
     if os.path.isdir(dest):
      _pats = [kind + "_Report_*", "*_client.html" if kind == "Client" else "*_learn.md"]
      for old_f in [f for p in _pats for f in glob.glob(os.path.join(dest, p))]:
@@ -1106,7 +1108,7 @@ while True:
      shutil.copy(path, os.path.join(dest, name))
      cen("Download hoise: " + os.path.join(dest, name), G)
      return
-   cen("Download folder pai nai. termux-setup-storage chalao", Y)
+   cen("Download folder pai nai. Termux hole termux-setup-storage chalao", Y)
   while True:
    cen("=== Report ===", C)
    import re as _re
@@ -1166,7 +1168,7 @@ while True:
    while True:
     cen(kind + ": " + os.path.basename(path), C)
     cen("1. See (dekho)", W)
-    cen("2. Download (phone memory te)", W)
+    cen("2. Download (Downloads folder e)", W)
     cen("0. Back", W)
     try: a = input(Y+"[~] Choose: "+X).strip()
     except (EOFError, KeyboardInterrupt): a = "0"
@@ -1174,7 +1176,9 @@ while True:
      break
     elif a == "1":
      if kind == "Client":
-      os.system("termux-open " + path + " 2>/dev/null || xdg-open " + path + " 2>/dev/null")
+      _op=shutil.which("termux-open") or shutil.which("xdg-open")
+      if _op: subprocess.run([_op,path],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+      elif hasattr(os,"startfile"): os.startfile(path)
       cen("Browser e khula hoise", G)
      else:
       print(open(path).read())

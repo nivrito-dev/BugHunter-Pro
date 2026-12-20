@@ -84,8 +84,15 @@ Update later anytime:
 
     cd ~/BugHunter-Pro && git pull
 
-Linux (Debian/Ubuntu): sudo apt install -y git python3 python3-pip curl dnsutils whois jq
-then Step 3-4 with python3.
+Linux / Kali Linux (Debian-based): sudo apt install -y git python3 python3-pip curl dnsutils whois jq
+then Step 3-4 with python3. No root needed to run the tool.
+
+Windows: install Python 3 from python.org (tick "Add python.exe to PATH") and Git from git-scm.com, then in PowerShell:
+    git clone https://github.com/nivrito-dev/BugHunter-Pro; cd BugHunter-Pro
+    py -m pip install -r requirements.txt
+    py final.py
+
+macOS: brew install git python3, then Step 3-4 with python3.
 
 ## Tests
     python3 -m unittest discover tests
