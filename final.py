@@ -14,11 +14,11 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("29","DeepProbe",W),("30","CMS",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("29","DeepProbe",W),("30","CMS",W),("31","Resume",Y),("32","Performance",C),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v8.8 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v8.9 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -37,14 +37,73 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v8.8",C)
+ cen("HUNTER-PRO v8.9",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
  cen("--------------------------------",C)
  menu()
  cen("--------------------------------",C)
+ try:
+  from core.session import list_incomplete as _li
+  for _x in _li(): cen("!! OSOMMPURNO scan: "+_x["target"]+" sector "+str(_x["sector"])+" ("+str(_x.get("started",""))[:16]+") - 31 Resume diye chalao",R)
+ except Exception: pass
 def sector(n,t): cen(f"==== [ {n} ] {t} ====",P)
+
+def ask_mode():
+ cen("1. Shudhu porikkha + Report (client)",W)
+ cen("2. Porikkha + Report + Somadhan report (amar jonno)",G)
+ try: a=input(Y+"[~] Mode (1/2, Enter=2): "+X).strip()
+ except (EOFError,KeyboardInterrupt): a="2"
+ from core.report import set_mode
+ return set_mode("report" if a=="1" else "solution")
+def run_wrapped(code,func,d,mode):
+ import time as _t
+ from core.session import start as _st, finish as _fi, record_perf as _rp
+ _st(d,code,mode); _t0=_t.time()
+ try:
+  func(d)
+ except KeyboardInterrupt:
+  _rp(d,code,_t.time()-_t0,False)
+  cen("Theme gelo! Osommpurno hishebe mark roilo. Menu 31 Resume diye abar chalao",R); return False
+ except Exception as e:
+  _rp(d,code,_t.time()-_t0,False); cen("Error: "+str(e)[:100]+" (osommpurno mark roilo, 31 Resume)",R); return False
+ _fi(d,code); _rp(d,code,_t.time()-_t0,True)
+ cen("Somoy laglo: "+str(round(_t.time()-_t0,1))+"s",C); return True
+def resume_menu():
+ from core.session import list_incomplete, cancel
+ items=list_incomplete()
+ if not items: cen("Osommpurno kono scan nai, sob complete",G); return
+ for i,x in enumerate(items,1):
+  cen(str(i)+". "+x["target"]+" sector "+str(x["sector"])+" mode="+x.get("mode","solution")+" shuru="+str(x.get("started",""))[:16]+((" done="+str(x["done"])) if x["kind"]=="full" else ""),Y)
+ cen("0. Back",W)
+ try: a=input(Y+"[~] Konta resume? Number dao, batill korte number er pore x (jemon 1x): "+X).strip().lower()
+ except (EOFError,KeyboardInterrupt): return
+ if not a or a=="0": return
+ batill=a.endswith("x"); a=a.rstrip("x")
+ if not a.isdigit() or not (1<=int(a)<=len(items)): cen("Bhull number",R); return
+ x=items[int(a)-1]
+ if batill: cancel(x["path"]); cen("Batill hoise, osommpurno mark muche gese",Y); return
+ from core.report import set_mode; mode=set_mode(x.get("mode","solution"))
+ globals()["_YES"]=True
+ if x["kind"]=="full":
+  combined(x["target"],[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30])
+ else:
+  code=str(x["sector"]).zfill(2)
+  if code in SECTORS: run_wrapped(code,SECTORS[code],x["target"],mode)
+  else: cen("Ei sector resume kora jay na: "+code,R)
+def perf_menu():
+ from core.session import perf_summary
+ p=perf_summary()
+ if not p: cen("Performance data nai, age scan chalao",Y); return
+ cen("Mot run: "+str(p["total_runs"])+" | Success rate: "+str(p["success_rate"])+"%",C)
+ cen("Sobcheye dhir sector: "+p["slowest"]["sector"]+" (gor "+str(p["slowest"]["avg"])+"s)",Y)
+ for r in p["rows"]:
+  trend=""
+  if r["prev_avg"]:
+   d=round(r["last"]-r["prev_avg"],2)
+   trend=" | ager gor theke "+(("+"+str(d)+"s DHIR") if d>0 else (str(d)+"s druto"))
+  cen("Sector "+r["sector"]+": run "+str(r["runs"])+", gor "+str(r["avg"])+"s, shesh "+str(r["last"])+"s, error "+str(r["errors"])+trend,W)
 def dom(raw=None):
     from core.scope_guard import validate, ScopeError
     while True:
@@ -925,7 +984,7 @@ def combined(d, funcs):
    _o.remove(_ckpt); cen("Checkpoint batill, notun kore shuru",Y)
  def _save_ckpt():
   _o.makedirs("reports",exist_ok=True)
-  _j.dump({"target":d,"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w"))
+  _j.dump({"target":d,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w"))
  for f in funcs:
   _name=_names.get(f,f.__name__)
   if _name in _done: continue
@@ -957,7 +1016,7 @@ def combined(d, funcs):
  cen("FULL SCAN SHESH. Risk Score: "+str(score)+"/100 Grade "+grade,G)
  cen("HTML Report: "+base+".html",G)
  cen("CLIENT ke dibe (English): "+base+"_client.html",G)
- cen("TOMAR jonno (Bangla mix): "+base+"_learn.md",Y)
+ cen("TOMAR jonno (Bangla mix): "+base+"_learn.md",Y) if __import__("os").path.exists(base+"_learn.md") else cen("Mode: shudhu Report (somadhan report banano hoi nai)",Y)
  if _prev:
   try:
    _diff=load_diff(_prev,j); _lines=["Scan Diff vs ager scan","Score: "+str(_diff["score_old"])+" -> "+str(_diff["score_new"])+" | Unchanged: "+str(_diff["unchanged"])]
@@ -974,7 +1033,7 @@ SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v8.8")
+  print("BugHunter-Pro v8.9")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
@@ -995,7 +1054,7 @@ if len(sys.argv)>1:
  elif args[0]=="--screenshot" and len(args)==2:
   path,msg=capture_screenshot(dom(args[1])); print("Screenshot:",path) if path else print("Screenshot hoy nai:",msg)
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v8.8")
+  print("BugHunter-Pro v8.9")
  else:
   domain=None; sec=None; full=False; secs=None; i=0
   while i<len(args):
@@ -1004,6 +1063,8 @@ if len(sys.argv)>1:
    elif a in ("-s","--sector") and i+1<len(args): sec=args[i+1]; i+=2
    elif a=="--full": full=True; i+=1
    elif a=="--yes": _YES=True; i+=1
+   elif a=="--mode" and i+1<len(args):
+    from core.report import set_mode as _sm; _sm(args[i+1]); i+=2
    elif a=="--sectors" and i+1<len(args): secs=[x.strip().zfill(2) for x in args[i+1].split(",")]; i+=2
    elif a.zfill(2) in SECTORS or a=="09": sec=a; i+=1
    elif domain is None: domain=a; i+=1
@@ -1023,7 +1084,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v8.8 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v8.9 - 27 scan sectors + Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):
@@ -1049,6 +1110,8 @@ while True:
    import re as _re
    _files = glob.glob("reports/*")
    _scans = {m.group(1) for f in _files for m in [_re.search(r"(\d{8}_\d{6})", f)] if m}
+   from core.session import list_incomplete as _li2
+   for _x in _li2(): cen("!! OSOMMPURNO: "+_x["target"]+" sector "+str(_x["sector"])+" - menu 31 Resume",R)
    cen("Mot scan joma: " + str(len(_scans)) + " ta | Mot file: " + str(len(_files)) + " ta", C)
    cen("1. Client Report", W)
    cen("2. Learning Report (amar)", W)
@@ -1117,40 +1180,21 @@ while True:
      download(path, kind)
     else:
      cen("Bhull number", R)
+ elif ch=="31": resume_menu()
+ elif ch=="32": perf_menu()
  elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]:
-  d=dom()
-  if ch=="01": s1(d)
-  elif ch=="02": s2(d)
-  elif ch=="03": s3(d)
-  elif ch=="04": s4(d)
-  elif ch=="05": s5(d)
-  elif ch=="06": s6(d)
-  elif ch=="07": s7(d)
-  elif ch=="08": s8(d)
-  elif ch=="12": s9(d)
-  elif ch=="13": s13(d)
-  elif ch=="14": s14(d)
-  elif ch=="15": s15(d)
-  elif ch=="16": s16(d)
-  elif ch=="17": s17(d)
-  elif ch=="18": s18(d)
-  elif ch=="19": s19(d)
-  elif ch=="20": s20(d)
-  elif ch=="21": s21(d)
-  elif ch=="22": s22(d)
-  elif ch=="23": s23(d)
-  elif ch=="24": s24(d)
-  elif ch=="25": s25(d)
-  elif ch=="26": s26(d)
-  elif ch=="27": s27(d)
-  elif ch=="28": s28(d)
-  elif ch=="29": s29(d)
-  elif ch=="30": s30(d)
-  elif ch=="09":
+  _mode=ask_mode(); d=dom()
+  if ch=="09":
+   import time as _t
+   from core.session import start as _st, finish as _fi, record_perf as _rp
+   _st(d,"09",_mode); _t0=_t.time()
    combined(d,[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30])
+   from core.session import list_incomplete as _li
+   if any(x["target"]==d and x["kind"]=="full" for x in _li()):
+    _rp(d,"09",_t.time()-_t0,False)
+   else:
+    _fi(d,"09"); _rp(d,"09",_t.time()-_t0,True)
   else:
-   s1(d);s2(d);s3(d);s4(d);s5(d);s6(d);s7(d);s8(d)
-   open("report.txt","w").write("Target: "+d+"\nFull Scan Done")
-   cen("DONE! report save hoise",G)
+   run_wrapped(ch,SECTORS[ch],d,_mode)
  else: cen("Bhull number",R)
  input(P+"\nEnter dile menu..."+X)

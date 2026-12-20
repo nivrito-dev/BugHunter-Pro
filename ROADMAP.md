@@ -1,6 +1,6 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v8.8
+## Current status: v8.9
 - 31 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
@@ -96,3 +96,34 @@ positives/negatives step by step.
 - [x] Auto scan diff after Full Scan (*_diff.txt, live-verified on example.com)
 - [x] Standalone HTML report in combined output
 - [x] 65 unit tests passing
+
+## Phase 9 / v8.9 (done in v8.9)
+### 1. Per-sector mode: Report only / Report + Solution
+- [x] Sector বাছার পর submenu: 1 = শুধু পরীক্ষা + report, 2 = পরীক্ষা + report + সমস্যার সমাধান report
+- [x] Mode 1: client report (English) তৈরি হবে, learn report হবে না
+- [x] Mode 2: client report + learn report (Bangla mix, attacker কিভাবে ব্যবহার করে + fix)
+- [x] Full Scan-এও একই mode বাছাই, CLI flag: --mode report|solution
+- [x] সব 27 sector-এ একই আচরণ, কোনো sector বাদ না
+
+### 2. Resume sector (31)
+- [x] নতুন menu 31: Resume, থেমে যাওয়া কাজ যেখান থেকে থেমেছে সেখান থেকে শুরু
+- [x] Full Scan resume (আছে) + প্রত্যেক single sector-এর জন্যও checkpoint
+- [x] Sector চলার সময় checkpoint file: target, sector, mode, শুরু সময়, কতদূর এগিয়েছে
+- [x] শেষ হলে checkpoint নিজে মুছে যাবে, মাঝপথে থামলে থেকে যাবে
+- [x] একাধিক অসম্পূর্ণ কাজ থাকলে তালিকা দেখিয়ে বাছতে দেবে
+
+### 3. Incomplete scan indicator
+- [x] অসম্পূর্ণ কাজ থাকলে main menu-তেই সতর্ক লাইন: কোন target, কোন sector, কখন থেমেছে
+- [x] Report menu-তেও একই নির্দশন
+- [x] অসম্পূর্ণ report-কে complete বলে চালানো যাবে না, report-এ INCOMPLETE লেখা থাকবে
+- [x] Resume করবে নাকি বাতিল করবে, বাছাই দেওয়া হবে
+
+### 4. Performance / Health (32)
+- [x] নতুন menu 32: Performance, tool কতটা ভালো চলছে তার হিসাব
+- [x] প্রতি sector-এ কত সময় লাগল, গড় সময়, সবচেয়ে ধীর sector কোনটা
+- [x] Request সংখ্যা, error/timeout/429 কতবার, success rate
+- [x] আগের scan-এর সাথে তুলনা: performance কমেছে কিনা, কমলে কোন sector-এ
+- [x] Performance history file, যাতে সময়ের সাথে বদল বোঝা যায়
+- [x] Live test + unit test + docs + version bump v8.9
+- [x] Note: single-sector resume re-runs that sector; Full Scan resumes from the next unfinished sector
+- [x] 69 unit tests passing; mode/resume/performance live-verified on example.com

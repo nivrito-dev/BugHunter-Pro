@@ -4,6 +4,11 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 
 SEVERITIES = ("critical", "high", "medium", "low", "info")
+MODE = "solution"  # "report" = client report only, "solution" = + learn/solution report
+def set_mode(mode):
+    global MODE
+    MODE = "report" if str(mode).lower().startswith("r") else "solution"
+    return MODE
 
 
 CWE_MAP = [
@@ -51,6 +56,7 @@ class Report:
     target: str
     findings: list = field(default_factory=list)
     checks: list = field(default_factory=list)
+    incomplete: bool = False
     created: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     def add(self, title, severity, evidence="", recommendation="", confidence=None):
         for old_f in self.findings:
@@ -91,13 +97,13 @@ class Report:
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         base = os.path.join(folder, f"{self.target}_{stamp}")
         _score, _grade = self.score()
-        data = {"target": self.target, "created": self.created,
+        data = {"target": self.target, "created": self.created, "mode": MODE, "incomplete": self.incomplete,
                 "risk_score": _score, "grade": _grade,
                 "summary": self.summary(),
                 "checks": self.checks, "findings": [asdict(f) for f in self.findings]}
         with open(base + ".json", "w") as fh:
             json.dump(data, fh, indent=2)
-        lines = [f"# BugHunter-Pro Report: {self.target}", "",
+        lines = [f"# BugHunter-Pro Report: {self.target}", ""] + (["**INCOMPLETE SCAN: this scan did not finish. Re-run or resume before relying on it.**", ""] if self.incomplete else []) + [
                  f"Created: {self.created}", "",
                  f"Risk Score: {_score}/100 (Grade {_grade})",
                  "Summary: " + ", ".join(f"{k}={v}" for k, v in self.summary().items() if v), ""]
@@ -186,6 +192,7 @@ class Report:
                       f"- Fix: {f.recommendation or 'n/a'}", ""]
         if not self.findings:
             learn += ["Kono finding nai. Mane ei sector e ja check kora hoyeche sob thik ache.", ""]
-        with open(base + "_learn.md", "w") as fh:
-            fh.write("\n".join(learn))
+        if MODE != "report":
+            with open(base + "_learn.md", "w") as fh:
+                fh.write("\n".join(learn))
         return base + ".json", base + ".md"

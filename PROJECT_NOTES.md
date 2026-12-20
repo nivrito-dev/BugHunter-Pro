@@ -30,7 +30,7 @@
 - Redirects outside the target host and its apex/www twin are blocked.
   The canonical twin (apex <-> www) is followed once before scanning.
 
-## Current status (v8.8)
+## Current status (v8.9)
 - Roadmap complete: no open items in ROADMAP.md
 - Checks Performed registry: PASS/FAIL/UNKNOWN per sector in combined reports
 - Evidence-less findings: UNKNOWN status, low confidence
