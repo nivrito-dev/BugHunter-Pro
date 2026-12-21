@@ -13,7 +13,7 @@ def menu():
   ("03","Subdomain Finder",W),("04","Security Headers",W),
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
-  ("09","Full Scan",G),("10","Report Dekho",W),
+  ("09","Basic Full Scan",G),("10","Report Dekho",W),
   ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("29","DeepProbe",W),("30","CMS",W),("31","Resume",Y),("32","Performance",C),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
@@ -1076,7 +1076,7 @@ if len(sys.argv)>1:
   print("  python3 final.py --net DOMAIN [--yes]")
   print("  python3 final.py --screenshot DOMAIN")
   print("  python3 final.py --version")
-  print("Sectors:", ", ".join(sorted(SECTORS)), "+ 09=full")
+  print("Sectors:", ", ".join(sorted(SECTORS)), "+ 09=basic full")
  elif args[0]=="--apk" and len(args)==2:
   try:
    from core.apk import analyze_apk
