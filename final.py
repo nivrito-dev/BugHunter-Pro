@@ -15,7 +15,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Basic Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("29","DeepProbe",W),("30","CMS",W),("31","Resume",Y),("32","Performance",C),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("29","DeepProbe",W),("30","CMS",W),("31","Resume",Y),("32","Performance",C),("33","SQL Injection",W),("34","XSS Scanner",W),("35","CSRF Check",W),("36","SSRF Check",W),("37","IDOR/BOLA",W),("38","Auth Test",W),("39","Session Mgmt",W),("40","JWT/OAuth",W),("41","Reset & 2FA",W),("42","Rate Limiting",W),("43","File Upload",W),("44","CmdInj/SSTI",W),("45","XXE Check",W),("46","Traversal/LFI",W),("47","Clickjacking",W),("48","CRLF Inject",W),("49","Mass Assign",W),("50","GraphQL",W),("51","WebSocket",W),("52","CVE/Library",W),("53","WAF Detect",W),("54","Info Disclosure",W),("55","Business Logic",W),("56","Git/Backup Leak",W),("57","Param Discovery",W),("58","Cache Poison",W),("59","Deserialization",W),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -1066,6 +1066,8 @@ def combined(d, funcs):
   except Exception as e: cen("Diff hoi nai: "+str(e)[:60],Y)
  cen("="*50,C)
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
+from core.advanced import make_sectors as _mkadv
+SECTORS.update(_mkadv(req_get,Report,cen,sector,mark_missing,G,Y,R,W))
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
@@ -1245,7 +1247,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v9.0.1 - 27 scan sectors + Basic Full Scan, Report, About (31 menu), JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v9.0.1 - 54 scan sectors (01-30 basic + 33-59 advanced, advanced not in Full Scan) + Basic Full Scan, Report, About, Resume, Performance, JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):
@@ -1346,7 +1348,7 @@ while True:
      cen("Bhull number", R)
  elif ch=="31": resume_menu()
  elif ch=="32": perf_menu()
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]+[str(i) for i in range(33,60)]:
   _mode=ask_mode()
   if _mode is None: continue
   d=dom()
