@@ -48,11 +48,11 @@ def brute_subdomains(domain, resolver=None, words=None):
 
 def capture_screenshot(domain, out=None):
     from core.scope_guard import validate
-    domain = validate(domain)[0]
+    domain, _ips = validate(domain)
     exe = next((shutil.which(x) for x in ("chromium","chromium-browser","google-chrome","google-chrome-stable","chrome") if shutil.which(x)), None)
     if not exe: return None, "Chromium nai. Install: pkg install chromium (Termux) / apt install chromium (Kali/Linux) / Chrome (Windows/macOS)"
     out = out or os.path.join("reports", domain+"_screenshot.png"); os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     r = subprocess.run([exe,"--headless","--no-sandbox","--disable-gpu","--window-size=1280,800",
-                        "--screenshot="+out, "https://"+domain], capture_output=True, text=True, timeout=60)
+                        "--host-resolver-rules=MAP "+domain+" "+_ips[0], "--screenshot="+out, "https://"+domain], capture_output=True, text=True, timeout=60)
     if r.returncode == 0 and os.path.isfile(out) and os.path.getsize(out) > 0: return out, "ok"
     return None, (r.stderr or "screenshot fail")[-200:]

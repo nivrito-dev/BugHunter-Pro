@@ -138,7 +138,11 @@ def req_get(url, **kw):
    _h=_up(url).hostname or ""
    from core.http_client import SafeClient as _SC
    _ext=_h in ("dns.google","crt.sh","api.certspotter.com","api.hackertarget.com","cloudflare-dns.com")
-   r = _SC(_h,delay=0,strict=_ext).get(url, **kw)
+   import os as _os
+   if _ext and _os.environ.get("BH_NO_EXTERNAL")=="1": raise RuntimeError("external blocked: "+_h)
+   if _ext and not globals().get("_EXT_NOTED"):
+    globals()["_EXT_NOTED"]=1; cen("[*] Note: client domain third-party site e jabe (crt.sh, dns.google, certspotter, hackertarget, cloudflare-dns). Bondho: BH_NO_EXTERNAL=1",Y)
+   r = _SC(_h,delay=0 if _ext else 0.2,strict=_ext).get(url, **kw)
    delay=retry_delay(r.status_code,r.headers,attempt)
    if delay is not None:
     cen("[*] Server "+str(r.status_code)+", "+str(delay)+"s wait...", Y)
@@ -504,7 +508,7 @@ def s16(d):
  sector("16","HTTP METHODS CHECKER")
  rep=Report(d)
  try:
-  r=requests.options("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"})
+  r=SafeClient(d).request("OPTIONS","https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro"})
   allow=r.headers.get("Allow","")
   cen("OPTIONS Allow: "+(allow or "(header nai)"),W)
   methods=[m.strip().upper() for m in allow.split(",") if m.strip()]
@@ -522,12 +526,7 @@ def s16(d):
   acam=r.headers.get("Access-Control-Allow-Methods","")
   for t,sev,ev in method_issues("",acam):
    if ev not in methods: rep.add(t,sev,"ACAM: "+acam,"Restrict allowed methods")
-  try:
-   tr=SafeClient(d).request("TRACE","https://"+d,timeout=8,headers={"X-BugHunter":"trace-test-123"})
-   if tr.status_code==200 and "trace-test-123" in tr.text:
-    cen("[!] TRACE reflect kore, XST possible!",R)
-    rep.add("TRACE reflects headers (XST)","medium","TRACE 200 with reflected header","Disable TRACE")
-  except Exception: pass
+  cen("[*] TRACE pathano hoy na (Safe Mode); Allow header diyei jachai",Y)
  except Exception as e: cen("[-] Methods check fail: "+str(e)[:50],R); mark_missing(d,"methods")
  j,m=rep.save(); cen("Report: "+m,G)
 def s17(d):
@@ -1101,7 +1100,8 @@ if len(sys.argv)>1:
    rep.add("Source inventory","info",str(n)+" files, deps: "+", ".join(d["name"]+" "+(d["version"] or "unpinned") for d in deps),"Pin versions, review SBOM",confidence="high")
    unpinned=[d["name"] for d in deps if not d["version"]]
    if unpinned: issues.append(("Unpinned dependencies","low",", ".join(unpinned)))
-   if "--cve" in args and osv_query(deps)["queries"]:
+   if "--cve" in args and os.environ.get("BH_NO_EXTERNAL")=="1": print("OSV: BH_NO_EXTERNAL=1, dependency list baire pathano holo na")
+   elif "--cve" in args and osv_query(deps)["queries"]:
     r=requests.post("https://api.osv.dev/v1/querybatch",json=osv_query(deps),timeout=20)
     cves=match_cves(deps,enrich_osv(r.json(),lambda i: requests.get("https://api.osv.dev/v1/vulns/"+i,timeout=15).json())); print("OSV CVE:",len(cves),"(source OSV.dev)"); issues+=cves
    elif "--cve" in args: print("OSV: pinned version nai, CVE check holo na")

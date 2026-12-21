@@ -130,8 +130,8 @@ class Report:
         g = "A" if s >= 90 else "B" if s >= 75 else "C" if s >= 60 else "D" if s >= 40 else "F"
         return s, g
     def save(self, folder="reports"):
-        os.makedirs(os.path.join(folder, "my"), exist_ok=True)
-        os.makedirs(os.path.join(folder, "client"), exist_ok=True)
+        os.makedirs(os.path.join(folder, "my"), mode=0o700, exist_ok=True)
+        os.makedirs(os.path.join(folder, "client"), mode=0o700, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         base = os.path.join(folder, "my", f"{self.target}_{stamp}")
         client_base = os.path.join(folder, "client", f"{self.target}_{stamp}")

@@ -21,3 +21,11 @@ class TestCLI(unittest.TestCase):
         self.assertNotIn("sector=args", cli)
 if __name__ == "__main__":
     unittest.main()
+
+class TestSafetyAudit(unittest.TestCase):
+    def test_no_bypass_and_external_guard(self):
+        s=open("final.py").read()
+        self.assertNotIn("requests.options",s)
+        self.assertNotIn('request("TRACE"',s)
+        self.assertIn("BH_NO_EXTERNAL",s)
+        self.assertIn("delay=0 if _ext else 0.2",s)
