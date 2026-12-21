@@ -125,7 +125,8 @@ GitHub: https://github.com/nivrito-dev
 - Rate-limit (429/503) honours Retry-After, capped at 30s
 - 121 unit tests, parsers verified against fixture responses
 - Hardened: sanitized report filenames, slow-drip response deadline, no Markdown injection, pinned dependencies
-- Advanced sectors 33-59 (separate from Full Scan): SQLi, XSS, CSRF, SSRF, IDOR/BOLA (own A/B accounts), Auth, Session, JWT/OAuth, Reset/2FA, Rate Limit, Upload, SSTI, XXE, Traversal/LFI, Clickjacking, CRLF, Mass Assignment, GraphQL, WebSocket, CVE/Library, WAF, Info Disclosure, Business Logic, Git/Backup Leak, Param Discovery, Cache Poisoning, Deserialization. Safety-first: no brute-force/OTP guessing/race bursts/smuggling payloads; guided UNKNOWN where a write or attack would be needed
+- Three full scans, each one combined client HTML with every sector report merged in one file: 09 Basic (27 sectors), 60 Advanced (33-59 only, 27 sectors), 61 Premium (Basic+Advanced, 54 sectors)
+- Advanced sectors 33-59 (also runnable individually): SQLi, XSS, CSRF, SSRF, IDOR/BOLA (own A/B accounts), Auth, Session, JWT/OAuth, Reset/2FA, Rate Limit, Upload, SSTI, XXE, Traversal/LFI, Clickjacking, CRLF, Mass Assignment, GraphQL, WebSocket, CVE/Library, WAF, Info Disclosure, Business Logic, Git/Backup Leak, Param Discovery, Cache Poisoning, Deserialization. Safety-first: no brute-force/OTP guessing/race bursts/smuggling payloads; guided UNKNOWN where a write or attack would be needed
 - Report diff: `python3 final.py --diff OLD.json NEW.json`
 - Screenshot: `python3 final.py --screenshot DOMAIN` (needs Chromium)
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`

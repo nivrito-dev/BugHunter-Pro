@@ -15,7 +15,7 @@ def menu():
   ("05","Server Sector",C),("06","Database Sector",C),
   ("07","Broken Sector",C),("08","App / API Sector",C),
   ("09","Basic Full Scan",G),("10","Report Dekho",W),
-  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("29","DeepProbe",W),("30","CMS",W),("31","Resume",Y),("32","Performance",C),("33","SQL Injection",W),("34","XSS Scanner",W),("35","CSRF Check",W),("36","SSRF Check",W),("37","IDOR/BOLA",W),("38","Auth Test",W),("39","Session Mgmt",W),("40","JWT/OAuth",W),("41","Reset & 2FA",W),("42","Rate Limiting",W),("43","File Upload",W),("44","CmdInj/SSTI",W),("45","XXE Check",W),("46","Traversal/LFI",W),("47","Clickjacking",W),("48","CRLF Inject",W),("49","Mass Assign",W),("50","GraphQL",W),("51","WebSocket",W),("52","CVE/Library",W),("53","WAF Detect",W),("54","Info Disclosure",W),("55","Business Logic",W),("56","Git/Backup Leak",W),("57","Param Discovery",W),("58","Cache Poison",W),("59","Deserialization",W),("00","Exit",R)]
+  ("11","About",W),("12","SSL Checker",W),("13","Robots/Sitemap",W),("14","Cookie Checker",W),("15","CORS Checker",W),("16","HTTP Methods",W),("17","Sensitive Files",W),("18","Email Security",W),("19","Host Header Inj.",W),("20","Cache Security",W),("21","Open Redirect",W),("22","HTTPS Redirect",W),("23","Directory Listing",W),("24","Robots Secrets",W),("25","Port Scan",W),("26","JS Secrets",W),("27","Takeover",W),("28","Recovery",W),("29","DeepProbe",W),("30","CMS",W),("31","Resume",Y),("32","Performance",C),("33","SQL Injection",W),("34","XSS Scanner",W),("35","CSRF Check",W),("36","SSRF Check",W),("37","IDOR/BOLA",W),("38","Auth Test",W),("39","Session Mgmt",W),("40","JWT/OAuth",W),("41","Reset & 2FA",W),("42","Rate Limiting",W),("43","File Upload",W),("44","CmdInj/SSTI",W),("45","XXE Check",W),("46","Traversal/LFI",W),("47","Clickjacking",W),("48","CRLF Inject",W),("49","Mass Assign",W),("50","GraphQL",W),("51","WebSocket",W),("52","CVE/Library",W),("53","WAF Detect",W),("54","Info Disclosure",W),("55","Business Logic",W),("56","Git/Backup Leak",W),("57","Param Discovery",W),("58","Cache Poison",W),("59","Deserialization",W),("60","Advanced Full Scan",G),("61","Premium Full Scan",G),("00","Exit",R)]
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
@@ -91,7 +91,7 @@ def resume_menu():
  from core.report import set_mode; mode=set_mode(x.get("mode","solution"))
  globals()["_YES"]=True
  if x["kind"]=="full":
-  combined(x["target"],[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30])
+  SECTORS[str(x["sector"]).zfill(2)](x["target"]) if str(x["sector"]).zfill(2) in ("60","61") else combined(x["target"],BASIC)
  else:
   code=str(x["sector"]).zfill(2)
   if code in SECTORS: run_wrapped(code,SECTORS[code],x["target"],mode)
@@ -993,7 +993,7 @@ def s30(d):
  except Exception as e:
   cen("[-] CMS check fail: "+str(e)[:50],R); mark_missing(d,"cms")
  j,m=rep.save(); cen("Report: "+m,G)
-def combined(d, funcs):
+def combined(d, funcs, kind="basic"):
  cen("[*] Full scan: pray 300+ request jabe, chhoto hosting-e WAF/limit trigger hote pare",Y)
  import glob as _g, json as _j, os as _o, sys as _sys
  from dataclasses import asdict as _asdict
@@ -1001,9 +1001,9 @@ def combined(d, funcs):
  before_all=set(_g.glob("reports/*/*"))
  _prev=sorted(before,key=_o.path.getmtime)[-1] if before else None
  rep=Report(d)
- _lbl={"01":"Network & IP","02":"DNSSEC","03":"Subdomains","04":"Security Headers","05":"Server Fingerprint","06":"Database Exposure","07":"Broken Access Control","08":"API Security","12":"TLS/SSL","13":"Robots & Sitemap","14":"Cookies","15":"CORS","16":"HTTP Methods","17":"Sensitive Files","18":"Email Security (SPF/DKIM/DMARC)","19":"Host Header Injection","20":"Cache Security","21":"Open Redirect","22":"HTTPS Redirect","23":"Directory Listing & Fuzzing","24":"Robots Secrets","25":"Port Scan","26":"JS Secrets","27":"Subdomain Takeover","28":"Recovery Files","29":"Deep Probe","30":"CMS Fingerprint"}
+ _lbl={"01":"Network & IP","02":"DNSSEC","03":"Subdomains","04":"Security Headers","05":"Server Fingerprint","06":"Database Exposure","07":"Broken Access Control","08":"API Security","12":"TLS/SSL","13":"Robots & Sitemap","14":"Cookies","15":"CORS","16":"HTTP Methods","17":"Sensitive Files","18":"Email Security (SPF/DKIM/DMARC)","19":"Host Header Injection","20":"Cache Security","21":"Open Redirect","22":"HTTPS Redirect","23":"Directory Listing & Fuzzing","24":"Robots Secrets","25":"Port Scan","26":"JS Secrets","27":"Subdomain Takeover","28":"Recovery Files","29":"Deep Probe","30":"CMS Fingerprint","33":"SQL Injection","34":"XSS","35":"CSRF","36":"SSRF","37":"IDOR/BOLA","38":"Authentication","39":"Session","40":"JWT/OAuth","41":"Reset/2FA","42":"Rate Limiting","43":"File Upload","44":"CmdInj/SSTI","45":"XXE","46":"Traversal/LFI","47":"Clickjacking","48":"CRLF","49":"Mass Assignment","50":"GraphQL","51":"WebSocket","52":"CVE/Library","53":"WAF","54":"Info Disclosure","55":"Business Logic","56":"Git/Backup Leak","57":"Param Discovery","58":"Cache Poisoning","59":"Deserialization"}
  _names={v:k+" "+_lbl.get(k,"") for k,v in SECTORS.items()}
- _ckpt="reports/.checkpoint_"+d+".json"; _done=[]
+ _ckpt="reports/.checkpoint_"+d+"_"+kind+".json"; _done=[]
  if _o.path.exists(_ckpt):
   _ans="y"
   if _sys.stdin.isatty():
@@ -1030,14 +1030,16 @@ def combined(d, funcs):
    _save_ckpt(); cen("Theme gelo. Abar Full Scan dile jekhane themeche sekhan theke resume hobe",Y); return
   except Exception as e:
    rep.add_check("Sector "+_name,"UNKNOWN","error: "+str(e)[:80]); _done.append(_name); _save_ckpt(); continue
-  _fs=[]
+  _fs=[]; _cks=[]
   for _path in sorted(set(_g.glob("reports/my/"+d+"_*.json"))-_b):
-   try: _fs+=_j.load(open(_path)).get("findings",[])
+   try:
+    _doc=_j.load(open(_path)); _fs+=_doc.get("findings",[]); _cks+=_doc.get("checks",[])
    except Exception: pass
+  for _c in _cks: rep.add_check(_name+": "+str(_c.get("name","")),_c.get("status","UNKNOWN"),_c.get("detail",""))
   for x in _fs: rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
   _inc=[x for x in _fs if "incomplete" in x["title"].lower()]
   _real=[x for x in _fs if x["severity"]!="info" and x not in _inc]
-  rep.add_check("Sector "+_name,"UNKNOWN" if _inc else ("FAIL" if _real else "PASS"),str(len(_real))+" finding(s)"+(", "+str(len(_inc))+" incomplete" if _inc else ""))
+  rep.add_check("Sector "+_name,"FAIL" if _real else ("UNKNOWN" if (_inc or any(_c.get("status")=="UNKNOWN" for _c in _cks)) else "PASS"),str(len(_real))+" finding(s)"+(", "+str(len(_inc))+" incomplete" if _inc else ""))
   _done.append(_name); _save_ckpt()
  j,m=rep.save(); base=m[:-3]
  if _o.path.exists(_ckpt): _o.remove(_ckpt)
@@ -1068,6 +1070,11 @@ def combined(d, funcs):
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
 from core.advanced import make_sectors as _mkadv
 SECTORS.update(_mkadv(req_get,Report,cen,sector,mark_missing,G,Y,R,W))
+BASIC=[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30]
+ADVANCED=[SECTORS[str(i)] for i in range(33,60)]
+def s60(d): combined(d,ADVANCED,kind="advanced")
+def s61(d): combined(d,BASIC+ADVANCED,kind="premium")
+SECTORS["60"]=s60; SECTORS["61"]=s61
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
@@ -1348,20 +1355,22 @@ while True:
      cen("Bhull number", R)
  elif ch=="31": resume_menu()
  elif ch=="32": perf_menu()
- elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]+[str(i) for i in range(33,60)]:
+ elif ch in ["01","02","03","04","05","06","07","08","09","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]+[str(i) for i in range(33,62)]:
   _mode=ask_mode()
   if _mode is None: continue
   d=dom()
-  if ch=="09":
+  if ch in ("09","60","61"):
    import time as _t
    from core.session import start as _st, finish as _fi, record_perf as _rp
-   _st(d,"09",_mode); _t0=_t.time()
-   combined(d,[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30])
+   _st(d,ch,_mode); _t0=_t.time()
+   if ch=="09": combined(d,BASIC)
+   elif ch=="60": combined(d,ADVANCED,kind="advanced")
+   else: combined(d,BASIC+ADVANCED,kind="premium")
    from core.session import list_incomplete as _li
    if any(x["target"]==d and x["kind"]=="full" for x in _li()):
-    _rp(d,"09",_t.time()-_t0,False)
+    _rp(d,ch,_t.time()-_t0,False)
    else:
-    _fi(d,"09"); _rp(d,"09",_t.time()-_t0,True)
+    _fi(d,ch); _rp(d,ch,_t.time()-_t0,True)
   else:
    run_wrapped(ch,SECTORS[ch],d,_mode)
  else: cen("Bhull number",R)

@@ -210,3 +210,7 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 - [x] Unit tests with fixture responses for every new parser/verdict
 - [x] Live verify on example.com (and own test target for auth sectors)
 - [x] README + ROADMAP + PROJECT_NOTES update, version unchanged until developer says
+- [x] 60 Advanced Full Scan: sectors 33-59 only, one combined report (27 sector rows verified)
+- [x] 61 Premium Full Scan: Basic 27 + Advanced 27 = 54 sectors, one combined client HTML (verified example.com)
+- [x] Combined report merges every sector's checks + findings into one file; sector verdict UNKNOWN if inner checks UNKNOWN
+- [x] Separate checkpoints per full-scan kind (basic/advanced/premium)
