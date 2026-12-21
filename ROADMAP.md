@@ -1,7 +1,9 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v8.9.1
-- 31 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11)
+## Current status: v9.0.1
+- 32 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11) + Resume (31) + Performance (32)
+- Unified platform phases 0-12 complete: web/API/APK/source/SBOM-CVE/network/auth, --level, --diff retest, --doctor
+- 107 unit tests passing
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
 - Report manager (10): client/learning report viewer + phone Download export
@@ -147,3 +149,16 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 - [x] Phase 10: --level beginner/advanced/professional (explanation only, same safety rules), level in report JSON
 - [x] Phase 11: Retesting via --diff (FIXED/NEW/STILL OPEN + verdict), monitoring opt-in via user's own cron only, no hidden background scans
 - [x] Phase 12: --doctor platform/deps/unsupported check, macOS opener, per-platform install docs; honest: Windows/macOS portable but unverified
+
+## Done in v9.0.1 (safety + hardening audits)
+- [x] OPTIONS + screenshot through scope guard / IP pinning; TRACE no longer attempted
+- [x] Third-party data notice + BH_NO_EXTERNAL=1 blocks crt.sh/DNS/OSV lookups
+- [x] 0.2s delay between target requests; owner-only report folders
+- [x] Report/SBOM filename sanitized: crafted APK package name cannot write outside reports/
+- [x] Total response deadline: slow-drip servers cannot hang a scan
+- [x] Markdown report injection blocked (newlines stripped from title/evidence/checks)
+- [x] Download cleanup only deletes exact Client/Learn_Report_<timestamp> files
+- [x] Resume re-confirms authorization with target shown
+- [x] Cookie/Authorization stripped when redirect changes host; OSV ID URL-quoted
+- [x] Invalid BUGHUNTER_BUDGET falls back to 3000; requirements pinned (requests, dnspython)
+- [x] 107 unit tests passing

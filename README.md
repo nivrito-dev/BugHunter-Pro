@@ -123,7 +123,8 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 105 unit tests, parsers verified against fixture responses
+- 107 unit tests, parsers verified against fixture responses
+- Hardened: sanitized report filenames, slow-drip response deadline, no Markdown injection, pinned dependencies
 - Report diff: `python3 final.py --diff OLD.json NEW.json`
 - Screenshot: `python3 final.py --screenshot DOMAIN` (needs Chromium)
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
@@ -132,7 +133,9 @@ GitHub: https://github.com/nivrito-dev
 ### v9.0.1
 - Safety audit: OPTIONS and screenshot now go through scope/IP pinning, TRACE no longer attempted
 - Third-party data notice + BH_NO_EXTERNAL=1 to block crt.sh/DNS/OSV lookups
-- 0.2s delay between target requests, owner-only report folders, 105 unit tests
+- 0.2s delay between target requests, owner-only report folders, 107 unit tests
+- Hardening: report/SBOM filenames sanitized (crafted APK package name cannot escape reports/), total response deadline stops slow-drip hangs, Markdown report injection via newlines blocked
+- Hardening: Download cleanup only removes exact Client/Learn_Report_<timestamp> files, Resume re-confirms authorization, Cookie/Authorization stripped when a redirect changes host, OSV IDs URL-quoted, invalid BUGHUNTER_BUDGET falls back safely, dependencies pinned
 ### v9.0.0
 - Roadmap phases 1-12 complete; sector 09 renamed Basic Full Scan (existing sectors are the Basic set)
 - Source/SBOM/CVE (--source, --sbom), network/TLS/cloud-DNS inventory (--net)
@@ -165,7 +168,7 @@ GitHub: https://github.com/nivrito-dev
 - Accuracy: CSP report-only reported separately, robots.txt disallow paths aggregated, broken-access redirects labelled by destination
 - Checks Performed table (PASS/FAIL/UNKNOWN per sector); evidence-less findings marked UNKNOWN/low
 - Risk score weighted by confidence; incomplete checks cap grade below A (provisional)
-- 105 unit tests; live-verified on google.com
+- 107 unit tests; live-verified on google.com
 ### v8.6
 - WAF/CDN fingerprint (Cloudflare/Akamai/AWS/Imperva/Sucuri/Fastly/ModSecurity)
 - Report diff between two scans, subdomain brute-force with wildcard detection
@@ -204,7 +207,7 @@ python3 final.py --screenshot example.com  # optional, needs Chromium
 ```
 
 ## Roadmap
-See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v8.9.1. No open roadmap items.
+See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v9.0.1, including safety + hardening audits. No open roadmap items.
 
 ## Safety guarantee
 - Read-only: only GET/OPTIONS-style checks, never POST/PUT/DELETE, no payloads that change data

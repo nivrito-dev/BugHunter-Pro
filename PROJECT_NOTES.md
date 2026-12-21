@@ -37,3 +37,8 @@
 - Risk score: confidence-weighted, capped below A when checks are UNKNOWN
 - CLI: --sectors 04,13 for subset combined scan, --yes skips authorization prompt (use only for authorized targets)
 - 59 unit tests passing; live-verified on example.com and google.com
+
+## Current status (v9.0.1)
+- Safety audit: OPTIONS/screenshot scope-pinned, no TRACE, BH_NO_EXTERNAL=1, 0.2s target delay, owner-only report folders
+- Hardening audit: filename sanitize (APK path traversal), response total deadline (slow-drip), MD injection blocked, download cleanup exact-pattern only, resume re-confirm, cookie strip on host-change redirect, OSV quote, budget fallback, deps pinned
+- 107 unit tests passing; version stays v9.0.1 per developer decision
