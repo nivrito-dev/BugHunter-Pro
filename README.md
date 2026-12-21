@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v8.9.1
+# BugHunter-Pro v9.0.0
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -25,7 +25,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - [06] Database Sector - sensitive files check
 - [07] Broken Sector
 - [08] App / API Sector - GraphQL introspection, JWT alg/expiry, API discovery
-- [09] Full Scan - all sectors together
+- [09] Basic Full Scan - all basic sectors together
 - [10] Reports - client HTML + learning MD viewer, Download export
 - [12] SSL Checker - protocol, issuer, expiry
 - [13] Robots/Sitemap - robots.txt, sitemap.xml, security.txt
@@ -124,6 +124,12 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### v9.0.0
+- Roadmap phases 1-12 complete; sector 09 renamed Basic Full Scan (existing sectors are the Basic set)
+- Source/SBOM/CVE (--source, --sbom), network/TLS/cloud-DNS inventory (--net)
+- Auth: --authcheck (unauthenticated access), --idor (own A/B test accounts), --authplan guided checks; write methods locked to GET/HEAD/OPTIONS
+- Coverage + scoring methodology in reports, --level beginner/advanced/professional
+- Retest diff verdict (FIXED/NEW/STILL OPEN), --doctor platform check, 104 unit tests
 ### v8.9.1
 - Back (0) on every sector mode prompt
 - Short mode labels: 1 = Shudhu porikkhar report, 2 = Porikkhar report o somadhan
