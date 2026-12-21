@@ -162,3 +162,51 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 - [x] Cookie/Authorization stripped when redirect changes host; OSV ID URL-quoted
 - [x] Invalid BUGHUNTER_BUDGET falls back to 3000; requirements pinned (requests, dnspython)
 - [x] 107 unit tests passing
+
+## Phase 13: Advanced sectors 33-59 (planned, safety-first)
+Rule for all: authorized target only, SafeClient only, read-only by default.
+No brute-force, no default-credential login attempts, no OTP guessing,
+no race/double-spend bursts, no smuggling/deserialization exploit payloads.
+Auth checks use only the operator's own test accounts/session (env vars).
+Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest.
+
+### Batch A: reuse existing engines, new menu entries
+- [ ] 33 SQL Injection: sector 29 engine, error/boolean differential, read-only
+- [ ] 34 XSS Reflected/Stored/DOM: sector 29 + DOM sink scan; stored = guided (no posting)
+- [ ] 40 JWT/OAuth: existing JWT check + OAuth config review (redirect_uri, PKCE, state)
+- [ ] 42 Rate Limiting: existing 429/Retry-After evidence + header review, no flooding
+- [ ] 44 Command Injection/SSTI: sector 29 SSTI + timing-free command indicators
+- [ ] 46 Path Traversal/LFI/RFI: sector 29 LFI, traversal read-only, RFI = config/guided
+- [ ] 47 Clickjacking: X-Frame-Options + CSP frame-ancestors verdict
+- [ ] 50 GraphQL: existing introspection + depth/alias/batch config review
+- [ ] 52 Known CVE/Outdated Library: SBOM/OSV engine + JS library version fingerprint
+- [ ] 53 WAF Detection: existing fingerprint sector, standalone menu entry
+- [ ] 54 Error/Info Disclosure: stack trace, version, debug page indicators
+- [ ] 56 Git/Backup/Config Leak: .git/.env/.bak existing sensitive-file engine
+
+### Batch B: new safe heuristic sectors
+- [ ] 35 CSRF: token presence, SameSite, Origin/Referer policy review (no state change)
+- [ ] 36 SSRF: URL-parameter inventory + allowlist/redirect behaviour, no internal probing
+- [ ] 37 IDOR/BOLA: own A/B accounts, ID +-1/+-2 on own objects, 200+other-data = flag
+- [ ] 39 Session: cookie flags, expiry, fixation (own session), logout invalidation (own)
+- [ ] 41 Password Reset/2FA: token entropy/expiry/single-use review, OTP rate-limit headers; no guessing
+- [ ] 43 File Upload: form/accept/extension policy review; upload test only guided, harmless file
+- [ ] 45 XXE: XML endpoint inventory + parser config indicators, no entity payload to internal files
+- [ ] 48 CRLF/Header Injection: reflected header value check with harmless marker
+- [ ] 49 Mass Assignment: own-account profile field inventory, guided (no privilege change)
+- [ ] 51 WebSocket: ws/wss endpoint inventory, origin check + auth-on-connect review
+- [ ] 57 Parameter Discovery: wordlist on own target, soft-404 filtered, budget-capped
+- [ ] 58 Cache Poisoning/Smuggling: cache header review only; smuggling = guided, no payloads
+- [ ] 59 Insecure Deserialization: serialized-data indicators (cookies/params), guided
+
+### Batch C: protection checks, never attacks
+- [ ] 38 Authentication: login page hardening, lockout/rate-limit/CAPTCHA presence,
+      password policy text, default-cred = documentation warning only (no login attempts)
+- [ ] 55 Business Logic: negative/decimal quantity + price-field review on own cart,
+      race condition = guided manual checklist (no parallel burst)
+
+### Per batch
+- [ ] Menu wiring 33-59 + Full Scan inclusion decision per sector
+- [ ] Unit tests with fixture responses for every new parser/verdict
+- [ ] Live verify on example.com (and own test target for auth sectors)
+- [ ] README + ROADMAP + PROJECT_NOTES update, version unchanged until developer says
