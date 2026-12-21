@@ -90,7 +90,9 @@ class TestHostOverride(unittest.TestCase):
         class FakeResp:
             status = 200
             def getheaders(self): return []
-            def read(self, n): return b"ok"
+            def read(self, n):
+                if getattr(self,"_done",False): return b""
+                self._done=True; return b"ok"
         class FakeConn:
             def __init__(self, *a, **k): self.sock = None
             def request(self, m, p, headers=None): sent.update(headers or {})

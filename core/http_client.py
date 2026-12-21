@@ -74,7 +74,8 @@ class SafeClient:
                 while len(data) <= LIMIT:
                     _left = _deadline - time.time()
                     if _left <= 0: raise ScopeError("Response too slow (total deadline), scan atke jabe na")
-                    conn.sock.settimeout(min(timeout, _left))
+                    _st=getattr(conn.sock,"settimeout",None)
+                    if _st: _st(min(timeout, _left))
                     _chunk = resp.read(min(65536, LIMIT + 1 - len(data)))
                     if not _chunk: break
                     data += _chunk

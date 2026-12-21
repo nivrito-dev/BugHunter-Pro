@@ -22,7 +22,7 @@ class TestPinning(unittest.TestCase):
              patch("core.http_client.http.client.HTTPConnection") as HC:
             ctx.return_value.wrap_socket.return_value=MagicMock()
             resp=HC.return_value.getresponse.return_value
-            resp.status=200; resp.getheaders.return_value=[("Content-Type","text/plain")]; resp.read.return_value=b"ok"
+            resp.status=200; resp.getheaders.return_value=[("Content-Type","text/plain")]; resp.read.side_effect=[b"ok",b""]
             r=c.get("https://example.com/")
             self.assertEqual(cc.call_args[0][0],("93.184.216.34",443))
             self.assertEqual(ctx.return_value.wrap_socket.call_args[1]["server_hostname"],"example.com")
