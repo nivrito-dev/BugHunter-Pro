@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v9.0.0
+# BugHunter-Pro v9.0.1
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -129,6 +129,10 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### v9.0.1
+- Safety audit: OPTIONS and screenshot now go through scope/IP pinning, TRACE no longer attempted
+- Third-party data notice + BH_NO_EXTERNAL=1 to block crt.sh/DNS/OSV lookups
+- 0.2s delay between target requests, owner-only report folders, 105 unit tests
 ### v9.0.0
 - Roadmap phases 1-12 complete; sector 09 renamed Basic Full Scan (existing sectors are the Basic set)
 - Source/SBOM/CVE (--source, --sbom), network/TLS/cloud-DNS inventory (--net)
