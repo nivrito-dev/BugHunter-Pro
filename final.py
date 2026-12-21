@@ -236,6 +236,19 @@ def s3(d):
   rep.add("Subdomains discovered","info",", ".join(sorted(allsubs)[:50])+" | crt.sh="+str(len(subs))+" certspotter="+str(len(subs2))+" both="+str(len(both))+" dns_alive="+str(alive),"Review for takeover / staging exposure",confidence=conf)
  else:
   cen("[-] Subdomain pawa jay nai",R); mark_missing(d,"subdomains")
+ try:
+  from core.recon import inventory, save_history
+  inv=inventory(d, lambda n,t: req_get("https://dns.google/resolve",params={"name":n,"type":t},timeout=8).json())
+  path,diff=save_history(inv)
+  summ="; ".join(t+"="+",".join(v[:5]) for t,v in inv["records"].items() if v)
+  if inv["srv"]: summ+="; SRV="+str(inv["srv"])[:150]
+  if inv["asn"]: summ+="; ASN="+", ".join(ip+" "+a["asn"]+" "+a["country"] for ip,a in inv["asn"].items())
+  cen("[+] Asset inventory: "+path,G)
+  rep.add("Asset inventory (DNS/ASN)","info",summ[:900],"Review unexpected records / new assets",confidence="high")
+  if diff["added"] or diff["removed"]:
+   cen("[!] Asset change: +"+str(len(diff["added"]))+" -"+str(len(diff["removed"])),Y)
+   rep.add("Asset inventory changed","low","added: "+", ".join(diff["added"][:20])+" | removed: "+", ".join(diff["removed"][:20]),"Confirm change intentional",confidence="high")
+ except Exception as e: cen("[-] Inventory fail: "+str(e)[:50],R); mark_missing(d,"asset_inventory")
  j,m=rep.save(); cen("Report: "+m,G)
 from core.report import Report
 from core.parsers import parse_cookie, spf_issues, dmarc_issues, csp_issues, hsts_issues, tls_issues, cors_issues, cookie_issues, dkim_issues, caa_issues, method_issues, secret_scan, takeover_check, fuzz_paths, retry_delay, graphql_issues, jwt_issues
