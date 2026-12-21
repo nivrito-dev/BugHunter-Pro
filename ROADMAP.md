@@ -140,9 +140,9 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 - [x] Phase 3: Recon/asset intelligence: DNS records A/AAAA/CNAME/MX/NS/TXT/CAA/SRV, ASN, CT, asset inventory (reports/assets_<domain>.json) + history compare in sector 03, ASN via Team Cymru DoH, 83 tests, live-verified example.com
 - [x] Phase 4: Web/API: OpenAPI/Swagger parser, endpoint inventory, GraphQL review, auth/session config review (OIDC), sector 08, 87 tests, live-verified petstore.swagger.io 20 endpoints
 - [x] Phase 5: APK static analysis: manifest, permissions, exported components, debuggable, backup, cleartext, deep links, secret indicators (redacted), --apk CLI, pure-python AXML parser, 90 tests
-- [ ] Phase 6: Source code + dependencies: secret/injection/crypto indicators, SBOM, CVE matching with source+freshness
-- [ ] Phase 7: Network/cloud: authorized port/TLS inventory, read-only cloud posture (official APIs only)
-- [ ] Phase 8: Auth + business logic assisted workflow: role matrix, test plans, human verification
+- [x] Phase 6: Source code + dependencies (--source DIR [--cve]): secret/injection/crypto indicators, CycloneDX SBOM, OSV CVE matching deduped by CVE alias with real severity, test-fixture downgrade, SafeClient write-method lock (GET/HEAD/OPTIONS only), 93 tests
+- [x] Phase 7: Network/cloud (--net): authorized 21-port sequential connect-only inventory, TLS versions, cloud CNAME + dangling takeover risk from DNS only, no cloud credentials
+- [x] Phase 8: Auth/business logic: --authcheck automatic unauthenticated-access (GET only, soft-404 safe), --idor A-vs-B own test accounts (GET only, env cookies), --authplan guided manual checks with PASS/FAIL/UNKNOWN, 100 tests
 - [ ] Phase 9: Evidence/risk/remediation engine: coverage, skipped/unknown honesty, scoring methodology explained
 - [ ] Phase 10: Beginner/Advanced/Professional modes, same safety rules in all
 - [ ] Phase 11: Reporting/monitoring/retesting: scheduled checks, before-after compare

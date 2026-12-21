@@ -4,11 +4,19 @@
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
-27 read-only scan sectors, scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 69 unit tests.
+27 read-only scan sectors, scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 100 unit tests.
 
 ![Screenshot](screenshot-v8.9.1.jpg)
 
+## Safety (client protection)
+- Read-only only: GET/HEAD/OPTIONS to targets, write methods blocked in SafeClient
+- Rate limit 0.2s/host, request budget, scope guard, IP pinning, no private IPs
+- Port check: 21 ports, sequential, connect only, no banner grabbing
+- Source/APK scans are local files only; CVE lookup goes to OSV.dev, never to client
+
 ## Features
+- CLI: --source DIR [--cve] source + dependency SBOM + CVE scan
+- CLI: --apk FILE.apk static APK analysis
 - [01] Network & IP + WAF/CDN fingerprint
 - [02] DNSSEC Check
 - [03] Subdomain Finder (crt.sh + certspotter + scope-guarded brute-force, wildcard-safe)
@@ -110,7 +118,7 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 69 unit tests, parsers verified against fixture responses
+- 100 unit tests, parsers verified against fixture responses
 - Report diff: `python3 final.py --diff OLD.json NEW.json`
 - Screenshot: `python3 final.py --screenshot DOMAIN` (needs Chromium)
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
@@ -142,7 +150,7 @@ GitHub: https://github.com/nivrito-dev
 - Accuracy: CSP report-only reported separately, robots.txt disallow paths aggregated, broken-access redirects labelled by destination
 - Checks Performed table (PASS/FAIL/UNKNOWN per sector); evidence-less findings marked UNKNOWN/low
 - Risk score weighted by confidence; incomplete checks cap grade below A (provisional)
-- 69 unit tests; live-verified on google.com
+- 100 unit tests; live-verified on google.com
 ### v8.6
 - WAF/CDN fingerprint (Cloudflare/Akamai/AWS/Imperva/Sucuri/Fastly/ModSecurity)
 - Report diff between two scans, subdomain brute-force with wildcard detection

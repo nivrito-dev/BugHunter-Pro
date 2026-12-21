@@ -1072,6 +1072,8 @@ if len(sys.argv)>1:
   print("  python3 final.py -d DOMAIN --sectors 04,13  selected sectors, combined report")
   print("  python3 final.py --diff OLD.json NEW.json")
   print("  python3 final.py --apk FILE.apk")
+  print("  python3 final.py --source DIR [--cve]")
+  print("  python3 final.py --net DOMAIN [--yes]")
   print("  python3 final.py --screenshot DOMAIN")
   print("  python3 final.py --version")
   print("Sectors:", ", ".join(sorted(SECTORS)), "+ 09=full")
@@ -1088,6 +1090,105 @@ if len(sys.argv)>1:
    if not issues: print("[+] Kono issue pawa jay nai")
    j,m=rep.save(); print("Report:",m)
   except Exception as e: print("APK fail:",e); sys.exit(2)
+ elif args[0]=="--source" and len(args)>=2:
+  try:
+   import json as _json
+   from core.source import scan_dir, parse_deps, sbom, osv_query, match_cves, enrich_osv
+   root=args[1]; issues,n=scan_dir(root); deps=parse_deps(root)
+   name=os.path.basename(os.path.abspath(root))
+   print("Source:",root,"| files",n,"| deps",len(deps),"| issues",len(issues))
+   rep=Report(name)
+   rep.add("Source inventory","info",str(n)+" files, deps: "+", ".join(d["name"]+" "+(d["version"] or "unpinned") for d in deps),"Pin versions, review SBOM",confidence="high")
+   unpinned=[d["name"] for d in deps if not d["version"]]
+   if unpinned: issues.append(("Unpinned dependencies","low",", ".join(unpinned)))
+   if "--cve" in args and osv_query(deps)["queries"]:
+    r=requests.post("https://api.osv.dev/v1/querybatch",json=osv_query(deps),timeout=20)
+    cves=match_cves(deps,enrich_osv(r.json(),lambda i: requests.get("https://api.osv.dev/v1/vulns/"+i,timeout=15).json())); print("OSV CVE:",len(cves),"(source OSV.dev)"); issues+=cves
+   elif "--cve" in args: print("OSV: pinned version nai, CVE check holo na")
+   for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",ev[:110]); rep.add(t,sev,ev,"Fix, then re-run --source")
+   os.makedirs("reports",exist_ok=True)
+   sp="reports/sbom_"+name+".json"; _json.dump(sbom(deps),open(sp,"w"),indent=1); print("SBOM:",sp)
+   j,m=rep.save(); print("Report:",m)
+  except Exception as e: print("Source fail:",e); sys.exit(2)
+ elif args[0]=="--net" and len(args)>=2:
+  try:
+   import time as _t
+   from core.scope_guard import validate
+   from core.netinv import PORTS, port_issues, cloud_issues, tls_issues
+   from core.tls import probe_versions
+   if "--yes" not in args and input("Authorized target? (y/n): ").strip().lower()!="y":
+    print("Cancelled"); sys.exit(0)
+   host,ips=validate(args[1]); ip=ips[0]
+   print("Net inventory:",host,ip,"(21 port, sequential, connect only)")
+   openp=[]
+   for p in sorted(PORTS):
+    _t.sleep(0.2); sk=socket.socket(); sk.settimeout(2)
+    try:
+     if sk.connect_ex((ip,p))==0: openp.append(p)
+    except Exception: pass
+    finally: sk.close()
+   print("Open:",openp)
+   versions=probe_versions(host,ip=ip); print("TLS:",versions)
+   cnames={}; nx=set()
+   for h in (host,"www."+host if not host.startswith("www.") else host[4:]):
+    try:
+     for r in dns.resolver.resolve(h,"CNAME",lifetime=5): cnames[h]=str(r.target)
+    except Exception: pass
+   for h,t in cnames.items():
+    try: dns.resolver.resolve(t,"A",lifetime=5)
+    except dns.resolver.NXDOMAIN: nx.add(h)
+    except Exception: pass
+   issues=port_issues(openp)+tls_issues(versions)+cloud_issues(cnames,nx)
+   rep=Report(host)
+   rep.add("Network inventory","info","IP "+ip+" open "+str(openp)+" TLS "+str(sorted(versions))+" CNAME "+str(cnames),"Confirm intended exposure",confidence="high")
+   for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",ev[:110]); rep.add(t,sev,ev,"Restrict/remove, then re-run --net")
+   j,m=rep.save(); print("Report:",m)
+  except SystemExit: raise
+  except Exception as e: print("Net fail:",e); sys.exit(2)
+ elif args[0]=="--authcheck" and len(args)>=2:
+  try:
+   from core.scope_guard import validate
+   from core.authplan import classify_unauth
+   if "--yes" not in args and input("Authorized target? (y/n): ").strip().lower()!="y":
+    print("Cancelled"); sys.exit(0)
+   host,_ips=validate(args[1]); base=baseline_404(host); rep=Report(host)
+   paths=["/admin","/admin/","/dashboard","/account","/my-account","/profile","/settings","/orders","/wp-admin/","/administrator/","/cpanel","/phpmyadmin/","/api/me","/api/profile","/api/account","/api/orders"]
+   print("Authcheck:",host,"login chara",len(paths),"protected path, GET only")
+   for p in paths:
+    try:
+     r=req_get("https://"+host+p,timeout=8,allow_redirects=False)
+     status,sev,reason=classify_unauth(r.status_code,r.headers.get("Location",""),r.text)
+     if status=="FAIL" and is_soft404(r.status_code,r.text,base):
+      status,sev,reason="UNKNOWN","info","soft-404 page, asol private content na"
+     print("["+status+"]",p,r.status_code,reason)
+     if status!="PASS":
+      rep.add("Unauthenticated access "+p+" ["+status+"]",sev,reason,"Require login server-side, then re-run --authcheck",confidence="high" if status=="FAIL" else "low")
+    except Exception as e: print("[UNKNOWN]",p,str(e)[:50])
+   j,m=rep.save(); print("Report:",m)
+  except SystemExit: raise
+  except Exception as e: print("Authcheck fail:",e); sys.exit(2)
+ elif args[0]=="--idor" and len(args)>=2:
+  try:
+   from core.scope_guard import validate
+   from core.authplan import compare_access
+   if "--yes" not in args and input("Authorized + nijer test account? (y/n): ").strip().lower()!="y":
+    print("Cancelled"); sys.exit(0)
+   ca,cb=os.environ.get("BH_COOKIE_A",""),os.environ.get("BH_COOKIE_B","")
+   if not ca or not cb: print("BH_COOKIE_A ar BH_COOKIE_B env dao (nijer test account)"); sys.exit(2)
+   url=args[1]; host,_ips=validate(url)
+   ids=args[args.index("--ids")+1].split(",") if "--ids" in args else ["1"]
+   rep=Report(host); print("IDOR check:",host,"ids",ids,"GET only, A vs B")
+   for i in ids[:20]:
+    u=url.replace("{id}",i.strip())
+    ra=req_get(u,timeout=8,headers={"Cookie":ca},allow_redirects=False)
+    rb=req_get(u,timeout=8,headers={"Cookie":cb},allow_redirects=False)
+    status,sev,reason=compare_access(ra.status_code,ra.text,rb.status_code,rb.text)
+    print("["+status+"] id="+i,ra.status_code,"vs",rb.status_code,reason)
+    if status!="PASS":
+     rep.add("IDOR check id="+i+" ["+status+"]",sev,u+" "+reason,"Server-side ownership check, then re-run --idor",confidence="high" if status=="FAIL" else "low")
+   j,m=rep.save(); print("Report:",m)
+  except SystemExit: raise
+  except Exception as e: print("IDOR fail:",e); sys.exit(2)
  elif args[0]=="--diff" and len(args)==3:
   try:
    d=load_diff(args[1],args[2])
