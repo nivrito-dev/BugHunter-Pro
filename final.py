@@ -1211,6 +1211,8 @@ if len(sys.argv)>1:
    elif a=="--yes": _YES=True; i+=1
    elif a=="--mode" and i+1<len(args):
     from core.report import set_mode as _sm; _sm(args[i+1]); i+=2
+   elif a=="--level" and i+1<len(args):
+    from core.levels import normalize as _nl; os.environ["BH_LEVEL"]=_nl(args[i+1]); print("Level:",os.environ["BH_LEVEL"],"(safety rules same)"); i+=2
    elif a=="--sectors" and i+1<len(args): secs=[x.strip().zfill(2) for x in args[i+1].split(",")]; i+=2
    elif a.zfill(2) in SECTORS or a=="09": sec=a; i+=1
    elif domain is None: domain=a; i+=1

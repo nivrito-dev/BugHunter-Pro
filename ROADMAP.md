@@ -143,7 +143,7 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 - [x] Phase 6: Source code + dependencies (--source DIR [--cve]): secret/injection/crypto indicators, CycloneDX SBOM, OSV CVE matching deduped by CVE alias with real severity, test-fixture downgrade, SafeClient write-method lock (GET/HEAD/OPTIONS only), 93 tests
 - [x] Phase 7: Network/cloud (--net): authorized 21-port sequential connect-only inventory, TLS versions, cloud CNAME + dangling takeover risk from DNS only, no cloud credentials
 - [x] Phase 8: Auth/business logic: --authcheck automatic unauthenticated-access (GET only, soft-404 safe), --idor A-vs-B own test accounts (GET only, env cookies), --authplan guided manual checks with PASS/FAIL/UNKNOWN, 100 tests
-- [ ] Phase 9: Evidence/risk/remediation engine: coverage, skipped/unknown honesty, scoring methodology explained
-- [ ] Phase 10: Beginner/Advanced/Professional modes, same safety rules in all
+- [x] Phase 9: Evidence/risk engine: coverage (checks PASS/FAIL/UNKNOWN/ERROR, confirmed/suspected/info), UNKNOWN honesty, scoring methodology in JSON/MD/client HTML, provisional grade cap
+- [x] Phase 10: --level beginner/advanced/professional (explanation only, same safety rules), level in report JSON
 - [ ] Phase 11: Reporting/monitoring/retesting: scheduled checks, before-after compare
 - [ ] Phase 12: Cross-platform validation: Windows, Linux, macOS, server headless; honest unsupported list

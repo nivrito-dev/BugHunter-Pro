@@ -108,6 +108,15 @@ class Report:
         return f
     def add_check(self, name, status, detail=""):
         self.checks.append({"name": name, "status": status.upper(), "detail": detail})
+    def coverage(self):
+        checks={st: sum(1 for c in self.checks if c["status"]==st) for st in ("PASS","FAIL","UNKNOWN","ERROR")}
+        cls={"confirmed":0,"suspected":0,"informational":0}
+        for f in self.findings:
+            cls[getattr(f,"classification","suspected") if f.severity!="info" else "informational"]+=1
+        return {"checks":checks,"findings_class":cls,
+                "unknown_findings":sum(1 for f in self.findings if f.status=="UNKNOWN"),
+                "note":"Zero findings is not zero risk. UNKNOWN means not verified, not safe.",
+                "methodology":"Score starts 100. Deductions: critical 25, high 15, medium 7, low 3, capped per severity, weighted by confidence (high 1.0, medium 0.8, low 0.5). Incomplete/UNKNOWN checks cap grade below A."}
     def summary(self):
         return {s: sum(1 for f in self.findings if f.severity == s) for s in SEVERITIES}
     def score(self):
@@ -129,14 +138,16 @@ class Report:
         _score, _grade = self.score()
         data = {"target": self.target, "created": self.created, "mode": MODE, "incomplete": self.incomplete,
                 "risk_score": _score, "grade": _grade,
-                "summary": self.summary(),
+                "summary": self.summary(), "coverage": self.coverage(), "level": __import__("core.levels",fromlist=["normalize"]).normalize(os.environ.get("BH_LEVEL")),
                 "checks": self.checks, "findings": [asdict(f) for f in self.findings]}
         with open(base + ".json", "w") as fh:
             json.dump(data, fh, indent=2)
         lines = [f"# BugHunter-Pro Report: {self.target}", ""] + (["**INCOMPLETE SCAN: this scan did not finish. Re-run or resume before relying on it.**", ""] if self.incomplete else []) + [
                  f"Created: {self.created}", "",
                  f"Risk Score: {_score}/100 (Grade {_grade})",
-                 "Summary: " + ", ".join(f"{k}={v}" for k, v in self.summary().items() if v), ""]
+                 "Summary: " + ", ".join(f"{k}={v}" for k, v in self.summary().items() if v), "",
+                 "Coverage: checks " + str(self.coverage()["checks"]) + " findings " + str(self.coverage()["findings_class"]),
+                 self.coverage()["note"], self.coverage()["methodology"], ""] + __import__("core.levels",fromlist=["explain"]).explain(__import__("core.levels",fromlist=["normalize"]).normalize(os.environ.get("BH_LEVEL")), self.summary(), self.coverage()) + [""]
         if self.checks:
             lines += ["## Checks Performed", "", "| Check | Status | Detail |", "|---|---|---|"]
             lines += [f"| {c['name']} | {c['status']} | {c['detail']} |" for c in self.checks] + [""]
@@ -178,7 +189,7 @@ class Report:
         _top=[f for f in sorted(self.findings,key=lambda x:SEVERITIES.index(x.severity)) if f.severity in ("critical","high","medium")][:5]
         _prov=" Score is provisional: some checks were incomplete, so the grade is capped below A until they are re-run." if any(c["status"]=="UNKNOWN" for c in self.checks) else ""
         _exec=("<p><b>INCOMPLETE SCAN:</b> this scan did not finish. Re-run or resume before relying on it.</p>" if self.incomplete else "")+"<h2>Executive Summary</h2><p>"+str(len(self.findings))+" finding(s) recorded. "+("Priority items: "+", ".join(html.escape(f.title) for f in _top)+"." if _top else "No critical, high, or medium severity findings were recorded.")+_prov+"</p>"
-        _scope="<h2>Scope and Method</h2><p>Read-only, non-intrusive checks against the authorized target only. No data was modified and no exploitation was performed. Findings are based on observable responses at scan time; low-confidence findings should be manually confirmed before remediation.</p>"
+        _cov=self.coverage(); _scope="<h2>Coverage</h2><p>Checks: "+str(_cov["checks"])+" Findings: "+str(_cov["findings_class"])+"</p><p>"+_cov["note"]+" "+_cov["methodology"]+"</p><h2>Scope and Method</h2><p>Read-only, non-intrusive checks against the authorized target only. No data was modified and no exploitation was performed. Findings are based on observable responses at scan time; low-confidence findings should be manually confirmed before remediation.</p>"
         _lim="<h2>Limitations</h2><p>Automated checks cannot prove the absence of vulnerabilities. WAF/CDN behaviour, rate limiting, and network errors can affect results.</p>"+("<p><b>Incomplete checks (re-run recommended):</b> "+", ".join(html.escape(t) for t in _inc)+"</p>" if _inc else "")
         _chk="<h2>Checks Performed</h2><p>Automated read-only checks were performed for the selected sector. PASS/FAIL detail is recorded in the accompanying data file.</p>"
         if self.checks:

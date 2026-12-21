@@ -74,3 +74,10 @@ class TestPhase2Model(unittest.TestCase):
         from core.report import Finding
         with self.assertRaises(ValueError):
             Finding("X", "low", "example.com", "e", lifecycle="Done-ish")
+class Coverage(unittest.TestCase):
+    def test_coverage(self):
+        from core.report import Report
+        r=Report("example.com"); r.add("Missing HSTS","medium","no header","add")
+        r.add_check("Auth","UNKNOWN")
+        c=r.coverage(); self.assertEqual(c["checks"]["UNKNOWN"],1)
+        self.assertIn("not zero risk",c["note"]); self.assertLessEqual(r.score()[0],89)
