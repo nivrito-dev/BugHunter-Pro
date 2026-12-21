@@ -3,7 +3,7 @@
 ## Current status: v9.0.1
 - 32 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11) + Resume (31) + Performance (32)
 - Unified platform phases 0-12 complete: web/API/APK/source/SBOM-CVE/network/auth, --level, --diff retest, --doctor
-- 119 unit tests passing
+- 121 unit tests passing
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
 - Report manager (10): client/learning report viewer + phone Download export

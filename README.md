@@ -123,7 +123,7 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 119 unit tests, parsers verified against fixture responses
+- 121 unit tests, parsers verified against fixture responses
 - Hardened: sanitized report filenames, slow-drip response deadline, no Markdown injection, pinned dependencies
 - Advanced sectors 33-59 (separate from Full Scan): SQLi, XSS, CSRF, SSRF, IDOR/BOLA (own A/B accounts), Auth, Session, JWT/OAuth, Reset/2FA, Rate Limit, Upload, SSTI, XXE, Traversal/LFI, Clickjacking, CRLF, Mass Assignment, GraphQL, WebSocket, CVE/Library, WAF, Info Disclosure, Business Logic, Git/Backup Leak, Param Discovery, Cache Poisoning, Deserialization. Safety-first: no brute-force/OTP guessing/race bursts/smuggling payloads; guided UNKNOWN where a write or attack would be needed
 - Report diff: `python3 final.py --diff OLD.json NEW.json`
@@ -134,7 +134,7 @@ GitHub: https://github.com/nivrito-dev
 ### v9.0.1
 - Safety audit: OPTIONS and screenshot now go through scope/IP pinning, TRACE no longer attempted
 - Third-party data notice + BH_NO_EXTERNAL=1 to block crt.sh/DNS/OSV lookups
-- 0.2s delay between target requests, owner-only report folders, 119 unit tests
+- 0.2s delay between target requests, owner-only report folders, 121 unit tests
 - Hardening: report/SBOM filenames sanitized (crafted APK package name cannot escape reports/), total response deadline stops slow-drip hangs, Markdown report injection via newlines blocked
 - Hardening: Download cleanup only removes exact Client/Learn_Report_<timestamp> files, Resume re-confirms authorization, Cookie/Authorization stripped when a redirect changes host, OSV IDs URL-quoted, invalid BUGHUNTER_BUDGET falls back safely, dependencies pinned
 ### v9.0.0
@@ -169,7 +169,7 @@ GitHub: https://github.com/nivrito-dev
 - Accuracy: CSP report-only reported separately, robots.txt disallow paths aggregated, broken-access redirects labelled by destination
 - Checks Performed table (PASS/FAIL/UNKNOWN per sector); evidence-less findings marked UNKNOWN/low
 - Risk score weighted by confidence; incomplete checks cap grade below A (provisional)
-- 119 unit tests; live-verified on google.com
+- 121 unit tests; live-verified on google.com
 ### v8.6
 - WAF/CDN fingerprint (Cloudflare/Akamai/AWS/Imperva/Sucuri/Fastly/ModSecurity)
 - Report diff between two scans, subdomain brute-force with wildcard detection
