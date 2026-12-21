@@ -15,7 +15,8 @@ class _RawHeaders:
 class SafeClient:
     _last_by_host = {}
     _count = 0
-    budget = int(os.environ.get("BUGHUNTER_BUDGET", "3000"))
+    try: budget = max(1, int(os.environ.get("BUGHUNTER_BUDGET", "3000")))
+    except ValueError: budget = 3000
     min_interval = 0.2  # max ~5 req/s per host, every sector
     def __init__(self, host, delay=0.5, timeout=10, strict=False):
         self.host, self.delay, self.timeout, self.strict = host, delay, timeout, strict
@@ -31,7 +32,7 @@ class SafeClient:
             raise ScopeError(f"Redirect out of scope blocked: {h}")
         return validate(url)[1]  # validated public IPs, pinned below
 
-    def _once(self, method, url, headers, params, timeout):
+    def _once(self, method, url, headers, params, timeout, allow_host=False):
         if method.upper() not in ("GET","HEAD","OPTIONS"):
             raise ScopeError("Safe Mode: shudhu GET/HEAD/OPTIONS, "+method+" blocked (client er khoti na)")
         ips = self._check(url)
@@ -48,7 +49,9 @@ class SafeClient:
         hdrs = {"Host": p.hostname, "User-Agent": "BugHunter-Pro/8.8 (authorized testing)",
                 "Accept-Encoding": "identity", "Connection": "close"}
         for k, v in (headers or {}).items():
-            if k.lower() != "host": hdrs[k] = v
+            if k.lower() == "host":
+                if allow_host and v.endswith(".example.com"): hdrs[k] = v
+            else: hdrs[k] = v
         if SafeClient._count >= SafeClient.budget:
             raise ScopeError(f"Request budget sesh ({SafeClient.budget}). BUGHUNTER_BUDGET diye barano jay")
         SafeClient._count += 1
@@ -65,7 +68,17 @@ class SafeClient:
             conn.request(method, path, headers=hdrs)
             resp = conn.getresponse()
             pairs = resp.getheaders()
-            data = resp.read(LIMIT + 1)[:LIMIT] if method != "HEAD" else b""
+            data = b""
+            if method != "HEAD":
+                _deadline = time.time() + max(timeout * 3, 20)
+                while len(data) <= LIMIT:
+                    _left = _deadline - time.time()
+                    if _left <= 0: raise ScopeError("Response too slow (total deadline), scan atke jabe na")
+                    conn.sock.settimeout(min(timeout, _left))
+                    _chunk = resp.read(min(65536, LIMIT + 1 - len(data)))
+                    if not _chunk: break
+                    data += _chunk
+                data = data[:LIMIT]
             status = resp.status
         finally:
             conn.close()
@@ -86,15 +99,17 @@ class SafeClient:
         follow = kw.pop("allow_redirects", True)
         timeout = kw.pop("timeout", self.timeout)
         headers, params = kw.pop("headers", None), kw.pop("params", None)
-        kw.pop("stream", None)
+        kw.pop("stream", None); _ah = kw.pop("allow_host", False)
         if url.startswith("/"): url = "https://" + self.host + url
         for _ in range(6):
-            r = self._once("GET", url, headers, params, timeout)
+            r = self._once("GET", url, headers, params, timeout, allow_host=_ah)
             params = None
             if follow and r.status_code in (301, 302, 303, 307, 308) and "Location" in r.headers:
                 nxt = urljoin(url, r.headers["Location"])
                 if url.startswith("https://") and nxt.startswith("http://"):
                     raise ScopeError("HTTPS downgrade redirect blocked")
+                if urlparse(nxt).hostname != urlparse(url).hostname and headers:
+                    headers = {k: v for k, v in headers.items() if k.lower() not in ("cookie", "authorization")}
                 url = nxt; continue
             return r
         raise ScopeError("Too many redirects")

@@ -1,2 +1,2 @@
-requests
-dnspython
+requests==2.34.2
+dnspython==2.9.2

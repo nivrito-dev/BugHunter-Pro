@@ -3,7 +3,7 @@ import re, struct, zipfile
 from core.parsers import secret_scan
 
 def _strings(data, off, hsize):
-    count,_,flags,start,_=struct.unpack_from("<IIIII",data,off+8)
+    count,_,flags,start,_=struct.unpack_from("<IIIII",data,off+8); count=min(count,200000)
     utf8=bool(flags&0x100); out=[]
     for i in range(count):
         p=off+start+struct.unpack_from("<I",data,off+hsize+i*4)[0]
@@ -97,17 +97,19 @@ def apk_issues(info):
     if info["deep_links"]: out.append(("APK deep links","info",", ".join(sorted(set(info["deep_links"]))[:10])))
     return out
 
+def _read_capped(z,name,cap):
+    with z.open(name) as f: return f.read(cap)
 def analyze_apk(path):
     with zipfile.ZipFile(path) as z:
         names=z.namelist()
         if "AndroidManifest.xml" not in names: raise ValueError("AndroidManifest.xml nai, APK na?")
-        info=manifest_info(parse_axml(z.read("AndroidManifest.xml")))
+        info=manifest_info(parse_axml(_read_capped(z,"AndroidManifest.xml",5_000_000)))
         info["files"]=len(names)
         info["dex"]=[n for n in names if re.fullmatch(r"classes\d*\.dex",n)]
         info["native_libs"]=[n for n in names if n.endswith(".so")][:20]
         blob=b""
         for n in info["dex"]+["resources.arsc"]:
-            if n in names: blob+=z.read(n)[:8_000_000]
+            if n in names: blob+=_read_capped(z,n,8_000_000)
     text=blob.decode("latin1","ignore")
     info["secrets"]=[(t.replace(" in JS"," in APK"),s,ev) for t,s,ev in secret_scan(text)]
     urls=sorted(set(re.findall(r"http://[A-Za-z0-9.\-]+(?:/[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]*)?",text)))

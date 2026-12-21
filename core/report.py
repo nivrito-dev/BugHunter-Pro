@@ -26,7 +26,10 @@ LIFECYCLES = ("New","Triaged","Confirmed","Fix proposed","Fixed","Retest pending
 _SECRET_RES = [re.compile(p) for p in (
     r"AKIA[0-9A-Z]{16}", r"gh[pousr]_[A-Za-z0-9]{20,}", r"sk_(live|test)_[A-Za-z0-9]{10,}",
     r"xox[baprs]-[A-Za-z0-9-]{10,}", r"AIza[0-9A-Za-z_-]{20,}",
-    r"(?i)(bearer\s+)[A-Za-z0-9._-]{12,}", r"(?i)((?:password|passwd|api[_-]?key|secret|token)\s*[:=]\s*)\S+")]
+    r"(?i)(bearer\s+)[A-Za-z0-9._-]{12,}", r"(?i)((?:password|passwd|api[_-]?key|secret|token)\s*[:=]\s*)\S+",
+ r"SG\.[0-9A-Za-z_-]{22}\.[0-9A-Za-z_-]{43}", r"(?:AKIA|ASIA)[0-9A-Z]{16}",
+ r"[sr]k_(?:live|test)_[0-9A-Za-z]{10,}", r"eyJ[0-9A-Za-z_-]{10,}\.eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}",
+ r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----")]
 def redact(text):
     out = str(text)
     for rx in _SECRET_RES:
@@ -67,7 +70,9 @@ class Finding:
             raise ValueError("Bad status: " + self.status)
         if self.lifecycle not in LIFECYCLES:
             raise ValueError("Bad lifecycle: " + self.lifecycle)
-        self.evidence = redact(self.evidence)
+        self.title = " ".join(str(self.title).split())
+        self.evidence = redact(" ".join(str(self.evidence).split()))
+        self.recommendation = " ".join(str(self.recommendation).split())
         if not self.classification:
             self.classification = ("informational" if self.severity == "info" else
                                    "confirmed" if self.confidence == "high" and self.evidence else "suspected")
@@ -107,7 +112,7 @@ class Report:
         self.findings.append(f)
         return f
     def add_check(self, name, status, detail=""):
-        self.checks.append({"name": name, "status": status.upper(), "detail": detail})
+        self.checks.append({"name": " ".join(str(name).split()), "status": status.upper(), "detail": " ".join(str(detail).split())})
     def coverage(self):
         checks={st: sum(1 for c in self.checks if c["status"]==st) for st in ("PASS","FAIL","UNKNOWN","ERROR")}
         cls={"confirmed":0,"suspected":0,"informational":0}
@@ -133,8 +138,9 @@ class Report:
         os.makedirs(os.path.join(folder, "my"), mode=0o700, exist_ok=True)
         os.makedirs(os.path.join(folder, "client"), mode=0o700, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-        base = os.path.join(folder, "my", f"{self.target}_{stamp}")
-        client_base = os.path.join(folder, "client", f"{self.target}_{stamp}")
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", str(self.target)).strip(".") or "report"
+        base = os.path.join(folder, "my", f"{safe}_{stamp}")
+        client_base = os.path.join(folder, "client", f"{safe}_{stamp}")
         _score, _grade = self.score()
         data = {"target": self.target, "created": self.created, "mode": MODE, "incomplete": self.incomplete,
                 "risk_score": _score, "grade": _grade,

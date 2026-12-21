@@ -30,10 +30,11 @@ def scan_text(text, path=""):
 def scan_dir(root, max_files=2000):
     issues=[]; scanned=0
     for dp,dirs,files in os.walk(root):
-        dirs[:]=[d for d in dirs if d not in SKIP]
+        dirs[:]=[d for d in dirs if d not in SKIP and not os.path.islink(os.path.join(dp,d))]
         for f in files:
             if os.path.splitext(f)[1].lower() not in EXT and f!=".env": continue
             p=os.path.join(dp,f)
+            if os.path.islink(p): continue
             try:
                 if os.path.getsize(p)>1_000_000: continue
                 text=open(p,encoding="utf-8",errors="ignore").read()

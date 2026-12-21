@@ -53,6 +53,6 @@ def capture_screenshot(domain, out=None):
     if not exe: return None, "Chromium nai. Install: pkg install chromium (Termux) / apt install chromium (Kali/Linux) / Chrome (Windows/macOS)"
     out = out or os.path.join("reports", domain+"_screenshot.png"); os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     r = subprocess.run([exe,"--headless","--no-sandbox","--disable-gpu","--window-size=1280,800",
-                        "--host-resolver-rules=MAP "+domain+" "+_ips[0], "--screenshot="+out, "https://"+domain], capture_output=True, text=True, timeout=60)
+                        "--host-resolver-rules=MAP "+domain+" "+_ips[0]+", MAP * ~NOTFOUND", "--screenshot="+out, "https://"+domain], capture_output=True, text=True, timeout=60)
     if r.returncode == 0 and os.path.isfile(out) and os.path.getsize(out) > 0: return out, "ok"
     return None, (r.stderr or "screenshot fail")[-200:]

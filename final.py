@@ -5,6 +5,7 @@ dns.resolver.default_resolver=dns.resolver.Resolver(configure=False)
 dns.resolver.default_resolver.nameservers=["8.8.8.8","1.1.1.1"]
 R="\033[91m";G="\033[92m";Y="\033[93m";C="\033[96m";P="\033[95m";W="\033[97m";X="\033[0m"
 def cen(t,col=""):
+ t="".join(c for c in str(t) if c>=" " and c!="\x7f")
  w=shutil.get_terminal_size().columns
  print(col+t.center(w)+X)
 def menu():
@@ -85,6 +86,7 @@ def resume_menu():
  batill=a.endswith("x"); a=a.rstrip("x")
  if not a.isdigit() or not (1<=int(a)<=len(items)): cen("Bhull number",R); return
  x=items[int(a)-1]
+ if not batill and input(Y+"[~] Resume target: "+str(x["target"])+" - authorized to? (y/n): "+X).strip().lower()!="y": cen("Batill",R); return
  if batill: cancel(x["path"]); cen("Batill hoise, osommpurno mark muche gese",Y); return
  from core.report import set_mode; mode=set_mode(x.get("mode","solution"))
  globals()["_YES"]=True
@@ -314,7 +316,7 @@ def s6(d):
     body=r.text.lower()
     if (any(k in body for k in ("phpmyadmin","adminer","insert into","create table","-- mysql dump")) and not is_soft404(200,r.text,base)):
      cen("[!] "+p+" khola ache!",R)
-     rep.add("Database exposure "+p,"critical","200 "+r.text[:80],"Remove/block "+p+" immediately")
+     rep.add("Database exposure "+p,"critical","200, "+str(len(r.text))+" bytes, dump signature mileche","Remove/block "+p+" immediately")
     else:
      cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(200,r.text,base) else "[*] "+p+" -> 200 (check koro)",Y)
    elif r.status_code in (401,403):
@@ -365,7 +367,7 @@ def s8(d):
    elif r.status_code==200:
     cen("[!] "+p+" -> 200 ("+ct[:30]+")",R if "json" in ct else Y)
     sev="info" if p.startswith("/.well-known") else ("medium" if "json" in ct and p not in ("/swagger.json","/openapi.json") else "low")
-    rep.add("API endpoint exposed "+p,sev,"200 "+ct+" "+r.text[:100],"Require auth if data is private")
+    rep.add("API endpoint exposed "+p,sev,"200 "+ct+" "+str(len(r.text))+" bytes","Require auth if data is private")
    elif r.status_code in (401,403):
     cen("[+] "+p+" -> "+str(r.status_code)+" auth lagbe",G)
    else:
@@ -592,7 +594,7 @@ def s19(d):
  rep=Report(d)
  evil="evil.example.com"
  try:
-  r=req_get("https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","Host":evil},allow_redirects=False)
+  import uuid as _u; r=req_get("https://"+d+"/?bh-host-"+_u.uuid4().hex[:8]+"=1",timeout=8,headers={"User-Agent":"BugHunter-Pro","Host":evil,"Cache-Control":"no-cache"},allow_redirects=False,allow_host=True)
   loc=r.headers.get("Location","")
   cen("[*] Status: "+str(r.status_code),W)
   if evil in loc:
@@ -698,6 +700,7 @@ def s24(d):
  j,m=rep.save(); cen("Report: "+m,G)
 def s25(d):
  sector("25","PORT SCAN")
+ cen("[*] Note: port scan IP-te hoy, shared hosting hole eki server-er onno site-o eki IP share kore",Y)
  rep=Report(d)
  import socket
  from concurrent.futures import ThreadPoolExecutor
@@ -889,9 +892,11 @@ def s29(d):
   home=req_get("https://"+d)
   links=re.findall(r'href=["\']([^"\']+\?[^"\']+)["\']',home.text)
   urls=[]
+  _twin=d[4:] if d.startswith("www.") else "www."+d
+  _bad=("logout","signout","delete","remove","unsubscribe","destroy","deactivate","approve","reject","reset-password","verify","activate","action=","do=","cmd=")
   for l in links:
    u=urljoin("https://"+d+"/",l)
-   if is_subdomain(urlparse(u).hostname or "",d) and u not in urls: urls.append(u)
+   if urlparse(u).hostname in (d,_twin) and not any(b in u.lower() for b in _bad) and u not in urls: urls.append(u)
   for cand in ["/?s=test","/?q=test","/?search=test","/?id=1","/?page=1","/search?q=test"]:
    u="https://"+d+cand
    if u not in urls: urls.append(u)
@@ -989,6 +994,7 @@ def s30(d):
   cen("[-] CMS check fail: "+str(e)[:50],R); mark_missing(d,"cms")
  j,m=rep.save(); cen("Report: "+m,G)
 def combined(d, funcs):
+ cen("[*] Full scan: pray 300+ request jabe, chhoto hosting-e WAF/limit trigger hote pare",Y)
  import glob as _g, json as _j, os as _o, sys as _sys
  from dataclasses import asdict as _asdict
  before=set(_g.glob("reports/my/"+d+"_*.json"))
@@ -1103,11 +1109,11 @@ if len(sys.argv)>1:
    if "--cve" in args and os.environ.get("BH_NO_EXTERNAL")=="1": print("OSV: BH_NO_EXTERNAL=1, dependency list baire pathano holo na")
    elif "--cve" in args and osv_query(deps)["queries"]:
     r=requests.post("https://api.osv.dev/v1/querybatch",json=osv_query(deps),timeout=20)
-    cves=match_cves(deps,enrich_osv(r.json(),lambda i: requests.get("https://api.osv.dev/v1/vulns/"+i,timeout=15).json())); print("OSV CVE:",len(cves),"(source OSV.dev)"); issues+=cves
+    cves=match_cves(deps,enrich_osv(r.json(),lambda i: requests.get("https://api.osv.dev/v1/vulns/"+__import__("urllib.parse",fromlist=["quote"]).quote(i,safe=""),timeout=15).json())); print("OSV CVE:",len(cves),"(source OSV.dev)"); issues+=cves
    elif "--cve" in args: print("OSV: pinned version nai, CVE check holo na")
    for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",ev[:110]); rep.add(t,sev,ev,"Fix, then re-run --source")
    os.makedirs("reports",exist_ok=True)
-   sp="reports/sbom_"+name+".json"; _json.dump(sbom(deps),open(sp,"w"),indent=1); print("SBOM:",sp)
+   sp="reports/sbom_"+__import__("re").sub(r"[^A-Za-z0-9._-]","_",name).strip(".")+".json"; _json.dump(sbom(deps),open(sp,"w"),indent=1); print("SBOM:",sp)
    j,m=rep.save(); print("Report:",m)
   except Exception as e: print("Source fail:",e); sys.exit(2)
  elif args[0]=="--net" and len(args)>=2:
@@ -1177,6 +1183,8 @@ if len(sys.argv)>1:
    if not ca or not cb: print("BH_COOKIE_A ar BH_COOKIE_B env dao (nijer test account)"); sys.exit(2)
    url=args[1]; host,_ips=validate(url)
    ids=args[args.index("--ids")+1].split(",") if "--ids" in args else ["1"]
+   import re as _re
+   if any(not _re.fullmatch(r"[A-Za-z0-9_-]{1,64}",i.strip()) for i in ids): print("IDOR fail: id te shudhu letter/number/-/_ cholbe"); sys.exit(2)
    rep=Report(host); print("IDOR check:",host,"ids",ids,"GET only, A vs B")
    for i in ids[:20]:
     u=url.replace("{id}",i.strip())
@@ -1252,9 +1260,8 @@ while True:
    if not os.path.isdir(os.path.expanduser("~/storage")): os.makedirs(_dl,exist_ok=True)
    for dest in [os.path.expanduser("~/storage/downloads"), "/sdcard/Download", _dl]:
     if os.path.isdir(dest):
-     _pats = [kind + "_Report_*", "*_client.html" if kind == "Client" else "*_learn.md"]
-     for old_f in [f for p in _pats for f in glob.glob(os.path.join(dest, p))]:
-      if os.path.basename(old_f) != name:
+     for old_f in glob.glob(os.path.join(dest, kind + "_Report_*")):
+      if os.path.basename(old_f) != name and re.fullmatch(kind + r"_Report_\d{8}_\d{6}" + re.escape(ext), os.path.basename(old_f)):
        os.remove(old_f)
      shutil.copy(path, os.path.join(dest, name))
      cen("Download hoise: " + os.path.join(dest, name), G)
