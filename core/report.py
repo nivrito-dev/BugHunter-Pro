@@ -1,5 +1,5 @@
 """Structured findings + JSON/Markdown report export."""
-import json, os, html
+import hashlib, json, os, html, re
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 
@@ -22,6 +22,17 @@ CWE_MAP = [
     ("takeover", "CWE-350"), ("admin", "CWE-862"),
 ]
 
+LIFECYCLES = ("New","Triaged","Confirmed","Fix proposed","Fixed","Retest pending","Resolved","Accepted risk","False positive")
+_SECRET_RES = [re.compile(p) for p in (
+    r"AKIA[0-9A-Z]{16}", r"gh[pousr]_[A-Za-z0-9]{20,}", r"sk_(live|test)_[A-Za-z0-9]{10,}",
+    r"xox[baprs]-[A-Za-z0-9-]{10,}", r"AIza[0-9A-Za-z_-]{20,}",
+    r"(?i)(bearer\s+)[A-Za-z0-9._-]{12,}", r"(?i)((?:password|passwd|api[_-]?key|secret|token)\s*[:=]\s*)\S+")]
+def redact(text):
+    out = str(text)
+    for rx in _SECRET_RES:
+        out = rx.sub(lambda m: ((m.group(1) if m.groups() and m.group(1)[-1:] in " =:" else "") + "[REDACTED]"), out)
+    return out
+
 def guess_cwe(title):
     t = title.lower()
     for k, v in CWE_MAP:
@@ -40,6 +51,10 @@ class Finding:
     finding_id: str = ""
     cwe: str = ""
     status: str = "FAIL"
+    lifecycle: str = "New"
+    classification: str = ""
+    stable_key: str = ""
+    retest: str = ""
     def __post_init__(self):
         self.severity = self.severity.lower()
         if self.severity not in SEVERITIES:
@@ -50,6 +65,19 @@ class Finding:
         self.status = self.status.upper()
         if self.status not in ("PASS", "INFO", "WARNING", "FAIL", "UNKNOWN", "ERROR"):
             raise ValueError("Bad status: " + self.status)
+        if self.lifecycle not in LIFECYCLES:
+            raise ValueError("Bad lifecycle: " + self.lifecycle)
+        self.evidence = redact(self.evidence)
+        if not self.classification:
+            self.classification = ("informational" if self.severity == "info" else
+                                   "confirmed" if self.confidence == "high" and self.evidence else "suspected")
+        if self.classification not in ("confirmed", "suspected", "informational"):
+            raise ValueError("Bad classification: " + self.classification)
+        if not self.retest:
+            self.retest = "Fix apply kore same sector abar chalao; finding na thakle Resolved, thakle evidence miliye dekho."
+        if not self.stable_key:
+            raw = f"{self.target}|{self.title.strip().lower()}|{self.evidence.strip().lower()}"
+            self.stable_key = hashlib.sha256(raw.encode()).hexdigest()[:12]
 
 @dataclass
 class Report:
@@ -127,7 +155,7 @@ class Report:
             c = colors[f.severity]
             rows += (f'<div class="card" style="border-left:5px solid {c}">'
                      f'<h3 style="color:{c}">[{f.severity.upper()}] {html.escape(f.title)}</h3>'
-                     f'<p><b>ID:</b> {f.finding_id} &nbsp; <b>Status:</b> {f.status} &nbsp; <b>CWE:</b> {f.cwe or "n/a"}</p>'
+                     f'<p><b>ID:</b> {f.finding_id} &nbsp; <b>Status:</b> {f.status} &nbsp; <b>Class:</b> {f.classification} &nbsp; <b>Lifecycle:</b> {f.lifecycle} &nbsp; <b>CWE:</b> {f.cwe or "n/a"}</p>'
                      f'<p><b>Confidence:</b> {f.confidence}</p>'
                      f'<p><b>Evidence:</b> {html.escape(f.evidence or "n/a")}</p>'
                      f'<p><b>Fix:</b> {html.escape(f.recommendation or "n/a")}</p></div>')

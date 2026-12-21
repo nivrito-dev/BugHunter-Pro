@@ -136,7 +136,7 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 - [x] Phase 0: Repository audit and baseline (69 tests passing, clean tree)
 - [x] Partial: scope guard, safe HTTP client, TLS, reports (HTML/JSON/MD), resume, performance, client/my separation
 - [x] Phase 1: Core hardening: every socket/request through shared client, no os.system, DNS rebinding + redirect + SSRF tests, rate limit (0.2s/host in SafeClient) + request budget (BUGHUNTER_BUDGET, default 3000), CGNAT/mapped-IP blocked, HTTPS-downgrade redirect blocked, 77 tests, sector 12/22 live-verified
-- [ ] Phase 2: Unified finding model: ID, severity, confidence, evidence (redacted), lifecycle New/Triaged/Confirmed/Fix proposed/Fixed/Retest pending/Resolved/Accepted risk/False positive, retest comparison
+- [x] Phase 2: Unified finding model: ID, severity, confidence, evidence (redacted), lifecycle New/Triaged/Confirmed/Fix proposed/Fixed/Retest pending/Resolved/Accepted risk/False positive, retest comparison (stable_key diff), confirmed/suspected/informational classification, 80 tests
 - [ ] Phase 3: Recon/asset intelligence: DNS records A/AAAA/CNAME/MX/NS/TXT/CAA/SRV, ASN, CT, asset inventory + history compare
 - [ ] Phase 4: Web/API: OpenAPI/Swagger parser, endpoint inventory, GraphQL review, auth/session config review
 - [ ] Phase 5: APK static analysis: manifest, permissions, exported components, debuggable, backup, cleartext, deep links, secret indicators (redacted)

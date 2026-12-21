@@ -22,7 +22,7 @@ def waf_fingerprint(headers, body=""):
         if strong or len(ev) >= 2: out.append((name, ",".join(sorted(set(ev)))))
     return out
 
-def _key(f): return (f.get("title","").strip().lower(), f.get("severity","").lower())
+def _key(f): return f.get("stable_key") or (f.get("title","").strip().lower()+"|"+f.get("severity","").lower())
 def diff_reports(old, new):
     if old.get("target") != new.get("target"):
         raise ValueError("Different targets: %s vs %s" % (old.get("target"), new.get("target")))

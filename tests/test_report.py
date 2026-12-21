@@ -49,3 +49,28 @@ class TestEvidenceAndScore(unittest.TestCase):
     def test_incomplete_caps_grade(self):
         r = Report("x.com"); r.add_check("07 Broken Access", "UNKNOWN", "")
         self.assertLessEqual(r.score()[0], 89)
+
+class TestPhase2Model(unittest.TestCase):
+    def test_redaction(self):
+        from core.report import Finding
+        f = Finding("Secret in JS", "high", "example.com",
+                    "key AKIA1234567890ABCDEF token=abc123secret Bearer abcdefghijklmnop")
+        self.assertNotIn("AKIA1234567890ABCDEF", f.evidence)
+        self.assertNotIn("abc123secret", f.evidence)
+        self.assertIn("[REDACTED]", f.evidence)
+    def test_classification_lifecycle_stable(self):
+        from core.report import Finding
+        a = Finding("Missing CSP", "medium", "example.com", "no header", confidence="high")
+        b = Finding("Missing CSP", "medium", "example.com", "no header", confidence="high")
+        self.assertEqual(a.classification, "confirmed")
+        self.assertEqual(a.lifecycle, "New")
+        self.assertEqual(a.stable_key, b.stable_key)
+        self.assertTrue(a.retest)
+        i = Finding("Open port 443", "info", "example.com", "443 open")
+        self.assertEqual(i.classification, "informational")
+        s = Finding("Maybe XSS", "medium", "example.com", "reflected", confidence="low")
+        self.assertEqual(s.classification, "suspected")
+    def test_bad_lifecycle(self):
+        from core.report import Finding
+        with self.assertRaises(ValueError):
+            Finding("X", "low", "example.com", "e", lifecycle="Done-ish")
