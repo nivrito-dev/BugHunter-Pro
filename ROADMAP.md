@@ -138,7 +138,7 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 - [x] Phase 1: Core hardening: every socket/request through shared client, no os.system, DNS rebinding + redirect + SSRF tests, rate limit (0.2s/host in SafeClient) + request budget (BUGHUNTER_BUDGET, default 3000), CGNAT/mapped-IP blocked, HTTPS-downgrade redirect blocked, 77 tests, sector 12/22 live-verified
 - [x] Phase 2: Unified finding model: ID, severity, confidence, evidence (redacted), lifecycle New/Triaged/Confirmed/Fix proposed/Fixed/Retest pending/Resolved/Accepted risk/False positive, retest comparison (stable_key diff), confirmed/suspected/informational classification, 80 tests
 - [x] Phase 3: Recon/asset intelligence: DNS records A/AAAA/CNAME/MX/NS/TXT/CAA/SRV, ASN, CT, asset inventory (reports/assets_<domain>.json) + history compare in sector 03, ASN via Team Cymru DoH, 83 tests, live-verified example.com
-- [ ] Phase 4: Web/API: OpenAPI/Swagger parser, endpoint inventory, GraphQL review, auth/session config review
+- [x] Phase 4: Web/API: OpenAPI/Swagger parser, endpoint inventory, GraphQL review, auth/session config review (OIDC), sector 08, 87 tests, live-verified petstore.swagger.io 20 endpoints
 - [ ] Phase 5: APK static analysis: manifest, permissions, exported components, debuggable, backup, cleartext, deep links, secret indicators (redacted)
 - [ ] Phase 6: Source code + dependencies: secret/injection/crypto indicators, SBOM, CVE matching with source+freshness
 - [ ] Phase 7: Network/cloud: authorized port/TLS inventory, read-only cloud posture (official APIs only)

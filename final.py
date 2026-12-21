@@ -368,6 +368,22 @@ def s8(d):
     cen("[-] "+p+" -> "+str(r.status_code),W)
   except Exception: cen("[-] "+p+" fail",Y)
  try:
+  from core.api import parse_openapi, openapi_issues, oidc_issues
+  for sp in ("/openapi.json","/swagger.json","/v3/api-docs","/api/openapi.json","/api/swagger.json","/swagger/v1/swagger.json","/v2/swagger.json","/v2/api-docs"):
+   try:
+    r=req_get("https://"+d+sp,timeout=8,headers={"Accept":"application/json"},allow_redirects=False)
+    inv=parse_openapi(r.json()) if r.status_code==200 else None
+   except Exception: inv=None
+   if inv:
+    cen("[+] OpenAPI "+sp+": "+str(len(inv["endpoints"]))+" endpoint, "+inv["title"],G)
+    rep.add("API endpoint inventory","info",sp+" "+inv["version"]+" "+str(len(inv["endpoints"]))+" ops: "+", ".join(e["method"]+" "+e["path"] for e in inv["endpoints"][:30]),"Confirm spec should be public; auth on sensitive ops",confidence="high")
+    for t,sev,ev in openapi_issues(inv): cen("[!] "+t,Y); rep.add(t,sev,ev,"Review API auth/transport config")
+    break
+  r=req_get("https://"+d+"/.well-known/openid-configuration",timeout=8,headers={"Accept":"application/json"},allow_redirects=False)
+  if r.status_code==200:
+   for t,sev,ev in oidc_issues(r.json()): cen("[!] "+t,Y); rep.add(t,sev,ev,"Harden OIDC configuration")
+ except Exception as e: cen("[-] OpenAPI/OIDC fail: "+str(e)[:40],Y)
+ try:
   import urllib.parse,re
   q=urllib.parse.quote("{__schema{types{name}}}")
   for gp in ("/graphql","/api/graphql","/v1/graphql"):
