@@ -1202,6 +1202,8 @@ if len(sys.argv)>1:
   except Exception as e: print("Diff fail:",e); sys.exit(2)
  elif args[0]=="--screenshot" and len(args)==2:
   path,msg=capture_screenshot(dom(args[1])); print("Screenshot:",path) if path else print("Screenshot hoy nai:",msg)
+ elif args[0]=="--doctor":
+  from core.doctor import doctor; print(doctor())
  elif args[0] in ("--version","-v"):
   print("BugHunter-Pro v8.9.1")
  else:
@@ -1325,7 +1327,7 @@ while True:
      break
     elif a == "1":
      if kind == "Client":
-      _op=shutil.which("termux-open") or shutil.which("xdg-open")
+      _op=shutil.which("termux-open") or shutil.which("xdg-open") or shutil.which("open")
       if _op: subprocess.run([_op,path],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
       elif hasattr(os,"startfile"): os.startfile(path)
       cen("Browser e khula hoise", G)

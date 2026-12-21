@@ -146,4 +146,4 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 - [x] Phase 9: Evidence/risk engine: coverage (checks PASS/FAIL/UNKNOWN/ERROR, confirmed/suspected/info), UNKNOWN honesty, scoring methodology in JSON/MD/client HTML, provisional grade cap
 - [x] Phase 10: --level beginner/advanced/professional (explanation only, same safety rules), level in report JSON
 - [x] Phase 11: Retesting via --diff (FIXED/NEW/STILL OPEN + verdict), monitoring opt-in via user's own cron only, no hidden background scans
-- [ ] Phase 12: Cross-platform validation: Windows, Linux, macOS, server headless; honest unsupported list
+- [x] Phase 12: --doctor platform/deps/unsupported check, macOS opener, per-platform install docs; honest: Windows/macOS portable but unverified
