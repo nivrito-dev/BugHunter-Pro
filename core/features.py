@@ -37,7 +37,7 @@ def load_diff(p1, p2):
 WORDLIST = "www mail ftp smtp pop imap webmail admin api dev staging test beta app portal blog shop store cdn static assets media img files download support help docs status monitor vpn remote gateway auth login sso account billing crm erp hr intranet internal qa uat sandbox demo backup db mysql postgres redis elastic kibana grafana jenkins git gitlab ci cd deploy k8s docker registry ns1 ns2 mx autodiscover sip voip chat forum wiki kb learn training jobs careers press news m mobile secure pay checkout".split()
 def brute_subdomains(domain, resolver=None, words=None):
     """Scope-guarded: only <word>.<domain>; wildcard DNS detected and excluded."""
-    resolve = resolver or (lambda h: socket.gethostbyname(h))
+    resolve = resolver or (lambda h: __import__("core.scope_guard",fromlist=["check_public_ip"]).check_public_ip(h))
     def alive(h):
         if not in_scope(h, ["*."+domain]): return False
         try: resolve(h); return True
@@ -47,8 +47,10 @@ def brute_subdomains(domain, resolver=None, words=None):
     return sorted({w+"."+domain for w in (words or WORDLIST) if alive(w+"."+domain)}), False
 
 def capture_screenshot(domain, out=None):
-    exe = next((shutil.which(x) for x in ("chromium","chromium-browser","google-chrome","google-chrome-stable") if shutil.which(x)), None)
-    if not exe: return None, "Chromium nai. Install: pkg install chromium (Termux) / apt install chromium"
+    from core.scope_guard import validate
+    domain = validate(domain)[0]
+    exe = next((shutil.which(x) for x in ("chromium","chromium-browser","google-chrome","google-chrome-stable","chrome") if shutil.which(x)), None)
+    if not exe: return None, "Chromium nai. Install: pkg install chromium (Termux) / apt install chromium (Kali/Linux) / Chrome (Windows/macOS)"
     out = out or os.path.join("reports", domain+"_screenshot.png"); os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     r = subprocess.run([exe,"--headless","--no-sandbox","--disable-gpu","--window-size=1280,800",
                         "--screenshot="+out, "https://"+domain], capture_output=True, text=True, timeout=60)

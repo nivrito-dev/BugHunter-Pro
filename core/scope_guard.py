@@ -44,7 +44,7 @@ def check_public_ip(host):
     ips = sorted({i[4][0] for i in infos})
     for ip in ips:
         addr = ipaddress.ip_address(ip)
-        if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved or addr.is_multicast:
+        if not addr.is_global:  # private/loopback/CGNAT/reserved/mapped, all non-public
             raise ScopeError(f"Blocked non-public IP: {ip}")
     return ips
 

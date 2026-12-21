@@ -129,7 +129,6 @@ def req_get(url, **kw):
  # READ-ONLY GUARANTEE: only GET, never writes/changes target data
  assert url.startswith(("http://","https://")), "blocked non-http url"
  assert "data" not in kw and "json" not in kw and "files" not in kw, "blocked write payload"
- import time; time.sleep(0.2)
  kw.setdefault("timeout", 8)
  kw.setdefault("headers", {"User-Agent":"BugHunter-Pro"})
  last = None
@@ -374,8 +373,9 @@ def s9(d):
  sector("12","SSL CHECKER")
  rep=Report(d)
  try:
+  from core.scope_guard import check_public_ip; _ip=check_public_ip(d)[0]
   ctx=ssl.create_default_context()
-  with socket.create_connection((d,443),timeout=5) as sock:
+  with socket.create_connection((_ip,443),timeout=5) as sock:
    with ctx.wrap_socket(sock,server_hostname=d) as ss:
     cert=ss.getpeercert(); proto=ss.version()
   exp=datetime.strptime(cert["notAfter"],"%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
@@ -388,7 +388,7 @@ def s9(d):
   elif days<30: rep.add("SSL expiring soon","medium",str(days)+" days left","Renew certificate")
   for t,sev,ev in proto_issues(proto)+cert_issues(cert,d):
    cen("[!] "+t,Y); rep.add(t,sev,ev,"Fix TLS configuration")
-  vers=probe_versions(d)
+  vers=probe_versions(d,ip=_ip)
   cen("Supported: "+", ".join(vers),W)
   for v in ("TLSv1","TLSv1.1"):
    if v in vers: rep.add("Server supports "+v,"medium",vers[v],"Disable TLS below 1.2")
@@ -494,7 +494,7 @@ def s16(d):
   for t,sev,ev in method_issues("",acam):
    if ev not in methods: rep.add(t,sev,"ACAM: "+acam,"Restrict allowed methods")
   try:
-   tr=requests.request("TRACE","https://"+d,timeout=8,headers={"User-Agent":"BugHunter-Pro","X-BugHunter":"trace-test-123"})
+   tr=SafeClient(d).request("TRACE","https://"+d,timeout=8,headers={"X-BugHunter":"trace-test-123"})
    if tr.status_code==200 and "trace-test-123" in tr.text:
     cen("[!] TRACE reflect kore, XST possible!",R)
     rep.add("TRACE reflects headers (XST)","medium","TRACE 200 with reflected header","Disable TRACE")

@@ -42,3 +42,41 @@ class TestCanonical(unittest.TestCase):
         self.assertEqual(canonical_twin("www.a.com","https://a.com/"),"a.com")
         self.assertEqual(canonical_twin("a.com","https://api.a.com/"),"a.com")
         self.assertEqual(canonical_twin("a.com",""),"a.com")
+
+class TestRedirectGuard(unittest.TestCase):
+    def _client(self, location):
+        from types import SimpleNamespace
+        c = SafeClient("example.com", delay=0)
+        def fake_once(method, url, headers, params, timeout):
+            c._check(url)  # real scope check on every hop
+            return SimpleNamespace(status_code=302, headers={"Location": location})
+        c._once = fake_once
+        return c
+    def test_redirect_to_evil_blocked(self):
+        with patch("core.http_client.validate", return_value=("x", [])):
+            with self.assertRaises(ScopeError):
+                self._client("https://evil.com/").get("https://example.com/")
+    def test_redirect_to_private_blocked(self):
+        with patch("core.http_client.validate", return_value=("x", [])):
+            with self.assertRaises(ScopeError):
+                self._client("https://127.0.0.1/admin").get("https://example.com/")
+    def test_redirect_downgrade_blocked(self):
+        with patch("core.http_client.validate", return_value=("x", [])):
+            with self.assertRaises(ScopeError):
+                self._client("http://example.com/").get("https://example.com/")
+    def test_redirect_loop_capped(self):
+        with patch("core.http_client.validate", return_value=("x", [])):
+            with self.assertRaises(ScopeError):
+                self._client("https://example.com/loop").get("https://example.com/")
+
+class TestBudgetRate(unittest.TestCase):
+    def test_budget_blocks(self):
+        c = SafeClient("example.com", delay=0)
+        old = SafeClient._count
+        try:
+            SafeClient._count = SafeClient.budget
+            with patch("core.http_client.validate", return_value=("x", ["93.184.216.34"])):
+                with self.assertRaises(ScopeError):
+                    c._once("GET", "https://example.com/", None, None, 1)
+        finally:
+            SafeClient._count = old

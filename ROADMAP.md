@@ -135,7 +135,7 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 
 - [x] Phase 0: Repository audit and baseline (69 tests passing, clean tree)
 - [x] Partial: scope guard, safe HTTP client, TLS, reports (HTML/JSON/MD), resume, performance, client/my separation
-- [ ] Phase 1: Core hardening: every socket/request through shared client, no os.system, DNS rebinding + redirect + SSRF tests, rate limit + request budget everywhere
+- [x] Phase 1: Core hardening: every socket/request through shared client, no os.system, DNS rebinding + redirect + SSRF tests, rate limit (0.2s/host in SafeClient) + request budget (BUGHUNTER_BUDGET, default 3000), CGNAT/mapped-IP blocked, HTTPS-downgrade redirect blocked, 77 tests, sector 12/22 live-verified
 - [ ] Phase 2: Unified finding model: ID, severity, confidence, evidence (redacted), lifecycle New/Triaged/Confirmed/Fix proposed/Fixed/Retest pending/Resolved/Accepted risk/False positive, retest comparison
 - [ ] Phase 3: Recon/asset intelligence: DNS records A/AAAA/CNAME/MX/NS/TXT/CAA/SRV, ASN, CT, asset inventory + history compare
 - [ ] Phase 4: Web/API: OpenAPI/Swagger parser, endpoint inventory, GraphQL review, auth/session config review

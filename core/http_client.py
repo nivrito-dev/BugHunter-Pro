@@ -1,5 +1,5 @@
 """Safe HTTP client: scope-checked, IP-pinned (no DNS rebinding), size-limited."""
-import http.client, socket, ssl, time
+import http.client, os, socket, ssl, time
 from types import SimpleNamespace
 from urllib.parse import urlencode, urljoin, urlparse
 import requests
@@ -13,6 +13,10 @@ class _RawHeaders:
     def getlist(self, name): return [v for k, v in self._pairs if k.lower() == name.lower()]
 
 class SafeClient:
+    _last_by_host = {}
+    _count = 0
+    budget = int(os.environ.get("BUGHUNTER_BUDGET", "3000"))
+    min_interval = 0.2  # max ~5 req/s per host, every sector
     def __init__(self, host, delay=0.5, timeout=10, strict=False):
         self.host, self.delay, self.timeout, self.strict = host, delay, timeout, strict
         self._last = 0
@@ -43,8 +47,13 @@ class SafeClient:
                 "Accept-Encoding": "identity", "Connection": "close"}
         for k, v in (headers or {}).items():
             if k.lower() != "host": hdrs[k] = v
-        wait = self.delay - (time.time() - self._last)
+        if SafeClient._count >= SafeClient.budget:
+            raise ScopeError(f"Request budget sesh ({SafeClient.budget}). BUGHUNTER_BUDGET diye barano jay")
+        SafeClient._count += 1
+        interval = max(self.delay, SafeClient.min_interval)
+        wait = interval - (time.time() - SafeClient._last_by_host.get(self.host, 0))
         if wait > 0: time.sleep(wait)
+        SafeClient._last_by_host[self.host] = time.time()
         raw = socket.create_connection((ip, port), timeout=timeout)
         if p.scheme == "https":
             raw = ssl.create_default_context().wrap_socket(raw, server_hostname=p.hostname)
@@ -58,7 +67,7 @@ class SafeClient:
             status = resp.status
         finally:
             conn.close()
-        self._last = time.time()
+        self._last = SafeClient._last_by_host[self.host] = time.time()
         r = requests.Response()
         r.status_code, r.url, r._content = status, url, data
         r.headers = CaseInsensitiveDict(pairs)
@@ -81,9 +90,16 @@ class SafeClient:
             r = self._once("GET", url, headers, params, timeout)
             params = None
             if follow and r.status_code in (301, 302, 303, 307, 308) and "Location" in r.headers:
-                url = urljoin(url, r.headers["Location"]); continue
+                nxt = urljoin(url, r.headers["Location"])
+                if url.startswith("https://") and nxt.startswith("http://"):
+                    raise ScopeError("HTTPS downgrade redirect blocked")
+                url = nxt; continue
             return r
         raise ScopeError("Too many redirects")
+
+    def request(self, method, url, **kw):
+        if url.startswith("/"): url = "https://" + self.host + url
+        return self._once(method, url, kw.get("headers"), kw.get("params"), kw.get("timeout", self.timeout))
 
     def head(self, url, **kw):
         if url.startswith("/"): url = "https://" + self.host + url
