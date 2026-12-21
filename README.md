@@ -4,7 +4,7 @@
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
-27 read-only scan sectors, scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 102 unit tests.
+27 read-only scan sectors, scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 103 unit tests.
 
 ![Screenshot](screenshot-v8.9.1.jpg)
 
@@ -118,7 +118,7 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 102 unit tests, parsers verified against fixture responses
+- 103 unit tests, parsers verified against fixture responses
 - Report diff: `python3 final.py --diff OLD.json NEW.json`
 - Screenshot: `python3 final.py --screenshot DOMAIN` (needs Chromium)
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
@@ -150,7 +150,7 @@ GitHub: https://github.com/nivrito-dev
 - Accuracy: CSP report-only reported separately, robots.txt disallow paths aggregated, broken-access redirects labelled by destination
 - Checks Performed table (PASS/FAIL/UNKNOWN per sector); evidence-less findings marked UNKNOWN/low
 - Risk score weighted by confidence; incomplete checks cap grade below A (provisional)
-- 102 unit tests; live-verified on google.com
+- 103 unit tests; live-verified on google.com
 ### v8.6
 - WAF/CDN fingerprint (Cloudflare/Akamai/AWS/Imperva/Sucuri/Fastly/ModSecurity)
 - Report diff between two scans, subdomain brute-force with wildcard detection
@@ -206,3 +206,9 @@ See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v8.9.1. No 
 Full Scan (09) produces ONE combined report in `reports/`; copy the client file to Download to share it.
 Every finding has severity, confidence (high/medium/low), status, CWE, evidence and fix. Client reports include an executive summary, scope/method, limitations, and a Checks Performed table (PASS/FAIL/UNKNOWN per sector).
 Risk score is capped per severity so spam findings cannot distort the grade.
+
+## Monitoring / retesting
+- Retest: `python3 final.py --diff reports/my/OLD.json reports/my/NEW.json` shows FIXED / NEW / STILL OPEN and score change.
+- Scheduled checks are opt-in via your own scheduler, never hidden background scans. Example (weekly, authorized target only):
+  `0 9 * * 1 cd ~/BugHunter-Pro && python3 final.py example.com --full --yes >> monitor.log 2>&1`
+- Only schedule targets you own or are authorized to test; keep --yes out if you want the prompt each run.

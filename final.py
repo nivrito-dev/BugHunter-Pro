@@ -1196,6 +1196,9 @@ if len(sys.argv)>1:
    for f in d["added"]: print("+ NEW ["+f["severity"].upper()+"]",f["title"])
    for f in d["removed"]: print("- FIXED ["+f["severity"].upper()+"]",f["title"])
    if not d["added"] and not d["removed"]: print("Kono poriborton nai")
+   import json as _j
+   from core.compare import compare as _cmp, render as _ren
+   print(_ren(_cmp(_j.load(open(args[1])),_j.load(open(args[2])))))
   except Exception as e: print("Diff fail:",e); sys.exit(2)
  elif args[0]=="--screenshot" and len(args)==2:
   path,msg=capture_screenshot(dom(args[1])); print("Screenshot:",path) if path else print("Screenshot hoy nai:",msg)

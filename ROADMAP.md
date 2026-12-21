@@ -145,5 +145,5 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 - [x] Phase 8: Auth/business logic: --authcheck automatic unauthenticated-access (GET only, soft-404 safe), --idor A-vs-B own test accounts (GET only, env cookies), --authplan guided manual checks with PASS/FAIL/UNKNOWN, 100 tests
 - [x] Phase 9: Evidence/risk engine: coverage (checks PASS/FAIL/UNKNOWN/ERROR, confirmed/suspected/info), UNKNOWN honesty, scoring methodology in JSON/MD/client HTML, provisional grade cap
 - [x] Phase 10: --level beginner/advanced/professional (explanation only, same safety rules), level in report JSON
-- [ ] Phase 11: Reporting/monitoring/retesting: scheduled checks, before-after compare
+- [x] Phase 11: Retesting via --diff (FIXED/NEW/STILL OPEN + verdict), monitoring opt-in via user's own cron only, no hidden background scans
 - [ ] Phase 12: Cross-platform validation: Windows, Linux, macOS, server headless; honest unsupported list
