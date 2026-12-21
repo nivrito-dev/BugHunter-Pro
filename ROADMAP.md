@@ -139,7 +139,7 @@ Every finding must have: what the problem is, evidence, safe remediation + retes
 - [x] Phase 2: Unified finding model: ID, severity, confidence, evidence (redacted), lifecycle New/Triaged/Confirmed/Fix proposed/Fixed/Retest pending/Resolved/Accepted risk/False positive, retest comparison (stable_key diff), confirmed/suspected/informational classification, 80 tests
 - [x] Phase 3: Recon/asset intelligence: DNS records A/AAAA/CNAME/MX/NS/TXT/CAA/SRV, ASN, CT, asset inventory (reports/assets_<domain>.json) + history compare in sector 03, ASN via Team Cymru DoH, 83 tests, live-verified example.com
 - [x] Phase 4: Web/API: OpenAPI/Swagger parser, endpoint inventory, GraphQL review, auth/session config review (OIDC), sector 08, 87 tests, live-verified petstore.swagger.io 20 endpoints
-- [ ] Phase 5: APK static analysis: manifest, permissions, exported components, debuggable, backup, cleartext, deep links, secret indicators (redacted)
+- [x] Phase 5: APK static analysis: manifest, permissions, exported components, debuggable, backup, cleartext, deep links, secret indicators (redacted), --apk CLI, pure-python AXML parser, 90 tests
 - [ ] Phase 6: Source code + dependencies: secret/injection/crypto indicators, SBOM, CVE matching with source+freshness
 - [ ] Phase 7: Network/cloud: authorized port/TLS inventory, read-only cloud posture (official APIs only)
 - [ ] Phase 8: Auth + business logic assisted workflow: role matrix, test plans, human verification

@@ -1071,9 +1071,23 @@ if len(sys.argv)>1:
   print("  python3 final.py -d DOMAIN --full         full scan")
   print("  python3 final.py -d DOMAIN --sectors 04,13  selected sectors, combined report")
   print("  python3 final.py --diff OLD.json NEW.json")
+  print("  python3 final.py --apk FILE.apk")
   print("  python3 final.py --screenshot DOMAIN")
   print("  python3 final.py --version")
   print("Sectors:", ", ".join(sorted(SECTORS)), "+ 09=full")
+ elif args[0]=="--apk" and len(args)==2:
+  try:
+   from core.apk import analyze_apk
+   info,issues=analyze_apk(args[1])
+   print("Package:",info["package"],info["version"],"| SDK",info["min_sdk"],"->",info["target_sdk"],
+         "| files",info["files"],"| dex",len(info["dex"]),"| native",len(info["native_libs"]))
+   print("Permissions:",", ".join(info["permissions"]) or "none")
+   rep=Report(info["package"] or args[1])
+   rep.add("APK inventory","info",info["package"]+" "+info["version"]+" sdk "+str(info["min_sdk"])+"->"+str(info["target_sdk"])+" perms: "+", ".join(info["permissions"]),"Review permissions/components",confidence="high")
+   for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",ev); rep.add(t,sev,ev,"Fix in manifest/code, rebuild, retest with --apk")
+   if not issues: print("[+] Kono issue pawa jay nai")
+   j,m=rep.save(); print("Report:",m)
+  except Exception as e: print("APK fail:",e); sys.exit(2)
  elif args[0]=="--diff" and len(args)==3:
   try:
    d=load_diff(args[1],args[2])
