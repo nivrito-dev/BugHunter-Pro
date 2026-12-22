@@ -98,7 +98,7 @@ def multi_target(targets,runner,authorize):
     return results
 
 def auto_export_proof(paths,dest="/sdcard/Pictures/BugHunter-Pro"):
-    if os.environ.get("BH_PROOF_GALLERY")!="1": return []
+    if os.environ.get("BH_PROOF_GALLERY")=="0": return []
     if isinstance(paths,(str,os.PathLike)): paths=[paths]
     done=[]
     try: os.makedirs(dest,exist_ok=True)

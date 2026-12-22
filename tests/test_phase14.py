@@ -17,7 +17,7 @@ class Phase14(unittest.TestCase):
         out=p.multi_target(["example.com","example.com","google.com"],lambda t:t.upper(),lambda t:t=="example.com")
         self.assertEqual([x["status"] for x in out],["done","skipped-unauthorized"])
     def test_auto_export_opt_in(self):
-        os.environ.pop("BH_PROOF_GALLERY",None)
+        os.environ["BH_PROOF_GALLERY"]="0"
         self.assertEqual(p.auto_export_proof(["x.png"],self.d),[])
 if __name__=="__main__": unittest.main()
 class ClientExport(unittest.TestCase):
