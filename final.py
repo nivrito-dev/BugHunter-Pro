@@ -1017,7 +1017,7 @@ def combined(d, funcs, kind="basic"):
  rep=Report(d)
  _lbl={"01":"Network & IP","02":"DNSSEC","03":"Subdomains","04":"Security Headers","05":"Server Fingerprint","06":"Database Exposure","07":"Broken Access Control","08":"API Security","12":"TLS/SSL","13":"Robots & Sitemap","14":"Cookies","15":"CORS","16":"HTTP Methods","17":"Sensitive Files","18":"Email Security (SPF/DKIM/DMARC)","19":"Host Header Injection","20":"Cache Security","21":"Open Redirect","22":"HTTPS Redirect","23":"Directory Listing & Fuzzing","24":"Robots Secrets","25":"Port Scan","26":"JS Secrets","27":"Subdomain Takeover","28":"Recovery Files","29":"Deep Probe","30":"CMS Fingerprint","33":"SQL Injection","34":"XSS","35":"CSRF","36":"SSRF","37":"IDOR/BOLA","38":"Authentication","39":"Session","40":"JWT/OAuth","41":"Reset/2FA","42":"Rate Limiting","43":"File Upload","44":"CmdInj/SSTI","45":"XXE","46":"Traversal/LFI","47":"Clickjacking","48":"CRLF","49":"Mass Assignment","50":"GraphQL","51":"WebSocket","52":"CVE/Library","53":"WAF","54":"Info Disclosure","55":"Business Logic","56":"Git/Backup Leak","57":"Param Discovery","58":"Cache Poisoning","59":"Deserialization"}
  _names={v:k+" "+_lbl.get(k,"") for k,v in SECTORS.items()}
- _ckpt="reports/.checkpoint_"+d+"_"+kind+".json"; _done=[]
+ _ckpt="reports/.checkpoint_"+d+"_"+kind+".json"; _done=[]; _missed=[]
  if _o.path.exists(_ckpt):
   _ans="y"
   if _sys.stdin.isatty():
@@ -1027,7 +1027,7 @@ def combined(d, funcs, kind="basic"):
    try:
     _ck=_j.load(open(_ckpt)); _done=_ck.get("done",[])
     for x in _ck.get("findings",[]): rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
-    rep.checks=_ck.get("checks",[])
+    rep.checks=[c for c in _ck.get("checks",[]) if not (c.get("name","").startswith("Sector ") and c.get("status")=="UNKNOWN")]
     cen("Resume: "+str(len(_done))+" ta sector agei shesh, baki gulo cholbe",G)
    except Exception: _done=[]
   else:
@@ -1043,7 +1043,7 @@ def combined(d, funcs, kind="basic"):
   except KeyboardInterrupt:
    _save_ckpt(); cen("Theme gelo. Abar Full Scan dile jekhane themeche sekhan theke resume hobe",Y); return
   except Exception as e:
-   rep.add_check("Sector "+_name,"UNKNOWN","error: "+str(e)[:80]); _done.append(_name); _save_ckpt(); continue
+   rep.add_check("Sector "+_name,"UNKNOWN","error: "+str(e)[:80]); _missed.append(_name); _save_ckpt(); continue
   _fs=[]; _cks=[]
   for _path in sorted(set(_g.glob("reports/my/"+d+"_*.json"))-_b):
    try:
@@ -1056,7 +1056,9 @@ def combined(d, funcs, kind="basic"):
   rep.add_check("Sector "+_name,"FAIL" if _real else ("UNKNOWN" if (_inc or any(_c.get("status")=="UNKNOWN" for _c in _cks)) else "PASS"),str(len(_real))+" finding(s)"+(", "+str(len(_inc))+" incomplete" if _inc else ""))
   _done.append(_name); _save_ckpt()
  j,m=rep.save(); base=m[:-3]
- if _o.path.exists(_ckpt): _o.remove(_ckpt)
+ if _missed:
+  _save_ckpt(); cen("Miss hoise: "+", ".join(_missed)+" | Net thik hole eki command abar dao, shudhu egulo cholbe ar report e jukto hobe",Y)
+ elif _o.path.exists(_ckpt): _o.remove(_ckpt)
  _mucha=0
  for _f in set(_g.glob("reports/*/*"))-before_all:
   if _o.path.basename(base) not in _f:
