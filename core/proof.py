@@ -50,3 +50,44 @@ def render(*a,**kw):
     try: _auto_export(result)
     except Exception: pass
     return result
+
+# --- 100% English proof: phrase + word translations (learning report stays Bangla-mix) ---
+TR = [
+ (r"1\. Shudhu porikkhar report.*","1. Test report only"),
+ (r"2\. Porikkhar report o somadhan.*","2. Test report and solution"),
+ (r"Bhull number","Wrong number"),(r"Somoy laglo:","Time taken:"),
+ (r"Enter dile menu.*","Press Enter for menu"),
+ (r"Report Dekho","View Reports"),
+ (r"!! OSOMMPURNO scan: (.*) - 31 Resume diye chalao",r"!! INCOMPLETE scan: \1 - run 31 Resume"),
+ (r"Theme gelo! Osommpurno hishebe mark roilo\. Menu 31 Resume diye abar chalao","Stopped! Marked incomplete. Run menu 31 Resume to continue"),
+ (r"Osommpurno kono scan nai, sob complete","No incomplete scans, all complete"),
+ (r"Konta resume\? Number dao, batill korte number er pore x \(jemon 1x\):","Which to resume? Enter number, add x to cancel (e.g. 1x):"),
+ (r"authorized to\?","authorized?"),(r"Batill hoise, osommpurno mark muche gese","Cancelled, incomplete mark removed"),
+ (r"Ei sector resume kora jay na:","This sector cannot be resumed:"),
+ (r"Performance data nai, age scan chalao","No performance data, run a scan first"),
+ (r"ager gor theke","vs previous average"),(r"\bDHIR\b","slower"),(r"\bdruto\b","faster"),
+ (r"\(scan ekhanei hobe\)","(scan will run here)"),
+ (r"client domain third-party site e jabe","client domain will be sent to third-party sites"),
+ (r"\bBondho:","Disable:"),(r"Reverse nai","No reverse DNS"),(r"IP nai","No IP found"),
+ (r"WAF/CDN fingerprint pawa jay nai","No WAF/CDN fingerprint found"),
+ (r"DNSKEY ache","DNSKEY present"),(r"DNSKEY nai","no DNSKEY"),
+ (r"Subdomain pawa jay nai","No subdomains found"),
+ (r"Soft-404 site: sob path e 200 dey, sabdhane jachai hobe","Soft-404 site: returns 200 for all paths, verify carefully"),
+ (r"khola ache!","is open!"),(r"\(soft-404, asol na\)","(soft-404, not real)"),
+ (r"\(login page hote pare\)","(may be a login page)"),(r"\(docs hote pare, API na\)","(may be docs, not API)"),
+ (r"JWT pawa jay nai","No JWT found"),(r"Kono cookie set kore nai","No cookies were set"),
+ (r"\(nai\)","(none)"),(r"\(public data hole thik ache\)","(OK for public data)"),
+ (r"CORS thik ache","CORS is OK"),(r"\(header nai\)","(no header)"),
+ (r"enabled, auth ache kina check koro","enabled, check whether auth is required"),
+ (r"Allow header nai, method list jana gelo na","No Allow header, method list unknown"),
+] + TR + [
+ (r"\bshudhu\b","only"),(r"\bporikkhar\b","test"),(r"\bporikkha\b","test"),
+ (r"\bsomadhan\b","solution"),(r"\bbhull\b","wrong"),(r"\bbhul\b","wrong"),
+ (r"\bsomoy\b","time"),(r"\blaglo\b","taken"),(r"\bosommpurno\b","incomplete"),
+ (r"\bosompurno\b","incomplete"),(r"\bchalao\b","run"),(r"\babar\b","again"),
+ (r"\bkono\b","any"),(r"\bsob\b","all"),(r"\bshuru\b","started"),(r"\bshesh\b","last"),
+ (r"\bbatill\b","cancel"),(r"\bbatil\b","cancel"),(r"\bhoise\b","done"),
+ (r"\bache\b","present"),(r"\bnai\b","not found"),(r"\bpawa\b","found"),
+ (r"\bkhola\b","open"),(r"\bthik\b","OK"),(r"\bgor\b","average"),(r"\bager\b","previous"),
+ (r"\bdekho\b","view"),(r"\bkor[o]?\b","do"),(r"\bhobe\b","will be"),(r"\bjabe\b","will go"),
+]
