@@ -240,4 +240,13 @@ class Report:
         if MODE != "report":
             with open(base + "_learn.md", "w") as fh:
                 fh.write("\n".join(learn))
+        self.proof_files=[]
+        if os.environ.get("BH_COMBINED")!="1":
+            try:
+                from core.capture import take as _take
+                from core.proof import render as _render
+                self.proof_files=_render(_take(),client_base,self.target,self.created)
+                for _p in self.proof_files: print("Proof image:",_p)
+                _take()
+            except Exception: pass
         return base + ".json", base + ".md"

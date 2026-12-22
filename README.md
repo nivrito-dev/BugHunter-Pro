@@ -64,7 +64,7 @@ Step 1 - Update Termux and allow storage access:
 
 Step 2 - Install essential packages:
 
-    pkg install -y git python curl wget openssl dnsutils whois jq nano
+    pkg install -y git python curl wget openssl dnsutils whois jq nano python-pillow
 
 - git: download/update tools from GitHub
 - python: run this tool
@@ -226,6 +226,20 @@ See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v9.0.1, inc
 Full Scan (09) produces ONE combined report in `reports/`; copy the client file to Download to share it.
 Every finding has severity, confidence (high/medium/low), status, CWE, evidence and fix. Client reports include an executive summary, scope/method, limitations, and a Checks Performed table (PASS/FAIL/UNKNOWN per sector).
 Risk score is capped per severity so spam findings cannot distort the grade.
+
+## Proof images (terminal proof for the client)
+Every run (single sector, selected sectors, or full scan) also creates a terminal-style proof image in reports/client/, named *_proof.png (full scans may produce _proof1.png, _proof2.png, ... pages). It is rendered from the actual terminal output of that run, translated to 100% English, so it can be sent to the client as-is.
+
+Copy the proof image(s) to the phone gallery / WhatsApp (Termux, one time only: termux-setup-storage and allow permission):
+
+    ls -t reports/client/*_proof*.png | head
+    mkdir -p /sdcard/Pictures/BugHunter-Pro
+    cp reports/client/*_proof*.png /sdcard/Pictures/BugHunter-Pro/
+    termux-media-scan /sdcard/Pictures/BugHunter-Pro/*.png
+
+Then open Gallery, BugHunter-Pro album, and share the image on WhatsApp. To copy only the newest proof:
+
+    cp "$(ls -t reports/client/*_proof*.png | head -1)" /sdcard/Pictures/BugHunter-Pro/
 
 ## Monitoring / retesting
 - Retest: `python3 final.py --diff reports/my/OLD.json reports/my/NEW.json` shows FIXED / NEW / STILL OPEN and score change.

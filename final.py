@@ -1,5 +1,6 @@
 from core.scope_guard import is_subdomain
 import sys,requests,socket,dns.resolver,os,shutil,ssl,subprocess
+from core.capture import install as _cap_install; _cap_install()
 from datetime import datetime,timezone
 dns.resolver.default_resolver=dns.resolver.Resolver(configure=False)
 dns.resolver.default_resolver.nameservers=["8.8.8.8","1.1.1.1"]
@@ -994,6 +995,7 @@ def s30(d):
   cen("[-] CMS check fail: "+str(e)[:50],R); mark_missing(d,"cms")
  j,m=rep.save(); cen("Report: "+m,G)
 def combined(d, funcs, kind="basic"):
+ os.environ["BH_COMBINED"]="1"
  cen("[*] Full scan: pray 300+ request jabe, chhoto hosting-e WAF/limit trigger hote pare",Y)
  import glob as _g, json as _j, os as _o, sys as _sys
  from dataclasses import asdict as _asdict
@@ -1067,6 +1069,13 @@ def combined(d, funcs, kind="basic"):
    cen("Diff file: "+base+"_diff.txt",W)
   except Exception as e: cen("Diff hoi nai: "+str(e)[:60],Y)
  cen("="*50,C)
+ os.environ["BH_COMBINED"]=""
+ try:
+  from core.capture import take as _take; from core.proof import render as _render
+  _pf=_render(_take(),"reports/client/"+_o.path.basename(base),d,rep.created)
+  for _p in _pf: cen("Proof image: "+_p,G)
+  _take()
+ except Exception as _e: cen("Proof image hoi nai: "+str(_e)[:60],Y)
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
 from core.advanced import make_sectors as _mkadv
 SECTORS.update(_mkadv(req_get,Report,cen,sector,mark_missing,G,Y,R,W))
