@@ -97,6 +97,20 @@ def multi_target(targets,runner,authorize):
         except Exception as e: results.append({"target":t,"status":"error","error":str(e)})
     return results
 
+
+def _media_scan(paths):
+    exe=shutil.which("termux-media-scan")
+    dirs=sorted({os.path.dirname(p) for p in paths})
+    if exe:
+        for target in list(paths)+dirs:
+            try: subprocess.run([exe,"-r",target] if os.path.isdir(target) else [exe,target],timeout=30,capture_output=True)
+            except Exception: pass
+    am=shutil.which("am")
+    if am:
+        for p in paths:
+            try: subprocess.run([am,"broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+p],timeout=15,capture_output=True)
+            except Exception: pass
+
 def auto_export_proof(paths,dest="/sdcard/Pictures/BugHunter-Pro"):
     if os.environ.get("BH_PROOF_GALLERY")=="0": return []
     if isinstance(paths,(str,os.PathLike)): paths=[paths]
@@ -107,10 +121,7 @@ def auto_export_proof(paths,dest="/sdcard/Pictures/BugHunter-Pro"):
         try:
             q=os.path.join(dest,os.path.basename(str(p))); shutil.copy2(p,q); done.append(q)
         except Exception: pass
-    exe=shutil.which("termux-media-scan")
-    if exe and done:
-        try: subprocess.run([exe]+done,timeout=30,capture_output=True)
-        except Exception: pass
+    if done: _media_scan(done)
     return done
 
 def export_client_reports(paths,report=None,dest="/sdcard/Download/BugHunter-Pro"):
@@ -133,8 +144,5 @@ def export_client_reports(paths,report=None,dest="/sdcard/Download/BugHunter-Pro
         q=os.path.join(dest,name)
         try: shutil.copy2(p,q); done.append(q)
         except Exception: pass
-    exe=shutil.which("termux-media-scan")
-    if exe and done:
-        try: subprocess.run([exe]+done,timeout=30,capture_output=True)
-        except Exception: pass
+    if done: _media_scan(done)
     return done
