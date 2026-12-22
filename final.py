@@ -733,8 +733,16 @@ def s25(d):
    s.close()
  risky={23:"Telnet plaintext",445:"SMB exposed",3389:"RDP exposed",3306:"MySQL exposed",5432:"PostgreSQL exposed",6379:"Redis exposed",27017:"MongoDB exposed",5900:"VNC exposed"}
  import time as _t
- for p,open_ in [(p,(_t.sleep(0.2),check(p))[1]) for p in sorted(ports)]:
-   if open_:
+ results=[(p,(_t.sleep(0.2),check(p))[1]) for p in sorted(ports)]
+ open_ports=[p for p,o in results if o]
+ cdn_suspect=len(open_ports)>=12
+ if cdn_suspect:
+  cen("[!] "+str(len(open_ports))+"/"+str(len(ports))+" port open: CDN/proxy intercept sombhabona, result nirbhorjoggo na",Y)
+  rep.add("Port scan unreliable (CDN/proxy suspected)","info",str(len(open_ports))+" ports accepted TCP on "+ip,"Verify ports on origin server directly, not via CDN IP")
+ for p,open_ in results:
+   if open_ and cdn_suspect:
+    cen("[?] "+str(p)+"/tcp accepted ("+ports[p]+") - CDN intercept hote pare",Y)
+   elif open_:
     cen("[+] "+str(p)+"/tcp OPEN ("+ports[p]+")",R if p in risky else G)
     if p in risky:
      rep.add("Risky port open: "+str(p)+" "+ports[p],"high",risky[p],"Firewall port "+str(p)+" or restrict by IP")
