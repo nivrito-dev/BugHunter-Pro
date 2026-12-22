@@ -221,3 +221,10 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 
 ## Final test (sorbosheshe, sob kaj shesh hole)
 - [ ] FINAL TEST: Full scan chaliye proof PNG koy page hoy check kora
+
+## Phase 14 (planned)
+- [ ] PDF client report (pure-python, Termux-friendly)
+- [ ] Findings CSV export (Excel-friendly, retest tracking)
+- [ ] Saved profiles + multi-target queue (scope-guarded, each target authorized)
+- [ ] Report integrity: SHA-256 hash printed in report + proof image
+- [ ] Proof PNG auto-export to gallery after scan (opt-in)
