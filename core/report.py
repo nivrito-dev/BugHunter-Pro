@@ -79,7 +79,7 @@ class Finding:
         if self.classification not in ("confirmed", "suspected", "informational"):
             raise ValueError("Bad classification: " + self.classification)
         if not self.retest:
-            self.retest = "Fix apply kore same sector abar chalao; finding na thakle Resolved, thakle evidence miliye dekho."
+            self.retest = "Apply the fix and re-run the same sector; if the finding is gone mark Resolved, otherwise compare the evidence."
         if not self.stable_key:
             raw = f"{self.target}|{self.title.strip().lower()}|{self.evidence.strip().lower()}"
             self.stable_key = hashlib.sha256(raw.encode()).hexdigest()[:12]
