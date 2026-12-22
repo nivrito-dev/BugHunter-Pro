@@ -5,7 +5,7 @@ TR=[(r"Full scan: pray 300\+ request jabe.*","Full scan: around 300+ requests wi
 (r"Somadhan report \(amar\): .*",""),(r"Mode: shudhu Report.*",""),(r"Scan Diff vs ager scan","Scan diff vs previous scan"),
 (r"Agertaa majhpothe themechilo.*",""),(r"Resume: (\d+) ta sector agei shesh.*",r"Resume: \1 sectors already finished, continuing."),
 (r"Checkpoint batill.*","Checkpoint discarded, starting fresh."),(r"Theme gelo\..*","Stopped. Run Full Scan again to resume."),
-(r"Kono poriborton nai","No changes."),(r"\bhoise\b","done"),(r"\bnai\b","not found"),(r"\bache\b","found")]
+(r"Kono poriborton nai","No changes."),(r"\bpawa jay nai\b","not found"),(r"\bpaoya jay nai\b","not found"),(r"\bhoi nai\b","was not"),(r"\bjay nai\b","not possible"),(r"\bhoise\b","done")]
 TR+=[(r"Kono cookie set kore nai","No cookies were set"),(r"Diff file: .*",""),(r"Authorized target.*",""),(r"Kono (.*) nai",r"No \1 found"),(r"\bkore nai\b","did not"),(r"\bpaoya jay nai\b","not found"),(r"\bpawa jay nai\b","not found")]
 TR+=[(r"--- Scan Diff \(ager scan er sathe\) ---","--- Scan Diff (vs previous scan) ---")]
 TR+=[(r"Kono cookie set kore not found","No cookies were set"),(r"Kono (.*) not found",r"No \1 found"),(r"\bkore\b",""),(r"\bKono\b","No")]
