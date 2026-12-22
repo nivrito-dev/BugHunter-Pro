@@ -64,7 +64,7 @@ Step 1 - Update Termux and allow storage access:
 
 Step 2 - Install essential packages:
 
-    pkg install -y git python curl wget openssl dnsutils whois jq nano python-pillow
+    pkg install -y git python curl wget openssl dnsutils whois jq nano python-pillow termux-api
 
 - git: download/update tools from GitHub
 - python: run this tool
