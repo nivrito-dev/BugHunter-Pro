@@ -8,6 +8,15 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 
 ![Screenshot](screenshot-v8.9.1.jpg)
 
+
+## Setup (Termux)
+1. Install Termux from F-Droid (not Play Store).
+2. Run: `pkg install -y git && git clone <repo-url> && cd BugHunter-Pro && bash install.sh`
+3. Allow storage permission when asked.
+4. Recommended: install the **Termux:API** app from F-Droid (same source as Termux): https://f-droid.org/packages/com.termux.api/
+   Open it once, tap **DISABLE BATTERY OPTIMIZATIONS**, allow.
+   This lets proof images appear in your Gallery instantly. Without it everything still works, images are saved in `reports/client/` and `Pictures/BugHunter-Pro/`, Gallery may just show them later.
+
 ## Safety (client protection)
 - Read-only only: GET/HEAD/OPTIONS to targets, write methods blocked in SafeClient
 - Rate limit 0.2s/host, request budget, scope guard, IP pinning, no private IPs

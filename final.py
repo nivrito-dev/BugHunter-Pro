@@ -1039,11 +1039,19 @@ def combined(d, funcs, kind="basic"):
    _name=_names.get(f,f.__name__)
    if _name in _done: continue
    _b=set(_g.glob("reports/my/"+d+"_*.json"))
+   import signal as _sig
+   def _wd(signum,frame):
+    _sig.setitimer(_sig.ITIMER_REAL,20)
+    raise SectorTimeout("sector timeout, net slow")
+   _old_h=_sig.signal(_sig.SIGALRM,_wd)
+   _sig.setitimer(_sig.ITIMER_REAL,int(_o.environ.get("BH_SECTOR_TIMEOUT","240")))
    try: f(d)
    except KeyboardInterrupt:
     _save_ckpt(); cen("Theme gelo. Abar Full Scan dile jekhane themeche sekhan theke resume hobe",Y); return
-   except Exception as e:
+   except (Exception,SectorTimeout) as e:
     rep.add_check("Sector "+_name,"UNKNOWN","error: "+str(e)[:80]); _missed.append(_name); _save_ckpt(); continue
+   finally:
+    _sig.setitimer(_sig.ITIMER_REAL,0); _sig.signal(_sig.SIGALRM,_old_h)
    _fs=[]; _cks=[]
    for _path in sorted(set(_g.glob("reports/my/"+d+"_*.json"))-_b):
     try:
@@ -1101,6 +1109,7 @@ def combined(d, funcs, kind="basic"):
   for _u in _unk: cen("  - "+_u,R)
   cen("Net thik hole eki scan abar chalao, shudhu egulo cholbe, report ekta-i hobe",Y)
  else: cen("MISSING SECTOR: nai, sob sector complete",G)
+class SectorTimeout(BaseException): pass
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
 from core.advanced import make_sectors as _mkadv
 SECTORS.update(_mkadv(req_get,Report,cen,sector,mark_missing,G,Y,R,W))
