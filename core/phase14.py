@@ -103,12 +103,12 @@ def _media_scan(paths):
     dirs=sorted({os.path.dirname(p) for p in paths})
     if exe:
         for target in list(paths)+dirs:
-            try: subprocess.run([exe,"-r",target] if os.path.isdir(target) else [exe,target],timeout=30,capture_output=True)
+            try: subprocess.Popen([exe,"-r",target] if os.path.isdir(target) else [exe,target],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             except Exception: pass
     am=shutil.which("am")
     if am:
         for p in paths:
-            try: subprocess.run([am,"broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+p],timeout=15,capture_output=True)
+            try: subprocess.Popen([am,"broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+p],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             except Exception: pass
 
 def auto_export_proof(paths,dest="/sdcard/Pictures/BugHunter-Pro"):
