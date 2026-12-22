@@ -250,3 +250,38 @@ class Report:
                 _take()
             except Exception: pass
         return base + ".json", base + ".md"
+
+# --- Phase 14 hooks (PDF/CSV/hash auto-export on any save/export method) ---
+try:
+    from core import phase14 as _p14
+except Exception:
+    import phase14 as _p14
+Report.integrity_hash=lambda self:_p14.integrity_hash(self)
+Report.save_pdf=lambda self,path:_p14.report_pdf(self,path)
+Report.save_csv=lambda self,path:_p14.findings_csv(self,path)
+def _p14_wrap(_name,_fn):
+    def wrapped(self,*a,**kw):
+        result=_fn(self,*a,**kw)
+        try:
+            cands=[]
+            def collect(x):
+                if isinstance(x,(str,os.PathLike)): cands.append(str(x))
+                elif isinstance(x,(list,tuple)):
+                    for y in x: collect(y)
+                elif isinstance(x,dict):
+                    for y in x.values(): collect(y)
+            collect(result); collect(a)
+            base=None
+            for c in cands:
+                if os.path.splitext(c)[1].lower() in (".json",".html",".md"):
+                    base=os.path.splitext(c)[0]; break
+            if base:
+                _p14.report_pdf(self,base+".pdf"); _p14.findings_csv(self,base+"_findings.csv")
+                _p14.write_hash_sidecar(self,base+".sha256")
+        except Exception:
+            pass
+        return result
+    return wrapped
+for _n in list(vars(Report)):
+    if _n.startswith(("save","export","write")) and callable(vars(Report)[_n]):
+        setattr(Report,_n,_p14_wrap(_n,vars(Report)[_n]))

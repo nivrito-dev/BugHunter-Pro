@@ -252,3 +252,8 @@ Then open Gallery, BugHunter-Pro album, and share the image on WhatsApp. To copy
 - Termux: `./install.sh`  |  Linux/macOS: `python3 -m pip install -r requirements.txt`  |  Windows: `py -m pip install -r requirements.txt`, run with `py final.py`
 - Headless server: core scans fine; screenshot needs Chromium in PATH, report-opening is unsupported (use file paths).
 - Honest status: developed/tested on Termux (Android). Linux expected fine. Windows/macOS code is portable but NOT verified by us yet.
+
+## Phase 14
+- Client PDF + findings CSV + SHA-256 sidecar auto-generated with every report save
+- Saved profiles / multi-target queue: core.phase14 (each target authorized separately)
+- Proof auto-export to gallery: BH_PROOF_GALLERY=1

@@ -38,3 +38,15 @@ def render(lines,base,target,created):
   out=base+"_proof.png" if len(pages)==1 else f"{base}_proof{n}.png"
   im.save(out); made.append(out)
  return made
+
+# --- Phase 14: opt-in proof auto-export to gallery (BH_PROOF_GALLERY=1) ---
+try:
+    from core.phase14 import auto_export_proof as _auto_export
+except Exception:
+    from phase14 import auto_export_proof as _auto_export
+_orig_render=render
+def render(*a,**kw):
+    result=_orig_render(*a,**kw)
+    try: _auto_export(result)
+    except Exception: pass
+    return result
