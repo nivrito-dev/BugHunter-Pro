@@ -35,7 +35,11 @@ def parse_target(raw):
         raise ScopeError("Invalid hostname: " + host)
     return host
 
+_DNS_CACHE={}
 def check_public_ip(host):
+    import time as _t
+    _hit=_DNS_CACHE.get(host)
+    if _hit and _t.time()-_hit[0]<180: return list(_hit[1])
     """Resolve and block private/loopback/reserved IPs."""
     try:
         infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
@@ -46,6 +50,7 @@ def check_public_ip(host):
         addr = ipaddress.ip_address(ip)
         if not addr.is_global:  # private/loopback/CGNAT/reserved/mapped, all non-public
             raise ScopeError(f"Blocked non-public IP: {ip}")
+    _DNS_CACHE[host]=(_t.time(),list(ips))
     return ips
 
 def in_scope(host, allowed):

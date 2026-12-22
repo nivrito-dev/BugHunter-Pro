@@ -99,17 +99,17 @@ def multi_target(targets,runner,authorize):
 
 
 def _media_scan(paths):
+    imgs=[p for p in paths if p.lower().endswith((".png",".jpg",".jpeg"))]
+    if not imgs: return
     exe=shutil.which("termux-media-scan")
-    dirs=sorted({os.path.dirname(p) for p in paths})
     if exe:
-        for target in list(paths)+dirs:
-            try: subprocess.Popen([exe,"-r",target] if os.path.isdir(target) else [exe,target],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-            except Exception: pass
+        try: subprocess.Popen([exe]+imgs,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        except Exception: pass
+        return
     am=shutil.which("am")
     if am:
-        for p in paths:
-            try: subprocess.Popen([am,"broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+p],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-            except Exception: pass
+        try: subprocess.Popen([am,"broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+imgs[0]],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        except Exception: pass
 
 def auto_export_proof(paths,dest="/sdcard/Pictures/BugHunter-Pro"):
     if os.environ.get("BH_PROOF_GALLERY")=="0": return []

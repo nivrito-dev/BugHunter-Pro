@@ -13,6 +13,7 @@ class TestSubdomain(unittest.TestCase):
 
 class TestPinning(unittest.TestCase):
     def test_connects_to_validated_ip_only(self):
+        import core.http_client as _hc; _hc._SSL_CTX=None
         c=SafeClient("example.com",delay=0)
         sock=MagicMock(); sock.makefile.return_value.readline.side_effect=[b"HTTP/1.1 200 OK\r\n",b"Content-Type: text/plain\r\n",b"\r\n",b""]
         # http.client reads via makefile; simpler: patch HTTPConnection

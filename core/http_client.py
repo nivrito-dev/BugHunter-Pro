@@ -1,5 +1,10 @@
 """Safe HTTP client: scope-checked, IP-pinned (no DNS rebinding), size-limited."""
-import http.client, os, socket, ssl, time
+import gzip, http.client, os, socket, ssl, time
+_SSL_CTX=None
+def _ctx():
+    global _SSL_CTX
+    if _SSL_CTX is None: _SSL_CTX=ssl.create_default_context()
+    return _SSL_CTX
 from types import SimpleNamespace
 from urllib.parse import urlencode, urljoin, urlparse
 import requests
@@ -47,7 +52,7 @@ class SafeClient:
             q = (q + "&" if q else "") + urlencode(params)
         if q: path += "?" + q
         hdrs = {"Host": p.hostname, "User-Agent": "BugHunter-Pro/8.8 (authorized testing)",
-                "Accept-Encoding": "identity", "Connection": "close"}
+                "Accept-Encoding": "gzip", "Connection": "close"}
         for k, v in (headers or {}).items():
             if k.lower() == "host":
                 if allow_host and v.endswith(".example.com"): hdrs[k] = v
@@ -61,7 +66,7 @@ class SafeClient:
         SafeClient._last_by_host[self.host] = time.time()
         raw = socket.create_connection((ip, port), timeout=timeout)
         if p.scheme == "https":
-            raw = ssl.create_default_context().wrap_socket(raw, server_hostname=p.hostname)
+            raw = _ctx().wrap_socket(raw, server_hostname=p.hostname)
         conn = http.client.HTTPConnection(ip, port, timeout=timeout)
         conn.sock = raw
         try:
@@ -81,6 +86,9 @@ class SafeClient:
                     data += _chunk
                 data = data[:LIMIT]
             status = resp.status
+            if "gzip" in (dict((k.lower(),v) for k,v in pairs).get("content-encoding","")):
+                try: data=gzip.decompress(data[:LIMIT])[:LIMIT]
+                except Exception: pass
         finally:
             conn.close()
         self._last = SafeClient._last_by_host[self.host] = time.time()

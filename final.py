@@ -128,6 +128,7 @@ def dom(raw=None):
             if _c!=host: cen("[*] Canonical host: "+host+" -> "+_c+" (scan ekhanei hobe)",Y); host=_c
         except Exception: pass
         return host
+_HOME_CACHE={}
 def req_get(url, **kw):
  # READ-ONLY GUARANTEE: only GET, never writes/changes target data
  assert url.startswith(("http://","https://")), "blocked non-http url"
@@ -145,7 +146,14 @@ def req_get(url, **kw):
    if _ext and _os.environ.get("BH_NO_EXTERNAL")=="1": raise RuntimeError("external blocked: "+_h)
    if _ext and not globals().get("_EXT_NOTED"):
     globals()["_EXT_NOTED"]=1; cen("[*] Note: client domain third-party site e jabe (crt.sh, dns.google, certspotter, hackertarget, cloudflare-dns). Bondho: BH_NO_EXTERNAL=1",Y)
+   _hk=None
+   import re as _re2, time as _tm
+   if not _ext and _re2.fullmatch(r"https://[^/]+/?",url) and not any(k.lower() in ("cookie","authorization") for k in kw.get("headers",{})):
+    _hk=url.rstrip("/")
+    _hit=_HOME_CACHE.get(_hk)
+    if _hit and _tm.time()-_hit[0]<90: return _hit[1]
    r = _SC(_h,delay=0 if _ext else 0.2,strict=_ext).get(url, **kw)
+   if _hk and r.status_code==200: _HOME_CACHE[_hk]=(_tm.time(),r)
    delay=retry_delay(r.status_code,r.headers,attempt)
    if delay is not None:
     cen("[*] Server "+str(r.status_code)+", "+str(delay)+"s wait...", Y)
@@ -153,6 +161,7 @@ def req_get(url, **kw):
    return r
   except Exception as e:
    last = e
+   if type(e).__name__ in ("ScopeError","AssertionError") or "external blocked" in str(e): raise
    import time; time.sleep(1*(attempt+1))
  raise last
 def baseline_404(d):
