@@ -121,7 +121,12 @@ def auto_export_proof(paths,dest="/sdcard/Pictures/BugHunter-Pro"):
     except Exception: return []
     for p in paths or []:
         try:
-            q=os.path.join(dest,os.path.basename(str(p))); shutil.copy2(p,q); done.append(q)
+            q=os.path.join(dest,os.path.basename(str(p)))
+            if os.path.exists(q) and os.path.getsize(q)!=os.path.getsize(p):
+                stem,ext=os.path.splitext(q); n=2
+                while os.path.exists(stem+"_"+str(n)+ext): n+=1
+                q=stem+"_"+str(n)+ext
+            shutil.copy2(p,q); done.append(q)
         except Exception: pass
     if done: _media_scan(done)
     return done
