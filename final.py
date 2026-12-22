@@ -1033,26 +1033,32 @@ def combined(d, funcs, kind="basic"):
  def _save_ckpt():
   _o.makedirs("reports",exist_ok=True)
   _j.dump({"target":d,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w"))
- for f in funcs:
-  _name=_names.get(f,f.__name__)
-  if _name in _done: continue
-  _b=set(_g.glob("reports/my/"+d+"_*.json"))
-  try: f(d)
-  except KeyboardInterrupt:
-   _save_ckpt(); cen("Theme gelo. Abar Full Scan dile jekhane themeche sekhan theke resume hobe",Y); return
-  except Exception as e:
-   rep.add_check("Sector "+_name,"UNKNOWN","error: "+str(e)[:80]); _missed.append(_name); _save_ckpt(); continue
-  _fs=[]; _cks=[]
-  for _path in sorted(set(_g.glob("reports/my/"+d+"_*.json"))-_b):
-   try:
-    _doc=_j.load(open(_path)); _fs+=_doc.get("findings",[]); _cks+=_doc.get("checks",[])
-   except Exception: pass
-  for _c in _cks: rep.add_check(_name+": "+str(_c.get("name","")),_c.get("status","UNKNOWN"),_c.get("detail",""))
-  for x in _fs: rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
-  _inc=[x for x in _fs if "incomplete" in x["title"].lower()]
-  _real=[x for x in _fs if x["severity"]!="info" and x not in _inc]
-  rep.add_check("Sector "+_name,"FAIL" if _real else ("UNKNOWN" if (_inc or any(_c.get("status")=="UNKNOWN" for _c in _cks)) else "PASS"),str(len(_real))+" finding(s)"+(", "+str(len(_inc))+" incomplete" if _inc else ""))
-  _done.append(_name); _save_ckpt()
+ for _round in range(3):
+  _missed=[]
+  for f in funcs:
+   _name=_names.get(f,f.__name__)
+   if _name in _done: continue
+   _b=set(_g.glob("reports/my/"+d+"_*.json"))
+   try: f(d)
+   except KeyboardInterrupt:
+    _save_ckpt(); cen("Theme gelo. Abar Full Scan dile jekhane themeche sekhan theke resume hobe",Y); return
+   except Exception as e:
+    rep.add_check("Sector "+_name,"UNKNOWN","error: "+str(e)[:80]); _missed.append(_name); _save_ckpt(); continue
+   _fs=[]; _cks=[]
+   for _path in sorted(set(_g.glob("reports/my/"+d+"_*.json"))-_b):
+    try:
+     _doc=_j.load(open(_path)); _fs+=_doc.get("findings",[]); _cks+=_doc.get("checks",[])
+    except Exception: pass
+   for _c in _cks: rep.add_check(_name+": "+str(_c.get("name","")),_c.get("status","UNKNOWN"),_c.get("detail",""))
+   for x in _fs: rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
+   _inc=[x for x in _fs if "incomplete" in x["title"].lower()]
+   _real=[x for x in _fs if x["severity"]!="info" and x not in _inc]
+   rep.add_check("Sector "+_name,"FAIL" if _real else ("UNKNOWN" if (_inc or any(_c.get("status")=="UNKNOWN" for _c in _cks)) else "PASS"),str(len(_real))+" finding(s)"+(", "+str(len(_inc))+" incomplete" if _inc else ""))
+   _done.append(_name); _save_ckpt()
+  if not _missed: break
+  if _round<2:
+   cen("Missing sector abar cholbe ("+str(_round+2)+"/3 round): "+", ".join(_missed),Y)
+   __import__("time").sleep(10)
  j,m=rep.save(); base=m[:-3]
  if _missed:
   _save_ckpt(); cen("Miss hoise: "+", ".join(_missed)+" | Net thik hole eki command abar dao, shudhu egulo cholbe ar report e jukto hobe",Y)
@@ -1088,6 +1094,13 @@ def combined(d, funcs, kind="basic"):
   for _p in _pf: cen("Proof image: "+_p,G)
   _take()
  except Exception as _e: cen("Proof image hoi nai: "+str(_e)[:60],Y)
+ cen("="*50,C)
+ _unk=sorted(set(c["name"][7:] for c in rep.checks if c["name"].startswith("Sector ") and c["status"]=="UNKNOWN")|set(_missed))
+ if _unk:
+  cen("MISSING SECTOR ("+str(len(_unk))+" ta), report ekhono osompurno:",R)
+  for _u in _unk: cen("  - "+_u,R)
+  cen("Net thik hole eki scan abar chalao, shudhu egulo cholbe, report ekta-i hobe",Y)
+ else: cen("MISSING SECTOR: nai, sob sector complete",G)
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
 from core.advanced import make_sectors as _mkadv
 SECTORS.update(_mkadv(req_get,Report,cen,sector,mark_missing,G,Y,R,W))
