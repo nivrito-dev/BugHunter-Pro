@@ -34,7 +34,7 @@ class SafeClient:
 
     def _once(self, method, url, headers, params, timeout, allow_host=False):
         if method.upper() not in ("GET","HEAD","OPTIONS"):
-            raise ScopeError("Safe Mode: shudhu GET/HEAD/OPTIONS, "+method+" blocked (client er khoti na)")
+            raise ScopeError("Safe Mode: only GET/HEAD/OPTIONS, "+method+" blocked (no harm to client)")
         ips = self._check(url)
         if not ips:
             raise ScopeError("No validated IP for " + url)

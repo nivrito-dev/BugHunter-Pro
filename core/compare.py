@@ -10,7 +10,7 @@ def render(c):
        f"FIXED ({len(c['fixed'])}):"]+[f"  + [{s}] {t}" for t,s in c["fixed"]]+[
        f"NEW ({len(c['new'])}):"]+[f"  ! [{s}] {t}" for t,s in c["new"]]+[
        f"STILL OPEN ({len(c['still'])}):"]+[f"  - [{s}] {t}" for t,s in c["still"]]
-    if c["new"]: L.append("Retest: not clean, new findings ache.")
-    elif c["still"]: L.append("Retest: progress, kintu still open ache.")
-    else: L.append("Retest: recorded findings sob fixed. UNKNOWN check thakle segulo alada verify koro.")
+    if c["new"]: L.append("Retest: not clean, new findings present.")
+    elif c["still"]: L.append("Retest: progress, kintu still open.")
+    else: L.append("Retest: all recorded findings fixed. Verify any UNKNOWN checks separately.")
     return "\n".join(L)

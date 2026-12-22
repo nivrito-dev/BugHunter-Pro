@@ -43,6 +43,28 @@ def guess_cwe(title):
             return v
     return ""
 
+
+_EN=[("pawa jay nai","not found"),("pawa jayni","not found"),("thik ache","OK"),
+("khola ache","is open"),("bondho ache","is disabled"),("ullekh ache","mention present"),
+("form nai","form not found"),("link nai","link not found"),("header nai","header missing"),
+("cookie set kore na","does not set cookies"),("set kore nai","not set"),
+("manual confirm lagbe","manual confirmation required"),("confirm lagbe","confirmation required"),
+("fix lagbe","fix required"),("lagbe","required"),("check koro","please verify"),
+("dekho","review"),("kora hoy na","is not performed"),("chalano hoy na","is not executed"),
+("pathano hoy na","is not sent"),("kokhono na","never"),("try na kore","without trying"),
+("nijer account","own account"),("nijer","own"),("diye","using"),("thakle","if present"),
+("na thakle","if missing"),("ache kina","whether present"),("kina","whether"),
+("porichito","known"),("purono","old"),("somossa","issue"),("gulo",""),("gulo te",""),
+("homepage e","on homepage"),("page e","on page"),("form e","in form"),("path e","at path"),
+("cache key te host rakho","include host in cache key"),("rakho","keep"),
+("dao","add"),("bishesh kore","especially"),("der",""),("jora","pair"),
+("ache","present"),("nai","missing"),("kore",""),("hoy","is"),("jay","goes")]
+def to_english(text):
+    out=str(text)
+    for a,b in _EN:
+        out=out.replace(a,b).replace(a.capitalize(),b.capitalize())
+    return " ".join(out.split())
+
 @dataclass
 class Finding:
     title: str
@@ -71,8 +93,8 @@ class Finding:
         if self.lifecycle not in LIFECYCLES:
             raise ValueError("Bad lifecycle: " + self.lifecycle)
         self.title = " ".join(str(self.title).split())
-        self.evidence = redact(" ".join(str(self.evidence).split()))
-        self.recommendation = " ".join(str(self.recommendation).split())
+        self.evidence = redact(to_english(self.evidence))
+        self.recommendation = to_english(self.recommendation)
         if not self.classification:
             self.classification = ("informational" if self.severity == "info" else
                                    "confirmed" if self.confidence == "high" and self.evidence else "suspected")
@@ -112,7 +134,7 @@ class Report:
         self.findings.append(f)
         return f
     def add_check(self, name, status, detail=""):
-        self.checks.append({"name": " ".join(str(name).split()), "status": status.upper(), "detail": " ".join(str(detail).split())})
+        self.checks.append({"name": " ".join(str(name).split()), "status": status.upper(), "detail": to_english(detail)})
     def coverage(self):
         checks={st: sum(1 for c in self.checks if c["status"]==st) for st in ("PASS","FAIL","UNKNOWN","ERROR")}
         cls={"confirmed":0,"suspected":0,"informational":0}
