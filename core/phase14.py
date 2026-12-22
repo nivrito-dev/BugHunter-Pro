@@ -127,7 +127,7 @@ def export_client_reports(paths,report=None,dest="/sdcard/Download/BugHunter-Pro
     except Exception: return []
     for p in paths or []:
         p=str(p); low=p.lower(); ext=os.path.splitext(low)[1]
-        if ext not in labels or "learn" in low or "/my/" in low: continue
+        if ext not in labels or "learn" in low: continue
         if not os.path.isfile(p): continue
         name=f"{labels[ext]}_{target}_{stamp}{ext}"
         q=os.path.join(dest,name)
