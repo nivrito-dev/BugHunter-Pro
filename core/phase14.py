@@ -103,13 +103,15 @@ def _media_scan(paths):
     if not imgs: return
     exe=shutil.which("termux-media-scan")
     if exe:
-        try: subprocess.Popen([exe]+imgs,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        try:
+            subprocess.run([exe]+imgs,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=5)
+            return
         except Exception: pass
-        return
     am=shutil.which("am")
     if am:
-        try: subprocess.Popen([am,"broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+imgs[0]],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        except Exception: pass
+        for p in imgs:
+            try: subprocess.run([am,"broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+p],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=5)
+            except Exception: pass
 
 def auto_export_proof(paths,dest="/sdcard/Pictures/BugHunter-Pro"):
     if os.environ.get("BH_PROOF_GALLERY")=="0": return []
