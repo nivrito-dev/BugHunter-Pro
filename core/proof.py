@@ -13,7 +13,7 @@ def clean(lines):
  out=[]
  for l in lines:
   if any(c in l for c in "╔╗╚╝║═█") or set(l)<=set("-= "): continue
-  for pat,rep in TR: l=re.sub(pat,rep,l)
+  for pat,rep in TR: l=re.sub(pat,rep,l,flags=re.I)
   if not l.strip(): continue
   out+=textwrap.wrap(l,80) or [l]
  return out
@@ -120,3 +120,7 @@ TR += [(r"\b"+a+r"\b",b) for a,b in [
  ("surakkha","protection"),("shohoj","easy"),("churi","theft"),("dokhol","takeover"),
  ("vuya","forged"),("er",""),("te","in"),("e","in"),("o","and"),("na","not"),
 ]]
+TR += [(r"\b"+a+r"\b",b) for a,b in [("purono","old"),("muche","delete"),("thakbe","will remain"),
+ ("por","after"),("kina","whether"),("kora","done"),("lagbe","required"),("hote","may"),
+ ("pare",""),("ta",""),("gula",""),("sob","all")]]
+TR=[(p,r) for p,r in TR if p not in (r"\be\b",r"\ber\b",r"\bte\b")]

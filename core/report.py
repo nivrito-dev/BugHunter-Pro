@@ -62,7 +62,7 @@ _EN=[("pawa jay nai","not found"),("pawa jayni","not found"),("thik ache","OK"),
 def to_english(text):
     out=str(text)
     for a,b in _EN:
-        out=out.replace(a,b).replace(a.capitalize(),b.capitalize())
+        out=re.sub(r"\b"+re.escape(a)+r"\b",b,out,flags=re.I)
     return " ".join(out.split())
 
 @dataclass
@@ -320,3 +320,22 @@ _EN += [(a,b) for a,b in [
  ("buijha","understanding"),("parle","if possible"),("kauke","anyone"),("pathio","send"),
  ("chaliye","running"),("tarpor","then"),("er",""),("te","in"),("e","in"),("na","not"),
 ]]
+_EN += [(a,b) for a,b in [("purono","old"),("muche","delete"),("thakbe","will remain"),
+ ("por","after"),("kina","whether"),("sob","all"),("pray","about"),("chhoto","small"),
+ ("peyeche","received"),("thaklo","remains"),("banano","created"),("mucha","removed"),
+ ("poriborton","change"),("baki","remaining"),("cholbe","will run"),("agei","already"),
+ ("felo","delete"),("muchbe","will be deleted"),("moddhe","within"),("ferot","back"),
+ ("khali","empty"),("kichu","anything"),("khula","opened"),("uddhar","recovered"),
+ ("ekhono","still"),("baire","outside"),("pai","found"),("hole","if"),("kintu","but"),
+ ("mile","matches"),("newa","taken"),("ekhon","now"),("notun","new"),("majher","intermediate"),
+ ("sathe","with"),("dile",""),("theke","from"),("jekhane","where"),("themeche","stopped"),
+ ("gula",""),("ta",""),("hote","may"),("pare","")]]
+_EN += [(a,b) for a,b in [("jabe","will go"),("hobe","will be"),("kono","any"),("ager","previous"),
+ ("hoise","done"),("shudhu","only"),("theme","stopped"),("gelo",""),("abar","again"),
+ ("sekhan","there"),("shesh","complete"),("din","days"),("anar",""),("koro","do"),
+ ("somoy","time"),("laglo","taken"),("osommpurno","incomplete"),("chalao","run"),
+ ("batill","cancel"),("bhull","wrong"),("porikkhar","test"),("somadhan","solution"),
+ ("gor","average"),("dekho","view"),("ache","present"),("nai","missing"),("pawa","found"),
+ ("khola","open"),("thik","OK"),("lagbe","required"),("rakho","keep"),("dao","add"),
+ ("gulo",""),("somossa","issue"),("porichito","known")]]
+_EN=[(a,b) for a,b in _EN if len(a)>2]
