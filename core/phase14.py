@@ -15,6 +15,7 @@ def integrity_hash(report):
     return hashlib.sha256(raw).hexdigest()
 
 def write_hash_sidecar(report,path):
+    os.makedirs(os.path.dirname(os.path.abspath(path)),exist_ok=True)
     h=integrity_hash(report)
     with open(path,"w") as fh: fh.write(h+"  "+os.path.basename(path)+"\n")
     return h
@@ -22,6 +23,7 @@ def write_hash_sidecar(report,path):
 def findings_csv(report,path):
     h=integrity_hash(report); rows=_findings(report)
     cols=["finding_id","title","severity","confidence","status","classification","cwe","target","evidence","recommendation","lifecycle","stable_key","report_sha256"]
+    os.makedirs(os.path.dirname(os.path.abspath(path)),exist_ok=True)
     with open(path,"w",newline="",encoding="utf-8-sig") as fh:
         w=csv.DictWriter(fh,fieldnames=cols,extrasaction="ignore"); w.writeheader()
         for r in rows: r=dict(r); r["report_sha256"]=h; w.writerow(r)
@@ -56,6 +58,7 @@ def report_pdf(report,path):
     xref=len(out); out+=f"xref\n0 {len(objs)+1}\n0000000000 65535 f \n".encode()
     for off in offsets: out+=f"{off:010d} 00000 n \n".encode()
     out+=f"trailer\n<< /Size {len(objs)+1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    os.makedirs(os.path.dirname(os.path.abspath(path)),exist_ok=True)
     with open(path,"wb") as fh: fh.write(out)
     return path
 

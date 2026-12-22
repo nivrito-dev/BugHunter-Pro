@@ -283,5 +283,5 @@ def _p14_wrap(_name,_fn):
         return result
     return wrapped
 for _n in list(vars(Report)):
-    if _n.startswith(("save","export","write")) and callable(vars(Report)[_n]):
+    if _n.startswith(("save","export","write")) and _n not in ("save_pdf","save_csv") and callable(vars(Report)[_n]):
         setattr(Report,_n,_p14_wrap(_n,vars(Report)[_n]))
