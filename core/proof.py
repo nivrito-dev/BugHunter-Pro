@@ -91,3 +91,32 @@ TR = [
  (r"\bkhola\b","open"),(r"\bthik\b","OK"),(r"\bgor\b","average"),(r"\bager\b","previous"),
  (r"\bdekho\b","view"),(r"\bkor[o]?\b","do"),(r"\bhobe\b","will be"),(r"\bjabe\b","will go"),
 ]
+
+# --- Eagle-eye audit: every remaining Bangla token from full codebase scan ---
+TR += [(r"\b"+a+r"\b",b) for a,b in [
+ ("pray","about"),("chhoto","small"),("ashe","comes"),("gula",""),("peyeche","received"),
+ ("thaklo","remains"),("banano","created"),("hoi",""),("mucha","removed"),("poriborton","change"),
+ ("amar","my"),("baki","remaining"),("cholbe","will run"),("agei","already"),("felo","delete"),
+ ("din","days"),("muchbe","will be deleted"),("moddhe","within"),("ferot","back"),("ana","bring"),
+ ("tarpor","then"),("khali","empty"),("anar",""),("kichu","anything"),("muchar",""),("moto","like"),
+ ("khula","opened"),("uddhar","recovered"),("ekhono","still"),("baire","outside"),("pai","found"),
+ ("hole","if"),("kintu","but"),("mile","matches"),("newa","taken"),("ekhon","now"),("ar","and"),
+ ("atke","stuck"),("barano","increased"),("diye","using"),("diye","using"),("jachai","verify"),
+ ("pathano","sent"),("korbe","will"),("claimed","claimed"),("wala",""),("notun","new"),
+ ("majher","intermediate"),("sathe","with"),("dile",""),("theke","from"),("sekhan","there"),
+ ("jekhane","where"),("themeche","stopped"),("pay","found"),("nijei","itself"),("nije","yourself"),
+ ("lomba","long"),("ekbar","once"),("onner","others"),("proman","proof"),("mane","means"),
+ ("thakleo","even if present"),("nao","take"),("nischit","certain"),("sohaj","simple"),
+ ("kothay","words"),("geche","gone"),("onujayi","by"),("sajano","arranged"),("hoyni","not done"),
+ ("nirapod","safe"),("buijha","understanding"),("parle","if possible"),("kauke","anyone"),
+ ("pathio","send"),("chaliye","running"),("protita","each"),("keno","why"),("bipod","risk"),
+ ("kivabe","how"),("lagay","uses"),("dekhe","seeing"),("bujho","understand"),("chole","runs"),
+ ("dhuke","entering"),("ber","out"),("fela",""),("vul","flaw"),("onno","other"),("pora","read"),
+ ("tomar","your"),("je","who"),("keu","anyone"),("niye","taking"),("chara","without"),
+ ("khulle","if open"),("puro","whole"),("tai","so"),("manush","people"),("biswas","trust"),
+ ("majhkhane","in between"),("bodlano","changed"),("jete",""),("sorasori","directly"),
+ ("talika","list"),("lukano","hidden"),("beriye","out"),("bhalo","good"),("niche","below"),
+ ("khub","very"),("nishchit","certain"),("sondeho","doubt"),("ja","what"),("hoye",""),
+ ("surakkha","protection"),("shohoj","easy"),("churi","theft"),("dokhol","takeover"),
+ ("vuya","forged"),("er",""),("te","in"),("e","in"),("o","and"),("na","not"),
+]]

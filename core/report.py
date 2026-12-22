@@ -308,3 +308,15 @@ def _p14_wrap(_name,_fn):
 for _n in list(vars(Report)):
     if _n.startswith(("save","export","write")) and _n not in ("save_pdf","save_csv") and callable(vars(Report)[_n]):
         setattr(Report,_n,_p14_wrap(_n,vars(Report)[_n]))
+
+# --- Eagle-eye audit: remaining Bangla tokens in evidence/check/recommendation ---
+_EN += [(a,b) for a,b in [
+ ("lomba","long"),("ekbar","once"),("onner","others"),("proman","proof"),("mane","means"),
+ ("thakleo","even if present"),("nao","take"),("nischit","certain"),("nijei","itself"),
+ ("nije","yourself"),("pay nai","not found"),("pay","found"),("ashe","comes"),("khola","open"),
+ ("koro na","do not"),("korbe","will"),("atke","stuck"),("barano","increased"),("jachai","verify"),
+ ("pathano","sent"),("chalano","executed"),("kora","done"),("hoyni","not done"),("nirapod","safe"),
+ ("sohaj","simple"),("kothay","words"),("geche","gone"),("onujayi","by"),("sajano","arranged"),
+ ("buijha","understanding"),("parle","if possible"),("kauke","anyone"),("pathio","send"),
+ ("chaliye","running"),("tarpor","then"),("er",""),("te","in"),("e","in"),("na","not"),
+]]
