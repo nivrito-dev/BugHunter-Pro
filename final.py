@@ -1019,16 +1019,14 @@ def combined(d, funcs, kind="basic"):
  _names={v:k+" "+_lbl.get(k,"") for k,v in SECTORS.items()}
  _ckpt="reports/.checkpoint_"+d+"_"+kind+".json"; _done=[]; _missed=[]
  if _o.path.exists(_ckpt):
-  _ans="y"
-  if _sys.stdin.isatty():
-   try: _ans=input(Y+"Agertaa majhpothe themechilo. Resume korbe? (y/n): "+X).strip().lower()
-   except (EOFError,KeyboardInterrupt): _ans="n"
+  _ans="n" if _o.environ.get("BH_FRESH")=="1" else "y"
   if _ans=="y":
    try:
     _ck=_j.load(open(_ckpt)); _done=_ck.get("done",[])
     for x in _ck.get("findings",[]): rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
     rep.checks=[c for c in _ck.get("checks",[]) if not (c.get("name","").startswith("Sector ") and c.get("status")=="UNKNOWN")]
-    cen("Resume: "+str(len(_done))+" ta sector agei shesh, baki gulo cholbe",G)
+    _todo=[_names.get(f,f.__name__) for f in funcs if _names.get(f,f.__name__) not in _done]
+    cen("Resume: "+str(len(_done))+" ta sector agei shesh. Missing/baki: "+", ".join(_todo),G)
    except Exception: _done=[]
   else:
    _o.remove(_ckpt); cen("Checkpoint batill, notun kore shuru",Y)
