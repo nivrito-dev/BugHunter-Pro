@@ -136,7 +136,10 @@ def req_get(url, **kw):
  kw.setdefault("timeout", 8)
  kw.setdefault("headers", {"User-Agent":"BugHunter-Pro"})
  last = None
- for attempt in range(3):
+ from urllib.parse import urlparse as _up0
+ _is_ext=(_up0(url).hostname or "") in ("dns.google","crt.sh","api.certspotter.com","api.hackertarget.com","cloudflare-dns.com")
+ if _is_ext: kw["timeout"]=min(kw.get("timeout",8),12)
+ for attempt in range(1 if _is_ext else 3):
   try:
    from urllib.parse import urlparse as _up
    _h=_up(url).hostname or ""

@@ -24,14 +24,16 @@ def parse_asn(txt):
 def inventory(domain, fetch):
     """fetch(name,rtype)->doh json dict or None"""
     inv={"domain":domain,"records":{},"srv":{},"asn":{}}
-    for t in TYPES:
-        try: inv["records"][t]=parse_doh(fetch(domain,t),t)
-        except Exception: inv["records"][t]=[]
-    for s in SRV_NAMES:
-        try:
-            got=parse_doh(fetch(s+"."+domain,"SRV"),"SRV")
-            if got: inv["srv"][s]=got
-        except Exception: pass
+    from concurrent.futures import ThreadPoolExecutor
+    def _job(job):
+        name,t=job
+        try: return job,parse_doh(fetch(name,t),t)
+        except Exception: return job,[]
+    jobs=[(domain,t) for t in TYPES]+[(s+"."+domain,"SRV") for s in SRV_NAMES]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for (name,t),vals in ex.map(_job,jobs):
+            if name==domain: inv["records"][t]=vals
+            elif vals: inv["srv"][name[:-(len(domain)+1)]]=vals
     for ip in inv["records"].get("A",[]):
         q=asn_query_name(ip)
         if not q: continue
