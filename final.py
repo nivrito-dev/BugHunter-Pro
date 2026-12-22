@@ -1103,12 +1103,14 @@ def combined(d, funcs, kind="basic"):
   _take()
  except Exception as _e: cen("Proof image hoi nai: "+str(_e)[:60],Y)
  cen("="*50,C)
- _unk=sorted(set(c["name"][7:] for c in rep.checks if c["name"].startswith("Sector ") and c["status"]=="UNKNOWN")|set(_missed))
+ _unk=sorted(set(c["name"][7:] for c in rep.checks if c["name"].startswith("Sector ") and c["status"]=="UNKNOWN" and ("error:" in c.get("detail","") or "incomplete" in c.get("detail","")))|set(_missed))
+ _guided=sorted(set(c["name"][7:] for c in rep.checks if c["name"].startswith("Sector ") and c["status"]=="UNKNOWN")-set(_unk))
  if _unk:
   cen("MISSING SECTOR ("+str(len(_unk))+" ta), report ekhono osompurno:",R)
   for _u in _unk: cen("  - "+_u,R)
   cen("Net thik hole eki scan abar chalao, shudhu egulo cholbe, report ekta-i hobe",Y)
  else: cen("MISSING SECTOR: nai, sob sector complete",G)
+ if _guided: cen("Guided/manual check baki ("+str(len(_guided))+" sector, report-e UNKNOWN hisebe ache): "+", ".join(_guided),Y)
 class SectorTimeout(BaseException): pass
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
 from core.advanced import make_sectors as _mkadv
