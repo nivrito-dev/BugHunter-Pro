@@ -257,3 +257,4 @@ Then open Gallery, BugHunter-Pro album, and share the image on WhatsApp. To copy
 - Client PDF + findings CSV + SHA-256 sidecar auto-generated with every report save
 - Saved profiles / multi-target queue: core.phase14 (each target authorized separately)
 - Proof auto-export to gallery: BH_PROOF_GALLERY=1
+- Client PDF/HTML/CSV/hash auto-download to Download/BugHunter-Pro (clear names, learning report excluded)

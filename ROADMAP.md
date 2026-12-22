@@ -228,3 +228,5 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 - [x] Saved profiles + multi-target queue (scope-guarded, each target authorized)
 - [x] Report integrity: SHA-256 hash printed in report + proof image
 - [x] Proof PNG auto-export to gallery after scan (opt-in)
+
+- [x] Client reports auto-download to Download/BugHunter-Pro with clear names (BH_REPORT_DOWNLOAD=0 to disable)

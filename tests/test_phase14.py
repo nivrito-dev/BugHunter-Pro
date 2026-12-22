@@ -20,3 +20,13 @@ class Phase14(unittest.TestCase):
         os.environ.pop("BH_PROOF_GALLERY",None)
         self.assertEqual(p.auto_export_proof(["x.png"],self.d),[])
 if __name__=="__main__": unittest.main()
+class ClientExport(unittest.TestCase):
+    def test_named_export_skips_learn(self):
+        import tempfile
+        from core.report import Report
+        from core import phase14 as p
+        d=tempfile.mkdtemp(); src=d+"/r.html"; learn=d+"/learn_r.md"
+        open(src,"w").write("x"); open(learn,"w").write("y")
+        out=p.export_client_reports([src,learn],Report("example.com"),d+"/dl")
+        self.assertEqual(len(out),1)
+        self.assertIn("Client_Report_example.com_",out[0])

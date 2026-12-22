@@ -1,5 +1,6 @@
 """Phase 14: PDF/CSV export, profiles, multi-target, integrity hash, proof gallery export."""
 import csv, hashlib, json, os, re, shutil, subprocess, textwrap
+from datetime import datetime
 from dataclasses import asdict, is_dataclass
 
 def _findings(report):
@@ -105,6 +106,32 @@ def auto_export_proof(paths,dest="/sdcard/Pictures/BugHunter-Pro"):
     for p in paths or []:
         try:
             q=os.path.join(dest,os.path.basename(str(p))); shutil.copy2(p,q); done.append(q)
+        except Exception: pass
+    exe=shutil.which("termux-media-scan")
+    if exe and done:
+        try: subprocess.run([exe]+done,timeout=30,capture_output=True)
+        except Exception: pass
+    return done
+
+def export_client_reports(paths,report=None,dest="/sdcard/Download/BugHunter-Pro"):
+    """Auto-download client reports to Download/BugHunter-Pro with clear names.
+    Disable with BH_REPORT_DOWNLOAD=0."""
+    if os.environ.get("BH_REPORT_DOWNLOAD")=="0": return []
+    if isinstance(paths,(str,os.PathLike)): paths=[paths]
+    target=validate_target(getattr(report,"target","target")) if report else "target"
+    stamp=datetime.now().strftime("%Y%m%d_%H%M")
+    labels={".pdf":"Client_Report",".html":"Client_Report",".csv":"Findings",
+            ".sha256":"Report_Hash",".json":"Client_Data"}
+    done=[]
+    try: os.makedirs(dest,exist_ok=True)
+    except Exception: return []
+    for p in paths or []:
+        p=str(p); low=p.lower(); ext=os.path.splitext(low)[1]
+        if ext not in labels or "learn" in low or "/my/" in low: continue
+        if not os.path.isfile(p): continue
+        name=f"{labels[ext]}_{target}_{stamp}{ext}"
+        q=os.path.join(dest,name)
+        try: shutil.copy2(p,q); done.append(q)
         except Exception: pass
     exe=shutil.which("termux-media-scan")
     if exe and done:
