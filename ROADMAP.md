@@ -214,3 +214,10 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 - [x] 61 Premium Full Scan: Basic 27 + Advanced 27 = 54 sectors, one combined client HTML (verified example.com)
 - [x] Combined report merges every sector's checks + findings into one file; sector verdict UNKNOWN if inner checks UNKNOWN
 - [x] Separate checkpoints per full-scan kind (basic/advanced/premium)
+
+## Done: Terminal proof images
+- [x] Real terminal output captured per run, rendered as 100% English PNG proof (core/capture.py + core/proof.py)
+- [x] Gallery export: cp to /sdcard/Pictures/BugHunter-Pro/ + termux-media-scan
+
+## Final test (sorbosheshe, sob kaj shesh hole)
+- [ ] FINAL TEST: Full scan chaliye proof PNG koy page hoy check kora
