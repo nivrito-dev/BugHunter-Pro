@@ -255,7 +255,7 @@ Priority: Security Gate, Client Safety, Secret Protection, Resource Control, Tes
 - [x] Phase 4: Unified Full Scan orchestrator (10 stages, dedupe, failure isolation, completeness states)
 - [x] Phase 5: Reporting + privacy (MD/HTML/JSON/terminal/CSV sanitization, checkpoint/log secret safety, external provider consent)
 - [x] Phase 6: Testing (40 security regression areas, synthetic secrets only, executed results)
-- [ ] Phase 7: Documentation sync (README/ROADMAP/security policy/install)
+- [x] Phase 7: Documentation sync (README/ROADMAP/security policy/install)
 - [ ] Phase 8: Release readiness report (NOT READY if any acceptance criterion fails)
 Acceptance: no unclassified sector runs; no unauthorized active test; no complete secret-file retrieval by default; no raw secrets in reports/logs/checkpoints; all network controlled; redirects revalidated; budgets enforced; incomplete scans marked.
 Profiles: A Beginner Safe (passive), B Advanced (selected controlled), C Professional (full, audit trail) - same core safety.
