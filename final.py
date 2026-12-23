@@ -1396,8 +1396,14 @@ while True:
      break
     elif a == "1":
      if kind == "Client":
-      _op=shutil.which("termux-open") or shutil.which("xdg-open") or shutil.which("open")
-      if _op: subprocess.run([_op,path],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+      _op=shutil.which("termux-open-url") or shutil.which("xdg-open") or shutil.which("open")
+      if _op and "termux-open-url" in _op:
+       import time as _t
+       subprocess.run(["pkill","-f","http.server 8765"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+       subprocess.Popen([sys.executable,"-m","http.server","8765","--bind","127.0.0.1","--directory",os.path.dirname(os.path.abspath(path))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+       _t.sleep(0.7)
+       subprocess.run([_op,"http://127.0.0.1:8765/"+os.path.basename(path)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+      elif _op: subprocess.run([_op,os.path.abspath(path)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
       elif hasattr(os,"startfile"): os.startfile(path)
       cen("Browser e khula hoise", G)
      else:

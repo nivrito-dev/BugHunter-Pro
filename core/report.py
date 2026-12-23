@@ -300,7 +300,8 @@ def _p14_wrap(_name,_fn):
             if base:
                 _p14.report_pdf(self,base+".pdf"); _p14.findings_csv(self,base+"_findings.csv")
                 _p14.write_hash_sidecar(self,base+".sha256")
-                _p14.export_client_reports(cands+[base+".pdf",base+"_findings.csv",base+".sha256"],self)
+                _ch=os.path.join(os.path.dirname(os.path.dirname(base)),"client",os.path.basename(base)+"_client.html")
+                _p14.export_client_reports(cands+[_ch,base+".pdf",base+"_findings.csv",base+".sha256"],self)
         except Exception:
             pass
         return result
