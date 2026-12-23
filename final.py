@@ -20,7 +20,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v9.0.1 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v9.0.2 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -39,7 +39,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v9.0.1",C)
+ cen("HUNTER-PRO v9.0.2",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -121,6 +121,12 @@ def dom(raw=None):
         cen("[+] Scope OK: "+host+" -> "+",".join(ips), G)
         if not globals().get("_YES") and input(Y+"Authorized target? (y/n): "+X).strip().lower() != "y":
             cen("[-] Cancelled", R); continue
+        if not os.environ.get("BH_INTERVAL") and sys.stdin.isatty():
+            _a=input(Y+"[~] Client instruction: koto second porpor request? (Enter=1, jemon 5): "+X).strip()
+            try: os.environ["BH_INTERVAL"]=str(min(max(float(_a or 1),0),60))
+            except Exception: os.environ["BH_INTERVAL"]="1"
+            cen("[*] Request interval: "+os.environ["BH_INTERVAL"]+"s porpor",Y)
+        os.environ["BH_TARGET"]=host
         try:
             from core.http_client import canonical_twin
             from core.http_client import SafeClient as _SC2; _r=_SC2(host,delay=0,timeout=8).head("https://"+host)
@@ -137,6 +143,8 @@ def req_get(url, **kw):
  kw.setdefault("headers", {"User-Agent":"BugHunter-Pro"})
  last = None
  from urllib.parse import urlparse as _up0
+ _tgt=os.environ.get("BH_TARGET",""); _hn=__import__("urllib.parse",fromlist=["urlparse"]).urlparse(url).hostname or ""; _exts=("dns.google","crt.sh","api.certspotter.com","api.hackertarget.com","cloudflare-dns.com")
+ if _tgt and _hn not in _exts and _hn not in (_tgt, _tgt[4:] if _tgt.startswith("www.") else "www."+_tgt): raise RuntimeError("SCOPE LOCK: target er baire request blocked: "+_hn)
  _is_ext=(_up0(url).hostname or "") in ("dns.google","crt.sh","api.certspotter.com","api.hackertarget.com","cloudflare-dns.com")
  if _is_ext: kw["timeout"]=min(kw.get("timeout",8),12)
  for attempt in range(1 if _is_ext else 3):
@@ -553,11 +561,11 @@ def s17(d):
   cen("Baseline (fake path): "+str(base.status_code),W)
   for p in paths:
    try:
-    r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
-    if r.status_code==200 and base.status_code!=200:
+    r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro","Range":"bytes=0-8191"},allow_redirects=False)
+    if r.status_code in (200,206) and base.status_code!=200:
      sig={".env":(b"=",),"config":(b"[core]",),"DS_Store":(b"Bud1",),".bak":(b"<?php",b"DB_"),"backup.zip":(b"PK\x03\x04",),"phpinfo":(b"phpinfo()",b"PHP Version"),"adminer":(b"adminer",b"Adminer"),"HEAD":(b"ref:",),"entries":(b"dir",),"composer":(b"require",),"package":(b"dependencies",),"credentials":(b"aws_access",),"id_rsa":(b"PRIVATE KEY",),".sql":(b"CREATE TABLE",b"INSERT INTO"),"web.config":(b"<configuration",),"htpasswd":(b":$apr1$",b":$2y$"),"server-status":(b"Apache Server Status",)}
      key=[k for k in sig if k in p][0]
-     body=req_get("https://"+d+p,timeout=8).content[:4000]
+     body=r.content[:4000]
      if any(s in body for s in sig[key]) and b"<html" not in body[:200].lower() or key in ("phpinfo","adminer") and any(s in body for s in sig[key]):
       cen("[!] "+p+" KHOLA ACHE! (content verified)",R)
       rep.add("Sensitive file exposed","high",p+" returned 200 with matching content signature","Remove or block access to "+p)
@@ -733,7 +741,7 @@ def s25(d):
    s.close()
  risky={23:"Telnet plaintext",445:"SMB exposed",3389:"RDP exposed",3306:"MySQL exposed",5432:"PostgreSQL exposed",6379:"Redis exposed",27017:"MongoDB exposed",5900:"VNC exposed"}
  import time as _t
- results=[(p,(_t.sleep(0.2),check(p))[1]) for p in sorted(ports)]
+ results=[(p,(_t.sleep(max(0.2,min(float(os.environ.get("BH_INTERVAL","0") or 0),60))),check(p))[1]) for p in sorted(ports)]
  open_ports=[p for p,o in results if o]
  cdn_suspect=len(open_ports)>=12
  if cdn_suspect:
@@ -914,7 +922,7 @@ def s29(d):
   links=re.findall(r'href=["\']([^"\']+\?[^"\']+)["\']',home.text)
   urls=[]
   _twin=d[4:] if d.startswith("www.") else "www."+d
-  _bad=("logout","signout","delete","remove","unsubscribe","destroy","deactivate","approve","reject","reset-password","verify","activate","action=","do=","cmd=")
+  _bad=("logout","signout","delete","remove","unsubscribe","destroy","deactivate","approve","reject","reset-password","verify","activate","action=","do=","cmd=","/add","add-to-cart","/cart","/checkout","/pay","/payment","/order","/follow","/unfollow","/like","/vote","/cancel","/confirm","/accept","/decline","/block","/unblock","/join","/leave","/purchase","/transfer","/withdraw","/deposit","/redeem","/claim","/subscribe","/enroll","/book","/reserve","/apply","/magic","token=","code=","otp=","/callback","/auth/")
   for l in links:
    u=urljoin("https://"+d+"/",l)
    if urlparse(u).hostname in (d,_twin) and not any(b in u.lower() for b in _bad) and u not in urls: urls.append(u)
@@ -1131,11 +1139,11 @@ SECTORS["60"]=s60; SECTORS["61"]=s61
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v9.0.1")
+  print("BugHunter-Pro v9.0.2")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
-  print("  python3 final.py -d DOMAIN --full         full scan")
+  print("  python3 final.py -d DOMAIN --full --interval 5   full scan, 5s porpor request (client instruction)")
   print("  python3 final.py -d DOMAIN --sectors 04,13  selected sectors, combined report")
   print("  python3 final.py --diff OLD.json NEW.json")
   print("  python3 final.py --apk FILE.apk")
@@ -1190,7 +1198,7 @@ if len(sys.argv)>1:
    print("Net inventory:",host,ip,"(21 port, sequential, connect only)")
    openp=[]
    for p in sorted(PORTS):
-    _t.sleep(0.2); sk=socket.socket(); sk.settimeout(2)
+    _t.sleep(max(0.2,min(float(os.environ.get("BH_INTERVAL","0") or 0),60))); sk=socket.socket(); sk.settimeout(2)
     try:
      if sk.connect_ex((ip,p))==0: openp.append(p)
     except Exception: pass
@@ -1275,13 +1283,14 @@ if len(sys.argv)>1:
  elif args[0]=="--doctor":
   from core.doctor import doctor; print(doctor())
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v9.0.1")
+  print("BugHunter-Pro v9.0.2")
  else:
   domain=None; sec=None; full=False; secs=None; i=0
   while i<len(args):
    a=args[i]
    if a in ("-d","--domain") and i+1<len(args): domain=args[i+1]; i+=2
    elif a in ("-s","--sector") and i+1<len(args): sec=args[i+1]; i+=2
+   elif a in ("--interval","--delay") and i+1<len(args): os.environ["BH_INTERVAL"]=str(min(max(float(args[i+1]),0),60)); print("Request interval:",os.environ["BH_INTERVAL"],"s (client instruction)"); i+=2
    elif a=="--full": full=True; i+=1
    elif a=="--yes": _YES=True; i+=1
    elif a=="--mode" and i+1<len(args):
@@ -1307,7 +1316,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v9.0.1 - 54 scan sectors (01-30 basic + 33-59 advanced, advanced not in Full Scan) + Basic Full Scan, Report, About, Resume, Performance, JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v9.0.2 - 54 scan sectors (01-30 basic + 33-59 advanced, advanced not in Full Scan) + Basic Full Scan, Report, About, Resume, Performance, JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):

@@ -46,3 +46,9 @@
 - 60 Advanced Full Scan + 61 Premium Full Scan added; each = one combined client HTML, all sector checks/findings merged, intermediate files deleted. Premium verified 54 sector rows. NOTE: port scan false positives on Cloudflare IP (Telnet/MySQL/Redis) - fix later
 - Report fix: menu 10 See opens client HTML via local http.server 127.0.0.1:8765 + termux-open-url (content:// and file:// fail in browser). Needs procps (pkill) + termux-api, both in install.sh/README package list.
 - Auto-download fix: core/report.py wrap now passes client HTML path to export_client_reports; scan end downloads HTML+PDF+CSV+JSON+hash to Download/BugHunter-Pro, learning report excluded. Live-verified.
+
+## Current status (v9.0.2)
+- Client-protection audit done, detection unchanged
+- Interval: prompt (Enter=1s) or --interval/--delay N (0-60s); actual gap = interval + response, never faster. Premium 1s: 10-18 min, 5s: 42-60 min
+- Scope lock (BH_TARGET), circuit breaker 8x429/5xx -> 60s, sector timeout max(240, interval*90)
+- 129 unit tests; v9.0.1 -> v9.0.2

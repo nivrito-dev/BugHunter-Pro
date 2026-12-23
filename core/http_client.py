@@ -59,8 +59,13 @@ class SafeClient:
             else: hdrs[k] = v
         if SafeClient._count >= SafeClient.budget:
             raise ScopeError(f"Request budget sesh ({SafeClient.budget}). BUGHUNTER_BUDGET diye barano jay")
+        _rng=str((headers or {}).get("Range","")); _limit=16384 if _rng.startswith("bytes=0-") else LIMIT
+        if time.time()<getattr(SafeClient,"_breaker_until",0): raise ScopeError("Circuit breaker: server chape ache, scan thamano holo (60s cooldown)")
         SafeClient._count += 1
-        interval = max(self.delay, SafeClient.min_interval)
+        _iv=0.0
+        try: _iv=float(os.environ.get("BH_INTERVAL","0") or 0)
+        except Exception: _iv=0.0
+        interval = 0 if self.strict else max(self.delay, SafeClient.min_interval, min(max(_iv,0),60))
         wait = interval - (time.time() - SafeClient._last_by_host.get(self.host, 0))
         if wait > 0: time.sleep(wait)
         SafeClient._last_by_host[self.host] = time.time()
@@ -76,18 +81,20 @@ class SafeClient:
             data = b""
             if method != "HEAD":
                 _deadline = time.time() + max(timeout * 3, 20)
-                while len(data) <= LIMIT:
+                while len(data) <= _limit:
                     _left = _deadline - time.time()
                     if _left <= 0: raise ScopeError("Response too slow (total deadline), scan atke jabe na")
                     _st=getattr(conn.sock,"settimeout",None)
                     if _st: _st(min(timeout, _left))
-                    _chunk = resp.read(min(65536, LIMIT + 1 - len(data)))
+                    _chunk = resp.read(min(65536, _limit + 1 - len(data)))
                     if not _chunk: break
                     data += _chunk
-                data = data[:LIMIT]
+                data = data[:_limit]
             status = resp.status
+            SafeClient._bad=(getattr(SafeClient,"_bad",0)+1) if (status==429 or status>=500) else 0
+            if SafeClient._bad>=8: SafeClient._breaker_until=time.time()+60; SafeClient._bad=0
             if "gzip" in (dict((k.lower(),v) for k,v in pairs).get("content-encoding","")):
-                try: data=gzip.decompress(data[:LIMIT])[:LIMIT]
+                try: data=gzip.decompress(data[:_limit])[:_limit]
                 except Exception: pass
         finally:
             conn.close()

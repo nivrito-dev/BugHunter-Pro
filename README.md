@@ -1,10 +1,10 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v9.0.1
+# BugHunter-Pro v9.0.2
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
-27 read-only scan sectors, scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 104 unit tests.
+54 read-only scan sectors (27 Basic + 27 Advanced), scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 129 unit tests.
 
 ![Screenshot](screenshot-v8.9.1.jpg)
 
@@ -19,13 +19,18 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 
 ## Safety (client protection)
 - Read-only only: GET/HEAD/OPTIONS to targets, write methods blocked in SafeClient
-- Rate limit 0.2s/host, request budget, scope guard, IP pinning, no private IPs
+- Client request interval: menu asks seconds between requests (Enter = 1s), or --interval 5 / --delay 5; never faster than instructed (0.2s floor), port checks follow it
+- Scope lock: no request leaves the authorized target; circuit breaker pauses 60s after 8 straight 429/5xx
+- Crawler never touches cart/checkout/pay/follow/like/cancel/confirm/token links; cache checks use a cache-buster; sensitive/backup files read only first 8KB, content never in reports; session cookies/OAuth codes redacted
+- Request budget, scope guard, IP pinning, no private IPs
 - Port check: 21 ports, sequential, connect only, no banner grabbing
 - Source/APK scans are local files only; CVE lookup goes to OSV.dev, never to client
 
 ## Features
 - CLI: --source DIR [--cve] source + dependency SBOM + CVE scan
 - CLI: --apk FILE.apk static APK analysis
+- [60] Advanced Full Scan (33-59), [61] Premium Full Scan (54 sectors), one combined client report each
+- CLI: --interval N (alias --delay N) client-instructed seconds between requests
 - [01] Network & IP + WAF/CDN fingerprint
 - [02] DNSSEC Check
 - [03] Subdomain Finder (crt.sh + certspotter + scope-guarded brute-force, wildcard-safe)
@@ -135,7 +140,7 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 121 unit tests, parsers verified against fixture responses
+- 129 unit tests, parsers verified against fixture responses
 - Hardened: sanitized report filenames, slow-drip response deadline, no Markdown injection, pinned dependencies
 - Three full scans, each one combined client HTML with every sector report merged in one file: 09 Basic (27 sectors), 60 Advanced (33-59 only, 27 sectors), 61 Premium (Basic+Advanced, 54 sectors)
 - Advanced sectors 33-59 (also runnable individually): SQLi, XSS, CSRF, SSRF, IDOR/BOLA (own A/B accounts), Auth, Session, JWT/OAuth, Reset/2FA, Rate Limit, Upload, SSTI, XXE, Traversal/LFI, Clickjacking, CRLF, Mass Assignment, GraphQL, WebSocket, CVE/Library, WAF, Info Disclosure, Business Logic, Git/Backup Leak, Param Discovery, Cache Poisoning, Deserialization. Safety-first: no brute-force/OTP guessing/race bursts/smuggling payloads; guided UNKNOWN where a write or attack would be needed
@@ -144,10 +149,15 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### v9.0.2
+- Client-protection audit: every sector checked for side effects, detection unchanged
+- Custom request interval: prompt after authorization (Enter = 1s) plus --interval/--delay; sector timeout scales with interval
+- Scope lock, circuit breaker, crawler dangerous-link denylist, cache-buster cache checks, 8KB-capped sensitive/backup reads, cookie/OAuth redaction, external JS host check, IDOR id validation, authcheck soft-404 guard, takeover DNS-only
+- Docs synced (README/ROADMAP/PROJECT_NOTES), 129 unit tests
 ### v9.0.1
 - Safety audit: OPTIONS and screenshot now go through scope/IP pinning, TRACE no longer attempted
 - Third-party data notice + BH_NO_EXTERNAL=1 to block crt.sh/DNS/OSV lookups
-- 0.2s delay between target requests, owner-only report folders, 121 unit tests
+- 0.2s delay between target requests, owner-only report folders, 129 unit tests
 - Hardening: report/SBOM filenames sanitized (crafted APK package name cannot escape reports/), total response deadline stops slow-drip hangs, Markdown report injection via newlines blocked
 - Hardening: Download cleanup only removes exact Client/Learn_Report_<timestamp> files, Resume re-confirms authorization, Cookie/Authorization stripped when a redirect changes host, OSV IDs URL-quoted, invalid BUGHUNTER_BUDGET falls back safely, dependencies pinned
 ### v9.0.0
@@ -182,7 +192,7 @@ GitHub: https://github.com/nivrito-dev
 - Accuracy: CSP report-only reported separately, robots.txt disallow paths aggregated, broken-access redirects labelled by destination
 - Checks Performed table (PASS/FAIL/UNKNOWN per sector); evidence-less findings marked UNKNOWN/low
 - Risk score weighted by confidence; incomplete checks cap grade below A (provisional)
-- 121 unit tests; live-verified on google.com
+- 129 unit tests; live-verified on google.com
 ### v8.6
 - WAF/CDN fingerprint (Cloudflare/Akamai/AWS/Imperva/Sucuri/Fastly/ModSecurity)
 - Report diff between two scans, subdomain brute-force with wildcard detection
@@ -215,19 +225,20 @@ python3 final.py --help
 python3 final.py --version
 python3 final.py -d example.com -s 08   # flag style, one sector
 python3 final.py -d example.com --full  # flag style, full scan
+python3 final.py -d example.com --full --interval 5  # one request every 5s
 python3 final.py -d example.com --sectors 04,13 --yes  # selected sectors, combined report
 python3 final.py --diff OLD.json NEW.json  # compare two scans
 python3 final.py --screenshot example.com  # optional, needs Chromium
 ```
 
 ## Roadmap
-See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v9.0.1, including safety + hardening audits. No open roadmap items.
+See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v9.0.2, including safety + hardening audits. No open roadmap items.
 
 ## Safety guarantee
 - Read-only: only GET/OPTIONS-style checks, never POST/PUT/DELETE, no payloads that change data
 - No credential brute force, no exploitation, no file upload, no account creation
 - Subdomain/directory wordlists are small, scope-guarded, and rate-limited
-- 0.2s delay between requests to avoid load on the target
+- Client-set request interval (default 1s, --interval N), never faster than instructed
 - Findings are reported with evidence and fix advice, never exploited
 - Only scan targets you own or are authorized to test
 

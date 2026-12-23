@@ -24,6 +24,7 @@ CWE_MAP = [
 
 LIFECYCLES = ("New","Triaged","Confirmed","Fix proposed","Fixed","Retest pending","Resolved","Accepted risk","False positive")
 _SECRET_RES = [re.compile(p) for p in (
+    r"(?i)(set-cookie:\s*[^=;\s]+=)[^;\s]+", r"(?i)([?&](?:code|otp|auth|session|sessionid|access_token|refresh_token)=)[^&\s]+" ,
     r"AKIA[0-9A-Z]{16}", r"gh[pousr]_[A-Za-z0-9]{20,}", r"sk_(live|test)_[A-Za-z0-9]{10,}",
     r"xox[baprs]-[A-Za-z0-9-]{10,}", r"AIza[0-9A-Za-z_-]{20,}",
     r"(?i)(bearer\s+)[A-Za-z0-9._-]{12,}", r"(?i)((?:password|passwd|api[_-]?key|secret|token)\s*[:=]\s*)\S+",

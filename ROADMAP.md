@@ -1,6 +1,6 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v9.0.1
+## Current status: v9.0.2
 - 32 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11) + Resume (31) + Performance (32)
 - Unified platform phases 0-12 complete: web/API/APK/source/SBOM-CVE/network/auth, --level, --diff retest, --doctor
 - 121 unit tests passing
@@ -222,7 +222,7 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 ## Final test (sorbosheshe, sob kaj shesh hole)
 - [ ] FINAL TEST: Full scan chaliye proof PNG koy page hoy check kora
 
-## Phase 14 (planned)
+## Phase 14 (done)
 - [x] PDF client report (pure-python, Termux-friendly)
 - [x] Findings CSV export (Excel-friendly, retest tracking)
 - [x] Saved profiles + multi-target queue (scope-guarded, each target authorized)
@@ -231,3 +231,9 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 
 - [x] Client reports auto-download to Download/BugHunter-Pro with clear names (BH_REPORT_DOWNLOAD=0 to disable)
 - [x] Report See fix: client HTML opens via local server 127.0.0.1:8765 (browser cannot read content:// Termux paths); auto-download now includes the client HTML (was missing, only PDF/CSV/JSON/hash went)
+
+## Done in v9.0.2 (client-protection audit)
+- [x] Custom request interval: prompt (Enter = 1s), --interval/--delay, port checks included, sector timeout scales
+- [x] Scope lock, circuit breaker, crawler denylist, cache-buster cache checks
+- [x] 8KB-capped reads, no content in reports, cookie/OAuth redaction, external JS skipped, IDOR id validation, authcheck soft-404 guard, takeover DNS-only
+- [x] Docs synced, 129 unit tests, live interval timing verified

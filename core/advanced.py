@@ -1,6 +1,6 @@
 import re,os,base64,json
 from urllib.parse import urljoin,urlparse,parse_qs,urlencode,quote
-BAD=("logout","signout","delete","remove","unsubscribe","destroy","deactivate","approve","reject","reset-password","verify","activate","action=","do=","cmd=")
+BAD=("logout","signout","delete","remove","unsubscribe","destroy","deactivate","approve","reject","reset-password","verify","activate","action=","do=","cmd=","/add","add-to-cart","/cart","/checkout","/pay","/payment","/order","/follow","/unfollow","/like","/vote","/cancel","/confirm","/accept","/decline","/block","/unblock","/join","/leave","/purchase","/transfer","/withdraw","/deposit","/redeem","/claim","/subscribe","/enroll","/book","/reserve","/apply","/magic","token=","code=","otp=","/callback","/auth/")
 def make_sectors(req_get,Report,cen,sector,mark_missing,G,Y,R,W):
     def home(d):
         r=req_get("https://"+d); return r
@@ -348,9 +348,9 @@ def make_sectors(req_get,Report,cen,sector,mark_missing,G,Y,R,W):
         checks=[("/.git/HEAD","ref:"),("/.env","="),("/.git/config","[core]"),("/backup.zip","PK"),("/db.sql","CREATE TABLE"),("/.svn/entries",""),("/config.php.bak","<?php"),("/wp-config.php.bak","DB_")]
         for path,mark in checks:
             try:
-                r=req_get("https://"+d+path,timeout=8,allow_redirects=False)
+                r=req_get("https://"+d+path,timeout=8,allow_redirects=False,headers={"Range":"bytes=0-8191"})
                 soft=base is not None and r.status_code==base.status_code and abs(len(r.text)-len(base.text))<100
-                if r.status_code==200 and not soft and (not mark or mark in r.text[:2000]):
+                if r.status_code in (200,206) and not soft and (not mark or mark in r.text[:2000]):
                     rep.add("Exposed file "+path,"high","200 with expected content marker","Block dotfiles/backups at server; rotate leaked secrets",confidence="high"); found+=1; cen("[!] Khola: "+path,R)
             except Exception: pass
         done(rep,"Git/backup/config leak",found,"Leak file khola pawa jay nai")
@@ -375,7 +375,7 @@ def make_sectors(req_get,Report,cen,sector,mark_missing,G,Y,R,W):
         h=home(d); hd=hdr(h); found=0
         cc=hd.get("cache-control","")
         try:
-            r=req_get("https://"+d+"/",timeout=8,headers={"User-Agent":"BugHunter-Pro","X-Forwarded-Host":"bhx7k9.invalid"})
+            r=req_get("https://"+d+"/?bh-cache-"+__import__("uuid").uuid4().hex[:8]+"=1",timeout=8,headers={"User-Agent":"BugHunter-Pro","X-Forwarded-Host":"bhx7k9.invalid","Cache-Control":"no-cache","Pragma":"no-cache"})
             if "bhx7k9.invalid" in r.text:
                 sev="high" if ("public" in cc or "s-maxage" in cc) else "medium"
                 rep.add("Unkeyed X-Forwarded-Host reflected","high" if sev=="high" else "medium","Host header value page e reflect, Cache-Control: "+(cc or "nai"),"Ignore/allowlist forwarded host; cache key te host rakho",confidence="medium"); found+=1
