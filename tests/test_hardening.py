@@ -8,7 +8,8 @@ class TestHardening(unittest.TestCase):
             self.assertNotIn("root:x:0:0",s,p)
     def test_active_and_external_opt_in(self):
         s=open("final.py").read()
-        self.assertIn('BH_ACTIVE")!="1"',s)
+        self.assertIn('BH_ACTIVE")=="1"',s)
+        self.assertIn("ACTIVE_GATED",s); self.assertIn("is_registered",s)
         self.assertIn('BH_EXTERNAL")!="1"',s)
         self.assertIn("BLOCKED BY SAFETY",s)
         self.assertIn("Part 4/4 Active Validation",s)

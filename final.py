@@ -1034,11 +1034,12 @@ def combined(d, funcs, kind="basic"):
  _lbl={"01":"Network & IP","02":"DNSSEC","03":"Subdomains","04":"Security Headers","05":"Server Fingerprint","06":"Database Exposure","07":"Broken Access Control","08":"API Security","12":"TLS/SSL","13":"Robots & Sitemap","14":"Cookies","15":"CORS","16":"HTTP Methods","17":"Sensitive Files","18":"Email Security (SPF/DKIM/DMARC)","19":"Host Header Injection","20":"Cache Security","21":"Open Redirect","22":"HTTPS Redirect","23":"Directory Listing & Fuzzing","24":"Robots Secrets","25":"Port Scan","26":"JS Secrets","27":"Subdomain Takeover","28":"Recovery Files","29":"Deep Probe","30":"CMS Fingerprint","33":"SQL Injection","34":"XSS","35":"CSRF","36":"SSRF","37":"IDOR/BOLA","38":"Authentication","39":"Session","40":"JWT/OAuth","41":"Reset/2FA","42":"Rate Limiting","43":"File Upload","44":"CmdInj/SSTI","45":"XXE","46":"Traversal/LFI","47":"Clickjacking","48":"CRLF","49":"Mass Assignment","50":"GraphQL","51":"WebSocket","52":"CVE/Library","53":"WAF","54":"Info Disclosure","55":"Business Logic","56":"Git/Backup Leak","57":"Param Discovery","58":"Cache Poisoning","59":"Deserialization"}
  _names={v:k+" "+_lbl.get(k,"") for k,v in SECTORS.items()}
  _blocked=[]
- if _o.environ.get("BH_ACTIVE")!="1":
-  _act={"25","29","33","34","44","46"}
+ if True:
+  from core.registry import ACTIVE_GATED as _act, is_registered as _isreg
+  _opt=_o.environ.get("BH_ACTIVE")=="1"
   for _f in list(funcs):
    _n=_names.get(_f,_f.__name__)
-   if _n.split(" ")[0] in _act:
+   if (_n.split(" ")[0] in _act and not _opt) or not _isreg(_n.split(" ")[0]):
     funcs=[x for x in funcs if x is not _f]
     rep.add_check("Sector "+_n,"UNKNOWN","BLOCKED BY SAFETY: active validation default Full Scan e bondho; alada onumoti diye BH_ACTIVE=1 set korle cholbe")
     _blocked.append(_n)
@@ -1201,7 +1202,7 @@ if len(sys.argv)>1:
    rep.add("Source inventory","info",str(n)+" files, deps: "+", ".join(d["name"]+" "+(d["version"] or "unpinned") for d in deps),"Pin versions, review SBOM",confidence="high")
    unpinned=[d["name"] for d in deps if not d["version"]]
    if unpinned: issues.append(("Unpinned dependencies","low",", ".join(unpinned)))
-   if "--cve" in args and os.environ.get("BH_NO_EXTERNAL")=="1": print("OSV: BH_NO_EXTERNAL=1, dependency list baire pathano holo na")
+   if "--cve" in args and (os.environ.get("BH_NO_EXTERNAL")=="1" or os.environ.get("BH_EXTERNAL")=="0"): print("OSV: private mode, dependency list baire pathano holo na")
    elif "--cve" in args and osv_query(deps)["queries"]:
     r=requests.post("https://api.osv.dev/v1/querybatch",json=osv_query(deps),timeout=20)
     cves=match_cves(deps,enrich_osv(r.json(),lambda i: requests.get("https://api.osv.dev/v1/vulns/"+__import__("urllib.parse",fromlist=["quote"]).quote(i,safe=""),timeout=15).json())); print("OSV CVE:",len(cves),"(source OSV.dev)"); issues+=cves

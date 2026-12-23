@@ -245,3 +245,18 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 - [x] Scope lock, circuit breaker, crawler denylist, cache-buster cache checks
 - [x] 8KB-capped reads, no content in reports, cookie/OAuth redaction, external JS skipped, IDOR id validation, authcheck soft-404 guard, takeover DNS-only
 - [x] Docs synced, 129 unit tests, live interval timing verified
+
+## Master Hardening Program (owner decision: security gate > new features)
+Priority: Security Gate, Client Safety, Secret Protection, Resource Control, Test Coverage. No version/commit/push without owner approval. Professional mode never disables core safety.
+- [ ] Phase 0: Read-only audit (all sectors, network/subprocess/file/secret paths), P0-P3 report, owner approval
+- [ ] Phase 1: Critical client safety (sector classification registry, active authorization central, no secret-file content retrieval)
+- [ ] Phase 2: Core tool security (SSRF/scope/DNS pinning, decompression, budgets, redirects, file access, redaction)
+- [ ] Phase 3: Secret Exposure Engine (masked evidence, local HMAC fingerprint, CONFIRMED/POTENTIAL/INCONCLUSIVE/NOT_TESTED/BLOCKED_BY_SAFETY, leakage tests)
+- [ ] Phase 4: Unified Full Scan orchestrator (10 stages, dedupe, failure isolation, completeness states)
+- [ ] Phase 5: Reporting + privacy (MD/HTML/JSON/terminal/CSV sanitization, checkpoint/log secret safety, external provider consent)
+- [ ] Phase 6: Testing (40 security regression areas, synthetic secrets only, executed results)
+- [ ] Phase 7: Documentation sync (README/ROADMAP/security policy/install)
+- [ ] Phase 8: Release readiness report (NOT READY if any acceptance criterion fails)
+Acceptance: no unclassified sector runs; no unauthorized active test; no complete secret-file retrieval by default; no raw secrets in reports/logs/checkpoints; all network controlled; redirects revalidated; budgets enforced; incomplete scans marked.
+Profiles: A Beginner Safe (passive), B Advanced (selected controlled), C Professional (full, audit trail) - same core safety.
+Already done in v9.0.3: LFI probe removed, active opt-in BH_ACTIVE, external default OFF, gzip streaming cap, MD escape, atomic writes, Full Scan 4 parts one report, 133 tests.

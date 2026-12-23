@@ -86,7 +86,7 @@ class TestSecrets(unittest.TestCase):
     def test_dedupe_mask(self):
         from core.parsers import secret_scan
         k="AKIA"+"1"*16; r=secret_scan(k+" "+k)
-        self.assertEqual(len(r),1); self.assertIn("****",r[0][2])
+        self.assertEqual(len(r),1); self.assertEqual(r[0][2],"\u2022"*8)
 
 class TestTakeover(unittest.TestCase):
     def test_match(self):

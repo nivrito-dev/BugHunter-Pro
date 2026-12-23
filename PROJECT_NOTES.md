@@ -54,3 +54,4 @@
 - 129 unit tests; v9.0.1 -> v9.0.2
 
 - Hardening v9.0.3: LFI probe removed, active opt-in BH_ACTIVE=1, external default OFF BH_EXTERNAL=1, gzip streaming cap, MD escape + atomic write, Full Scan 4 parts one report, 133 tests OK, live Full Scan verified example.com 70/C. External lookup prompt: client site hole Enter (na), y only with client permission.
+- Master Hardening Program noted in ROADMAP: Phase 0 audit first, owner approval before edits, security gate/client safety/secret protection/resource control/test coverage over new features.

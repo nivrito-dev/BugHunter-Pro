@@ -183,16 +183,20 @@ def secret_scan(text):
     for name,pat,sev in SECRET_PATTERNS:
         for m in _re.finditer(pat,text):
             v=m.group(0)
-            if v in seen: continue
-            seen.append(v)
-            out.append((name+" in JS",sev,v[:6]+"****"+v[-4:]))
+            import hashlib as _hl
+            _h=_hl.sha256(v.encode()).hexdigest()
+            if _h in seen: continue
+            seen.append(_h)
+            out.append((name+" in JS",sev,"\u2022"*8))
     pat=r"(?i)(?:api[_-]?key|secret|password|token)['\"]?\s*[:=]\s*['\"]([0-9A-Za-z_\-]{20,})['\"]"
     for m in _re.finditer(pat,text):
         v=m.group(1); low=v.lower()
         if any(x in low for x in ("example","your_","xxxx","placeholder","changeme")): continue
-        if _entropy(v)<3.5 or v in seen: continue
-        seen.append(v)
-        out.append(("Generic Secret in JS","medium",v[:6]+"****"+v[-4:]))
+        import hashlib as _hl
+        _h=_hl.sha256(v.encode()).hexdigest()
+        if _entropy(v)<3.5 or _h in seen: continue
+        seen.append(_h)
+        out.append(("Generic Secret in JS","medium","\u2022"*8))
     return out
 
 TAKEOVER_FINGERS={

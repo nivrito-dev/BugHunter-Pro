@@ -56,6 +56,6 @@ class T(unittest.TestCase):
                 z.writestr("classes.dex",b"xx AKIA1234567890ABCDEF http://api.example.com/v1 yy")
             info,issues=analyze_apk(p)
             self.assertEqual(info["dex"],["classes.dex"])
-            self.assertTrue(any("AKIA" in ev or "****" in ev for _,_,ev in issues))
+            self.assertTrue(any(ev=="\u2022"*8 for _,_,ev in issues) and not any("AKIA" in ev for _,_,ev in issues))
             self.assertIn("http://api.example.com/v1",info["cleartext_urls"])
 if __name__=="__main__": unittest.main()
