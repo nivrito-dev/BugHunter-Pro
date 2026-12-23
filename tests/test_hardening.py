@@ -32,3 +32,22 @@ class TestHardening(unittest.TestCase):
             html=open(os.path.join(td,"client",[f for f in os.listdir(os.path.join(td,"client")) if f.endswith(".html")][0])).read()
             self.assertNotIn("<script>",html)
 if __name__=="__main__": unittest.main()
+class TestCRLF(unittest.TestCase):
+    def test_header_crlf_blocked(self):
+        from core.http_client import SafeClient
+        from core.scope_guard import ScopeError
+        c=SafeClient("example.com",delay=0)
+        with self.assertRaises(ScopeError): c.get("https://example.com/",headers={"X-Test":"a\r\nInjected: 1"})
+    def test_url_crlf_blocked(self):
+        from core.http_client import SafeClient
+        from core.scope_guard import ScopeError
+        c=SafeClient("example.com",delay=0)
+        with self.assertRaises(ScopeError): c.get("https://example.com/\r\nInjected: 1")
+class TestScope(unittest.TestCase):
+    def test_bad_targets(self):
+        from core.scope_guard import parse_target, ScopeError
+        for bad in ("ftp://example.com","https://user:pass@example.com","https://example.com:8080","127.0.0.1","localhost","https://example.local"):
+            with self.assertRaises(ScopeError,msg=bad): parse_target(bad)
+    def test_good_target(self):
+        from core.scope_guard import parse_target
+        self.assertEqual(parse_target("https://Example.COM/path"),"example.com")

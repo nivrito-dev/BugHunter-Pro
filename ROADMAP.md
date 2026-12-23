@@ -249,8 +249,8 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 ## Master Hardening Program (owner decision: security gate > new features)
 Priority: Security Gate, Client Safety, Secret Protection, Resource Control, Test Coverage. No version/commit/push without owner approval. Professional mode never disables core safety.
 - [ ] Phase 0: Read-only audit (all sectors, network/subprocess/file/secret paths), P0-P3 report, owner approval
-- [ ] Phase 1: Critical client safety (sector classification registry, active authorization central, no secret-file content retrieval)
-- [ ] Phase 2: Core tool security (SSRF/scope/DNS pinning, decompression, budgets, redirects, file access, redaction)
+- [x] Phase 1: Critical client safety (sector classification registry, active authorization central, no secret-file content retrieval)
+- [x] Phase 2: Core tool security (SSRF/scope/DNS pinning, decompression, budgets, redirects, file access, redaction)
 - [ ] Phase 3: Secret Exposure Engine (masked evidence, local HMAC fingerprint, CONFIRMED/POTENTIAL/INCONCLUSIVE/NOT_TESTED/BLOCKED_BY_SAFETY, leakage tests)
 - [ ] Phase 4: Unified Full Scan orchestrator (10 stages, dedupe, failure isolation, completeness states)
 - [ ] Phase 5: Reporting + privacy (MD/HTML/JSON/terminal/CSV sanitization, checkpoint/log secret safety, external provider consent)

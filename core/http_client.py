@@ -40,6 +40,9 @@ class SafeClient:
     def _once(self, method, url, headers, params, timeout, allow_host=False):
         if method.upper() not in ("GET","HEAD","OPTIONS"):
             raise ScopeError("Safe Mode: only GET/HEAD/OPTIONS, "+method+" blocked (no harm to client)")
+        if any(c in url for c in "\r\n\x00"): raise ScopeError("CRLF in URL blocked")
+        for _k,_v in (headers or {}).items():
+            if any(c in str(_k)+str(_v) for c in "\r\n\x00"): raise ScopeError("CRLF in header blocked")
         ips = self._check(url)
         if not ips:
             raise ScopeError("No validated IP for " + url)
