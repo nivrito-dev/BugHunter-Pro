@@ -94,8 +94,14 @@ class SafeClient:
             SafeClient._bad=(getattr(SafeClient,"_bad",0)+1) if (status==429 or status>=500) else 0
             if SafeClient._bad>=8: SafeClient._breaker_until=time.time()+60; SafeClient._bad=0
             if "gzip" in (dict((k.lower(),v) for k,v in pairs).get("content-encoding","")):
-                try: data=gzip.decompress(data[:_limit])[:_limit]
-                except Exception: pass
+                try:
+                    import zlib as _zl
+                    _d=_zl.decompressobj(31); _out=b""; _cap=min(_limit, max(1048576, len(data)*100))
+                    for _i in range(0,len(data),65536):
+                        _out+=_d.decompress(data[_i:_i+65536], _cap+1-len(_out))
+                        if len(_out)>_cap: break
+                    data=_out[:_limit]
+                except Exception: data=b""
         finally:
             conn.close()
         self._last = SafeClient._last_by_host[self.host] = time.time()

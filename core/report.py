@@ -164,14 +164,22 @@ class Report:
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", str(self.target)).strip(".") or "report"
         base = os.path.join(folder, "my", f"{safe}_{stamp}")
         client_base = os.path.join(folder, "client", f"{safe}_{stamp}")
+        def _md(s):
+            s=str(s).replace("\\","\\\\")
+            for ch in "`*_{}[]()#+-.!|<>":
+                s=s.replace(ch,"\\"+ch)
+            return s.replace("\r"," ").replace("\n","<br>")
+        def _atomic(path,text):
+            _tmp=path+".tmp"
+            with open(_tmp,"w") as fh: fh.write(text)
+            os.replace(_tmp,path)
         _score, _grade = self.score()
         data = {"target": self.target, "created": self.created, "mode": MODE, "incomplete": self.incomplete,
                 "risk_score": _score, "grade": _grade,
                 "summary": self.summary(), "coverage": self.coverage(), "level": __import__("core.levels",fromlist=["normalize"]).normalize(os.environ.get("BH_LEVEL")),
                 "checks": self.checks, "findings": [asdict(f) for f in self.findings]}
-        with open(base + ".json", "w") as fh:
-            json.dump(data, fh, indent=2)
-        lines = [f"# BugHunter-Pro Report: {self.target}", ""] + (["**INCOMPLETE SCAN: this scan did not finish. Re-run or resume before relying on it.**", ""] if self.incomplete else []) + [
+        _atomic(base + ".json", json.dumps(data, indent=2))
+        lines = [f"# BugHunter-Pro Report: {_md(self.target)}", ""] + (["**INCOMPLETE SCAN: this scan did not finish. Re-run or resume before relying on it.**", ""] if self.incomplete else []) + [
                  f"Created: {self.created}", "",
                  f"Risk Score: {_score}/100 (Grade {_grade})",
                  "Summary: " + ", ".join(f"{k}={v}" for k, v in self.summary().items() if v), "",
@@ -179,15 +187,14 @@ class Report:
                  self.coverage()["note"], self.coverage()["methodology"], ""] + __import__("core.levels",fromlist=["explain"]).explain(__import__("core.levels",fromlist=["normalize"]).normalize(os.environ.get("BH_LEVEL")), self.summary(), self.coverage()) + [""]
         if self.checks:
             lines += ["## Checks Performed", "", "| Check | Status | Detail |", "|---|---|---|"]
-            lines += [f"| {c['name']} | {c['status']} | {c['detail']} |" for c in self.checks] + [""]
+            lines += [f"| {_md(c['name'])} | {c['status']} | {_md(c['detail'])} |" for c in self.checks] + [""]
         for f in sorted(self.findings, key=lambda x: SEVERITIES.index(x.severity)):
-            lines += [f"## [{f.severity.upper()}] {f.finding_id} {f.title}",
+            lines += [f"## [{f.severity.upper()}] {f.finding_id} {_md(f.title)}",
                       f"- Status: {f.status} | CWE: {f.cwe or 'n/a'}",
                       f"- Confidence: {f.confidence}",
-                      f"- Evidence: {f.evidence or 'n/a'}",
-                      f"- Fix: {f.recommendation or 'n/a'}", ""]
-        with open(base + ".md", "w") as fh:
-            fh.write("\n".join(lines))
+                      f"- Evidence: {_md(f.evidence or 'n/a')}",
+                      f"- Fix: {_md(f.recommendation or 'n/a')}", ""]
+        _atomic(base + ".md", "\n".join(lines))
         colors = {"critical": "#ff1744", "high": "#ff5722", "medium": "#ffc107",
                   "low": "#03a9f4", "info": "#9e9e9e"}
         rows = ""
@@ -224,8 +231,7 @@ class Report:
         if self.checks:
             _chk="<h2>Checks Performed</h2><table border=1 cellpadding=6 cellspacing=0><tr><th>Check</th><th>Status</th><th>Detail</th></tr>"+"".join(f"<tr><td>{html.escape(c['name'])}</td><td>{c['status']}</td><td>{html.escape(c['detail'])}</td></tr>" for c in self.checks)+"</table><p>PASS means the check ran and recorded no finding. It does not prove the target is free of that issue.</p>"
         client = page.replace("<h1>BugHunter-Pro Report</h1>","<h1>Security Assessment Report</h1>"+_exec+_scope+_lim+_chk+"<h2>Findings</h2>")
-        with open(client_base + "_client.html", "w") as fh:
-            fh.write(client)
+        _atomic(client_base + "_client.html", client)
         # Learning report: Bangla-English mix for the owner
         lessons = [
             ("xss", "XSS mane attacker er script victim er browser e chole. Cookie/session churi hote pare. Fix: output escape kora."),
@@ -255,9 +261,9 @@ class Report:
                     tip = v; break
             learn += [f"## [{f.severity.upper()}] {f.title}",
                       f"- Confidence: {f.confidence} (high mane nishchit, low mane sondeho)",
-                      f"- Evidence: {f.evidence or 'n/a'}",
+                      f"- Evidence: {_md(f.evidence or 'n/a')}",
                       f"- Bujhiye boli: {tip}",
-                      f"- Fix: {f.recommendation or 'n/a'}", ""]
+                      f"- Fix: {_md(f.recommendation or 'n/a')}", ""]
         if not self.findings:
             learn += ["Kono finding nai. Mane ei sector e ja check kora hoyeche sob thik ache.", ""]
         if MODE != "report":

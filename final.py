@@ -20,7 +20,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v9.0.2 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v9.0.3 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -39,7 +39,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v9.0.2",C)
+ cen("HUNTER-PRO v9.0.3",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -126,6 +126,10 @@ def dom(raw=None):
             try: os.environ["BH_INTERVAL"]=str(min(max(float(_a or 1),0),60))
             except Exception: os.environ["BH_INTERVAL"]="1"
             cen("[*] Request interval: "+os.environ["BH_INTERVAL"]+"s porpor",Y)
+        if "BH_EXTERNAL" not in os.environ and sys.stdin.isatty():
+            _e=input(Y+"[~] External lookup (crt.sh/dns.google, domain baire jabe)? (y/N, Enter=na): "+X).strip().lower()
+            os.environ["BH_EXTERNAL"]="1" if _e=="y" else "0"
+            cen("[*] External lookup: "+("ON" if _e=="y" else "OFF (private mode)"),Y)
         os.environ["BH_TARGET"]=host
         try:
             from core.http_client import canonical_twin
@@ -154,9 +158,9 @@ def req_get(url, **kw):
    from core.http_client import SafeClient as _SC
    _ext=_h in ("dns.google","crt.sh","api.certspotter.com","api.hackertarget.com","cloudflare-dns.com")
    import os as _os
-   if _ext and _os.environ.get("BH_NO_EXTERNAL")=="1": raise RuntimeError("external blocked: "+_h)
+   if _ext and (_os.environ.get("BH_NO_EXTERNAL")=="1" or _os.environ.get("BH_EXTERNAL")!="1"): raise RuntimeError("external blocked (private mode): "+_h)
    if _ext and not globals().get("_EXT_NOTED"):
-    globals()["_EXT_NOTED"]=1; cen("[*] Note: client domain third-party site e jabe (crt.sh, dns.google, certspotter, hackertarget, cloudflare-dns). Bondho: BH_NO_EXTERNAL=1",Y)
+    globals()["_EXT_NOTED"]=1; cen("[*] Note: external lookup ON, client domain third-party site e jabe (crt.sh, dns.google, certspotter, hackertarget, cloudflare-dns)",Y)
    _hk=None
    import re as _re2, time as _tm
    if not _ext and _re2.fullmatch(r"https://[^/]+/?",url) and not any(k.lower() in ("cookie","authorization") for k in kw.get("headers",{})):
@@ -166,7 +170,7 @@ def req_get(url, **kw):
    r = _SC(_h,delay=0 if _ext else 0.2,strict=_ext).get(url, **kw)
    if _hk and r.status_code==200: _HOME_CACHE[_hk]=(_tm.time(),r)
    delay=retry_delay(r.status_code,r.headers,attempt)
-   if delay is not None:
+   if delay is not None and attempt < (0 if _is_ext else 2):
     cen("[*] Server "+str(r.status_code)+", "+str(delay)+"s wait...", Y)
     import time; time.sleep(delay); continue
    return r
@@ -561,7 +565,7 @@ def s17(d):
   cen("Baseline (fake path): "+str(base.status_code),W)
   for p in paths:
    try:
-    r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro","Range":"bytes=0-8191"},allow_redirects=False)
+    r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro","Range":"bytes=0-1023"},allow_redirects=False)
     if r.status_code in (200,206) and base.status_code!=200:
      sig={".env":(b"=",),"config":(b"[core]",),"DS_Store":(b"Bud1",),".bak":(b"<?php",b"DB_"),"backup.zip":(b"PK\x03\x04",),"phpinfo":(b"phpinfo()",b"PHP Version"),"adminer":(b"adminer",b"Adminer"),"HEAD":(b"ref:",),"entries":(b"dir",),"composer":(b"require",),"package":(b"dependencies",),"credentials":(b"aws_access",),"id_rsa":(b"PRIVATE KEY",),".sql":(b"CREATE TABLE",b"INSERT INTO"),"web.config":(b"<configuration",),"htpasswd":(b":$apr1$",b":$2y$"),"server-status":(b"Apache Server Status",)}
      key=[k for k in sig if k in p][0]
@@ -972,12 +976,8 @@ def s29(d):
       rep.add("Template injection possible "+p.path,"critical","{{7*7}} evaluated to 49 in param "+param,"Never render user input as template")
       found+=1
      if param.lower() in ("file","page","path","template","include"):
-      q=dict(qs); q[param]=["../../../../etc/passwd"]
-      r=req_get(p._replace(query=urlencode(q,doseq=True)).geturl(),timeout=8)
-      if "root:x:0:0" in r.text:
-       cen("[!] LFI: "+p.path+"?"+param,R)
-       rep.add("Local file inclusion "+p.path,"critical","/etc/passwd content in param "+param,"Whitelist allowed files")
-       found+=1
+      cen("[?] File-path param: "+p.path+"?"+param+" (production e system-file probe na, staging e verify)",Y)
+      rep.add("File-path parameter present "+p.path,"low","Param '"+param+"' file/page type","Whitelist allowed files; staging e synthetic file diye verify koro")
     except Exception:
      pass
   sinks=[s for s in ("innerHTML","document.write","eval(","insertAdjacentHTML") if s in home.text]
@@ -1033,6 +1033,15 @@ def combined(d, funcs, kind="basic"):
  rep=Report(d)
  _lbl={"01":"Network & IP","02":"DNSSEC","03":"Subdomains","04":"Security Headers","05":"Server Fingerprint","06":"Database Exposure","07":"Broken Access Control","08":"API Security","12":"TLS/SSL","13":"Robots & Sitemap","14":"Cookies","15":"CORS","16":"HTTP Methods","17":"Sensitive Files","18":"Email Security (SPF/DKIM/DMARC)","19":"Host Header Injection","20":"Cache Security","21":"Open Redirect","22":"HTTPS Redirect","23":"Directory Listing & Fuzzing","24":"Robots Secrets","25":"Port Scan","26":"JS Secrets","27":"Subdomain Takeover","28":"Recovery Files","29":"Deep Probe","30":"CMS Fingerprint","33":"SQL Injection","34":"XSS","35":"CSRF","36":"SSRF","37":"IDOR/BOLA","38":"Authentication","39":"Session","40":"JWT/OAuth","41":"Reset/2FA","42":"Rate Limiting","43":"File Upload","44":"CmdInj/SSTI","45":"XXE","46":"Traversal/LFI","47":"Clickjacking","48":"CRLF","49":"Mass Assignment","50":"GraphQL","51":"WebSocket","52":"CVE/Library","53":"WAF","54":"Info Disclosure","55":"Business Logic","56":"Git/Backup Leak","57":"Param Discovery","58":"Cache Poisoning","59":"Deserialization"}
  _names={v:k+" "+_lbl.get(k,"") for k,v in SECTORS.items()}
+ _blocked=[]
+ if _o.environ.get("BH_ACTIVE")!="1":
+  _act={"25","29","33","34","44","46"}
+  for _f in list(funcs):
+   _n=_names.get(_f,_f.__name__)
+   if _n.split(" ")[0] in _act:
+    funcs=[x for x in funcs if x is not _f]
+    rep.add_check("Sector "+_n,"UNKNOWN","BLOCKED BY SAFETY: active validation default Full Scan e bondho; alada onumoti diye BH_ACTIVE=1 set korle cholbe")
+    _blocked.append(_n)
  _ckpt="reports/.checkpoint_"+d+"_"+kind+".json"; _done=[]; _missed=[]
  if _o.path.exists(_ckpt):
   _ans="n" if _o.environ.get("BH_FRESH")=="1" else "y"
@@ -1049,11 +1058,24 @@ def combined(d, funcs, kind="basic"):
  def _save_ckpt():
   _o.makedirs("reports",exist_ok=True)
   _j.dump({"target":d,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w"))
+ _PARTS=[("Part 1/4 Passive Recon",{"01","02","03","12","13","18","27"}),
+  ("Part 2/4 Surface Mapping",{"05","08","23","24","26","30","50","51","57"}),
+  ("Part 3/4 Safe Assessment",None),
+  ("Part 4/4 Active Validation (opt-in)",{"25","29","33","34","44","46"})]
+ def _partof(_n):
+  _s=_n.split(" ")[0]
+  for _i,(_t,_set) in enumerate(_PARTS):
+   if _set and _s in _set: return _i
+  return 2
+ funcs=sorted(funcs,key=lambda _f:(_partof(_names.get(_f,_f.__name__)),_names.get(_f,_f.__name__)))
+ _curpart=[-1]
  for _round in range(3):
   _missed=[]
   for f in funcs:
    _name=_names.get(f,f.__name__)
    if _name in _done: continue
+   _pi=_partof(_name)
+   if _pi!=_curpart[0]: _curpart[0]=_pi; cen("="*50,C); cen(_PARTS[_pi][0]+" shuru (report ekta-i hobe sheshe)",C)
    _b=set(_g.glob("reports/my/"+d+"_*.json"))
    import signal as _sig
    def _wd(signum,frame):
@@ -1083,6 +1105,9 @@ def combined(d, funcs, kind="basic"):
   if _round<2:
    cen("Missing sector abar cholbe ("+str(_round+2)+"/3 round): "+", ".join(_missed),Y)
    __import__("time").sleep(10)
+ if _blocked:
+  cen("="*50,C); cen("Part 4/4 Active Validation (opt-in) shuru (report ekta-i hobe sheshe)",C)
+  for _n in _blocked: cen("[*] BLOCKED BY SAFETY (active, opt-in lagbe): "+_n,Y)
  j,m=rep.save(); base=m[:-3]
  if _missed:
   _save_ckpt(); cen("Miss hoise: "+", ".join(_missed)+" | Net thik hole eki command abar dao, shudhu egulo cholbe ar report e jukto hobe",Y)
@@ -1139,7 +1164,7 @@ SECTORS["60"]=s60; SECTORS["61"]=s61
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v9.0.2")
+  print("BugHunter-Pro v9.0.3")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
@@ -1283,7 +1308,7 @@ if len(sys.argv)>1:
  elif args[0]=="--doctor":
   from core.doctor import doctor; print(doctor())
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v9.0.2")
+  print("BugHunter-Pro v9.0.3")
  else:
   domain=None; sec=None; full=False; secs=None; i=0
   while i<len(args):
@@ -1316,7 +1341,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v9.0.2 - 54 scan sectors (01-30 basic + 33-59 advanced, advanced not in Full Scan) + Basic Full Scan, Report, About, Resume, Performance, JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v9.0.3 - 54 scan sectors (01-30 basic + 33-59 advanced, advanced not in Full Scan) + Basic Full Scan, Report, About, Resume, Performance, JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):

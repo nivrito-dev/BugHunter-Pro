@@ -1,12 +1,20 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v9.0.2
+## Current status: v9.0.3
 - 32 menu items: 27 scan sectors (01-08, 12-30) + Full Scan (09) + Report (10) + About (11) + Resume (31) + Performance (32)
 - Unified platform phases 0-12 complete: web/API/APK/source/SBOM-CVE/network/auth, --level, --diff retest, --doctor
-- 121 unit tests passing
+- 133 unit tests passing
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
 - Report manager (10): client/learning report viewer + phone Download export
+
+## Done in v9.0.3 (hardening)
+- [x] No production LFI system-file probes; file-path params reported as surface only
+- [x] Active sectors opt-in only in Full Scan (BH_ACTIVE=1), BLOCKED BY SAFETY otherwise; port scan excluded by default
+- [x] Full Scan in 4 parts, checkpoint/resume, one combined report
+- [x] Streaming gzip caps, external lookups default OFF, Markdown escape, atomic writes
+- [x] Live Full Scan verified (example.com 70/C, one combined report, Part 4/4 blocked at end)
+- [x] crt.sh 502/timeout clean fallback, DKIM duplicate lines deduped
 
 ## Done in the accuracy audit
 - [x] Fixed DNSSEC (02) and Subdomain (03) checks

@@ -142,7 +142,10 @@ def dkim_issues(txts):
             issues.append(("DKIM key likely under 1024-bit", "medium", str(len(tags["p"])) + " chars"))
         if tags.get("t", "").lower() == "y":
             issues.append(("DKIM in test mode", "low", rec[:80]))
-    return issues
+    seen=set(); out=[]
+    for i in issues:
+        if i[0] not in seen: seen.add(i[0]); out.append(i)
+    return out
 
 def caa_issues(recs):
     if not recs: return [("Missing CAA record", "low", "No CAA")]

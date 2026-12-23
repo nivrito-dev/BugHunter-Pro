@@ -47,8 +47,10 @@
 - Report fix: menu 10 See opens client HTML via local http.server 127.0.0.1:8765 + termux-open-url (content:// and file:// fail in browser). Needs procps (pkill) + termux-api, both in install.sh/README package list.
 - Auto-download fix: core/report.py wrap now passes client HTML path to export_client_reports; scan end downloads HTML+PDF+CSV+JSON+hash to Download/BugHunter-Pro, learning report excluded. Live-verified.
 
-## Current status (v9.0.2)
+## Current status (v9.0.3)
 - Client-protection audit done, detection unchanged
 - Interval: prompt (Enter=1s) or --interval/--delay N (0-60s); actual gap = interval + response, never faster. Premium 1s: 10-18 min, 5s: 42-60 min
 - Scope lock (BH_TARGET), circuit breaker 8x429/5xx -> 60s, sector timeout max(240, interval*90)
 - 129 unit tests; v9.0.1 -> v9.0.2
+
+- Hardening v9.0.3: LFI probe removed, active opt-in BH_ACTIVE=1, external default OFF BH_EXTERNAL=1, gzip streaming cap, MD escape + atomic write, Full Scan 4 parts one report, 133 tests OK, live Full Scan verified example.com 70/C. External lookup prompt: client site hole Enter (na), y only with client permission.

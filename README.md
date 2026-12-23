@@ -1,10 +1,10 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v9.0.2
+# BugHunter-Pro v9.0.3
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
-54 read-only scan sectors (27 Basic + 27 Advanced), scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 129 unit tests.
+54 read-only scan sectors (27 Basic + 27 Advanced), scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 133 unit tests.
 
 ![Screenshot](screenshot-v9.0.2.jpg)
 
@@ -126,8 +126,7 @@ macOS: brew install git python3, then Step 3-4 with python3.
 Only use on sites you have permission to test, such as bug bounty programs.
 
 ## Privacy / third-party data
-Subdomain and DNS checks query crt.sh, certspotter, dns.google, hackertarget and cloudflare-dns, so the target domain is shared with those services. The optional `--cve` check sends dependency names/versions to OSV.dev. To block all of it (fully offline except the target itself):
-`BH_NO_EXTERNAL=1 python3 final.py`
+Private mode is the default: external lookups (crt.sh, certspotter, dns.google, hackertarget, cloudflare-dns) are OFF unless you answer yes at the scan prompt or set `BH_EXTERNAL=1`, because they share the target domain with those services. The optional `--cve` check sends dependency names/versions to OSV.dev. `BH_NO_EXTERNAL=1` forces them off.
 Reports are saved under `reports/` with owner-only permissions.
 
 ## Author
@@ -140,7 +139,7 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 129 unit tests, parsers verified against fixture responses
+- 133 unit tests, parsers verified against fixture responses
 - Hardened: sanitized report filenames, slow-drip response deadline, no Markdown injection, pinned dependencies
 - Three full scans, each one combined client HTML with every sector report merged in one file: 09 Basic (27 sectors), 60 Advanced (33-59 only, 27 sectors), 61 Premium (Basic+Advanced, 54 sectors)
 - Advanced sectors 33-59 (also runnable individually): SQLi, XSS, CSRF, SSRF, IDOR/BOLA (own A/B accounts), Auth, Session, JWT/OAuth, Reset/2FA, Rate Limit, Upload, SSTI, XXE, Traversal/LFI, Clickjacking, CRLF, Mass Assignment, GraphQL, WebSocket, CVE/Library, WAF, Info Disclosure, Business Logic, Git/Backup Leak, Param Discovery, Cache Poisoning, Deserialization. Safety-first: no brute-force/OTP guessing/race bursts/smuggling payloads; guided UNKNOWN where a write or attack would be needed
@@ -149,6 +148,12 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### v9.0.3 (hardening)
+- Client safety: no production system-file (LFI) probes, sensitive-file reads capped at 1KB, active sectors (25 Port, 29 Deep Probe, 33 SQLi, 34 XSS, 44 SSTI, 46 LFI) excluded from default Full Scan and marked BLOCKED BY SAFETY unless BH_ACTIVE=1
+- Full Scan runs in 4 parts (Passive Recon, Surface Mapping, Safe Assessment, Active Validation opt-in) with checkpoint/resume, still ONE combined report file
+- Tool security: streaming gzip decompression with output/ratio caps, external lookups default OFF (private mode, opt-in prompt), Markdown escaping, atomic report writes, Pillow pinned
+- 133 unit tests (4 new hardening tests)
+- Live-verified Full Scan on example.com (70/C): Part 4/4 BLOCKED BY SAFETY at end, DKIM dedupe, crt.sh 502/timeout handled cleanly
 ### v9.0.2
 - Client-protection audit: every sector checked for side effects, detection unchanged
 - Custom request interval: prompt after authorization (Enter = 1s) plus --interval/--delay; sector timeout scales with interval
@@ -232,7 +237,7 @@ python3 final.py --screenshot example.com  # optional, needs Chromium
 ```
 
 ## Roadmap
-See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v9.0.2, including safety + hardening audits. No open roadmap items.
+See [ROADMAP.md](ROADMAP.md) for status. All phases complete through v9.0.3, including safety + hardening audits. No open roadmap items.
 
 ## Safety guarantee
 - Read-only: only GET/OPTIONS-style checks, never POST/PUT/DELETE, no payloads that change data

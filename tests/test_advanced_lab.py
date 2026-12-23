@@ -33,7 +33,6 @@ def lab(u,**k):
         if v.endswith("'"): return Resp("You have an error in your SQL syntax")
         if "bhx7k9" in v and '<>"' in v: return Resp("echo "+v)
         if "{{7*7}}" in v or "${7*7}" in v: return Resp("result 49bhx")
-        if "etc/passwd" in v: return Resp("root:x:0:0:root:/root:/bin/bash")
         if "X-BH-Test" in v: return Resp("ok",headers={"X-BH-Test":"1"})
     return Resp(HOME,headers={"Set-Cookie":"session=abc; Path=/","Server":"Apache/2.4.49"})
 S=make_sectors(lab,FakeReport,lambda t,c="":None,lambda n,t:None,lambda d,k:None,"","","","")
@@ -43,7 +42,7 @@ class TestLab(unittest.TestCase):
     def test_lab_findings(self):
         expect={"33":"SQL injection","34":"Reflected XSS","35":"CSRF","36":"SSRF","38":"Login form uses GET",
         "39":"Session cookie missing","40":"OAuth","43":"Upload form","44":"Template injection",
-        "45":"XML-processing","46":"Local file inclusion","47":"Clickjacking","48":"CRLF",
+        "45":"XML-processing","46":"File-path parameter","47":"Clickjacking","48":"CRLF",
         "49":"Sensitive fields","50":"introspection","51":"Insecure WebSocket","52":"Outdated jquery",
         "54":"Version disclosure","55":"Price in hidden","56":"Exposed file","58":"X-Forwarded-Host",
         "59":"Serialized data"}

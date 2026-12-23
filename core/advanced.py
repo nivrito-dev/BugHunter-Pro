@@ -229,15 +229,10 @@ def make_sectors(req_get,Report,cen,sector,mark_missing,G,Y,R,W):
             p=urlparse(u); qs=parse_qs(p.query)
             for param in list(qs)[:3]:
                 if param.lower() not in ("file","page","path","template","include","doc","view","load","name"): continue
-                for payload,mark in (("../../../../etc/passwd","root:x:0:0"),("..\\..\\..\\..\\windows\\win.ini","[fonts]")):
-                    try:
-                        q=dict(qs); q[param]=[payload]
-                        r=req_get(p._replace(query=urlencode(q,doseq=True)).geturl(),timeout=8)
-                        if mark in r.text:
-                            rep.add("Local file inclusion "+p.path,"critical","System file content via param "+param,"Whitelist allowed files; never join user input to paths",confidence="high"); found+=1
-                    except Exception: pass
+                rep.add("File-path parameter present "+p.path,"low","Param '"+param+"' file/page type; production e system-file probe chalano hoy na","Whitelist allowed files; never join user input to paths; staging/lab e synthetic file diye verify koro",confidence="medium"); found+=1
         rep.add_check("RFI","UNKNOWN","remote file include test kora hoy na; allow_url_include off kina config e dekho")
-        done(rep,"Path traversal/LFI",found,"System file content pawa jay nai")
+        rep.add_check("LFI active probe","UNKNOWN","BLOCKED BY SAFETY: production e /etc/passwd type probe chalano hoy na; staging e synthetic file diye manual verify")
+        done(rep,"Path traversal/LFI surface",found,"File-path parameter pawa jay nai")
     @reg("47","CLICKJACKING CHECK")
     def s47(d,rep):
         h=home(d); hd=hdr(h); xfo=hd.get("x-frame-options",""); csp=hd.get("content-security-policy",""); found=0
@@ -348,7 +343,7 @@ def make_sectors(req_get,Report,cen,sector,mark_missing,G,Y,R,W):
         checks=[("/.git/HEAD","ref:"),("/.env","="),("/.git/config","[core]"),("/backup.zip","PK"),("/db.sql","CREATE TABLE"),("/.svn/entries",""),("/config.php.bak","<?php"),("/wp-config.php.bak","DB_")]
         for path,mark in checks:
             try:
-                r=req_get("https://"+d+path,timeout=8,allow_redirects=False,headers={"Range":"bytes=0-8191"})
+                r=req_get("https://"+d+path,timeout=8,allow_redirects=False,headers={"Range":"bytes=0-1023"})
                 soft=base is not None and r.status_code==base.status_code and abs(len(r.text)-len(base.text))<100
                 if r.status_code in (200,206) and not soft and (not mark or mark in r.text[:2000]):
                     rep.add("Exposed file "+path,"high","200 with expected content marker","Block dotfiles/backups at server; rotate leaked secrets",confidence="high"); found+=1; cen("[!] Khola: "+path,R)
