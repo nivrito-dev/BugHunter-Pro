@@ -27,7 +27,11 @@ def findings_csv(report,path):
     os.makedirs(os.path.dirname(os.path.abspath(path)),exist_ok=True)
     with open(path,"w",newline="",encoding="utf-8-sig") as fh:
         w=csv.DictWriter(fh,fieldnames=cols,extrasaction="ignore"); w.writeheader()
-        for r in rows: r=dict(r); r["report_sha256"]=h; w.writerow(r)
+        for r in rows:
+            r=dict(r); r["report_sha256"]=h
+            for k,v in r.items():
+                if isinstance(v,str) and v[:1] in ("=","+","-","@","\t","\r"): r[k]="'"+v
+            w.writerow(r)
     return path
 
 def _pdf_escape(s):

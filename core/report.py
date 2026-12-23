@@ -93,9 +93,9 @@ class Finding:
             raise ValueError("Bad status: " + self.status)
         if self.lifecycle not in LIFECYCLES:
             raise ValueError("Bad lifecycle: " + self.lifecycle)
-        self.title = " ".join(str(self.title).split())
+        self.title = redact(" ".join(str(self.title).split()))
         self.evidence = redact(to_english(self.evidence))
-        self.recommendation = to_english(self.recommendation)
+        self.recommendation = redact(to_english(self.recommendation))
         if not self.classification:
             self.classification = ("informational" if self.severity == "info" else
                                    "confirmed" if self.confidence == "high" and self.evidence else "suspected")
@@ -135,7 +135,7 @@ class Report:
         self.findings.append(f)
         return f
     def add_check(self, name, status, detail=""):
-        self.checks.append({"name": " ".join(str(name).split()), "status": status.upper(), "detail": to_english(detail)})
+        self.checks.append({"name": redact(" ".join(str(name).split())), "status": status.upper(), "detail": redact(to_english(detail))})
     def coverage(self):
         checks={st: sum(1 for c in self.checks if c["status"]==st) for st in ("PASS","FAIL","UNKNOWN","ERROR")}
         cls={"confirmed":0,"suspected":0,"informational":0}

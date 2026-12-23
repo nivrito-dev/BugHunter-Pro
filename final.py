@@ -6,7 +6,8 @@ dns.resolver.default_resolver=dns.resolver.Resolver(configure=False)
 dns.resolver.default_resolver.nameservers=["8.8.8.8","1.1.1.1"]
 R="\033[91m";G="\033[92m";Y="\033[93m";C="\033[96m";P="\033[95m";W="\033[97m";X="\033[0m"
 def cen(t,col=""):
- t="".join(c for c in str(t) if c>=" " and c!="\x7f")
+ from core.report import redact as _red
+ t=_red("".join(c for c in str(t) if c>=" " and c!="\x7f"))
  w=shutil.get_terminal_size().columns
  print(col+t.center(w)+X)
 def menu():
@@ -1058,7 +1059,7 @@ def combined(d, funcs, kind="basic"):
    _o.remove(_ckpt); cen("Checkpoint batill, notun kore shuru",Y)
  def _save_ckpt():
   _o.makedirs("reports",exist_ok=True)
-  _j.dump({"target":d,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w"))
+  _j.dump({"target":d,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w")); _o.chmod(_ckpt,0o600)
  from core.orchestrator import STAGES as _PARTS, stage_of as _stageof, dedupe as _dedupe, completeness as _compl
  cen("="*50,C); cen(_PARTS[0][0]+" shuru (report ekta-i hobe sheshe)",C)
  def _partof(_n): return _stageof(_n.split(" ")[0])
