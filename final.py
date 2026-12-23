@@ -1059,15 +1059,9 @@ def combined(d, funcs, kind="basic"):
  def _save_ckpt():
   _o.makedirs("reports",exist_ok=True)
   _j.dump({"target":d,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w"))
- _PARTS=[("Part 1/4 Passive Recon",{"01","02","03","12","13","18","27"}),
-  ("Part 2/4 Surface Mapping",{"05","08","23","24","26","30","50","51","57"}),
-  ("Part 3/4 Safe Assessment",None),
-  ("Part 4/4 Active Validation (opt-in)",{"25","29","33","34","44","46"})]
- def _partof(_n):
-  _s=_n.split(" ")[0]
-  for _i,(_t,_set) in enumerate(_PARTS):
-   if _set and _s in _set: return _i
-  return 2
+ from core.orchestrator import STAGES as _PARTS, stage_of as _stageof, dedupe as _dedupe, completeness as _compl
+ cen("="*50,C); cen(_PARTS[0][0]+" shuru (report ekta-i hobe sheshe)",C)
+ def _partof(_n): return _stageof(_n.split(" ")[0])
  funcs=sorted(funcs,key=lambda _f:(_partof(_names.get(_f,_f.__name__)),_names.get(_f,_f.__name__)))
  _curpart=[-1]
  for _round in range(3):
@@ -1097,7 +1091,7 @@ def combined(d, funcs, kind="basic"):
      _doc=_j.load(open(_path)); _fs+=_doc.get("findings",[]); _cks+=_doc.get("checks",[])
     except Exception: pass
    for _c in _cks: rep.add_check(_name+": "+str(_c.get("name","")),_c.get("status","UNKNOWN"),_c.get("detail",""))
-   for x in _fs: rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
+   for x in _dedupe(_fs): rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
    _inc=[x for x in _fs if "incomplete" in x["title"].lower()]
    _real=[x for x in _fs if x["severity"]!="info" and x not in _inc]
    rep.add_check("Sector "+_name,"FAIL" if _real else ("UNKNOWN" if (_inc or any(_c.get("status")=="UNKNOWN" for _c in _cks)) else "PASS"),str(len(_real))+" finding(s)"+(", "+str(len(_inc))+" incomplete" if _inc else ""))
@@ -1107,8 +1101,12 @@ def combined(d, funcs, kind="basic"):
    cen("Missing sector abar cholbe ("+str(_round+2)+"/3 round): "+", ".join(_missed),Y)
    __import__("time").sleep(10)
  if _blocked:
-  cen("="*50,C); cen("Part 4/4 Active Validation (opt-in) shuru (report ekta-i hobe sheshe)",C)
+  cen("="*50,C); cen("Stage 9/10 Active Validation (opt-in) shuru (report ekta-i hobe sheshe)",C)
   for _n in _blocked: cen("[*] BLOCKED BY SAFETY (active, opt-in lagbe): "+_n,Y)
+ _state=_compl(len(_done)+len(_missed)+len(_blocked),_done,_missed,_blocked)
+ rep.incomplete=_state in ("INCOMPLETE","NOT_TESTED")
+ rep.add_check("Scan completeness","UNKNOWN" if rep.incomplete else "PASS",_state+" done="+str(len(_done))+" missed="+str(len(_missed))+" blocked="+str(len(_blocked)))
+ cen("="*50,C); cen("Stage 10/10 Reporting & Verification: "+_state,C)
  j,m=rep.save(); base=m[:-3]
  if _missed:
   _save_ckpt(); cen("Miss hoise: "+", ".join(_missed)+" | Net thik hole eki command abar dao, shudhu egulo cholbe ar report e jukto hobe",Y)

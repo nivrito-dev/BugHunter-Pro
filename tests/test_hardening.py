@@ -12,7 +12,7 @@ class TestHardening(unittest.TestCase):
         self.assertIn("ACTIVE_GATED",s); self.assertIn("is_registered",s)
         self.assertIn('BH_EXTERNAL")!="1"',s)
         self.assertIn("BLOCKED BY SAFETY",s)
-        self.assertIn("Part 4/4 Active Validation",s)
+        self.assertIn("Stage 9/10 Active Validation",s)
     def test_gzip_streaming_cap(self):
         s=open("core/http_client.py").read()
         self.assertNotIn("gzip.decompress",s)

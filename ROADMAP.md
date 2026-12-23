@@ -252,7 +252,7 @@ Priority: Security Gate, Client Safety, Secret Protection, Resource Control, Tes
 - [x] Phase 1: Critical client safety (sector classification registry, active authorization central, no secret-file content retrieval)
 - [x] Phase 2: Core tool security (SSRF/scope/DNS pinning, decompression, budgets, redirects, file access, redaction)
 - [x] Phase 3: Secret Exposure Engine (masked evidence, local HMAC fingerprint, CONFIRMED/POTENTIAL/INCONCLUSIVE/NOT_TESTED/BLOCKED_BY_SAFETY, leakage tests)
-- [ ] Phase 4: Unified Full Scan orchestrator (10 stages, dedupe, failure isolation, completeness states)
+- [x] Phase 4: Unified Full Scan orchestrator (10 stages, dedupe, failure isolation, completeness states)
 - [ ] Phase 5: Reporting + privacy (MD/HTML/JSON/terminal/CSV sanitization, checkpoint/log secret safety, external provider consent)
 - [ ] Phase 6: Testing (40 security regression areas, synthetic secrets only, executed results)
 - [ ] Phase 7: Documentation sync (README/ROADMAP/security policy/install)
