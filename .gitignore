@@ -5,3 +5,4 @@
 *.pyc
 __pycache__/
 reports/
+reports/.hmac_key
