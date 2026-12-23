@@ -228,7 +228,7 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 - [x] Gallery export: cp to /sdcard/Pictures/BugHunter-Pro/ + termux-media-scan
 
 ## Final test (sorbosheshe, sob kaj shesh hole)
-- [ ] FINAL TEST: Full scan chaliye proof PNG koy page hoy check kora
+- [x] FINAL TEST: Full scan chaliye proof PNG koy page hoy check kora
 
 ## Phase 14 (done)
 - [x] PDF client report (pure-python, Termux-friendly)

@@ -1,5 +1,5 @@
 # Release Readiness - Master Hardening Program
-Verdict: NOT READY for release/push yet. Hardening acceptance PASSES; 2 owner items remain.
+Verdict: READY pending owner approval for version bump/push. Hardening acceptance PASSES; final live test done (example.com full scan, proof PNG 4 pages, score 70/C, no missing sector).
 ## Acceptance criteria (executed: 158 tests OK)
 | Criterion | Status | Evidence |
 |---|---|---|
@@ -14,8 +14,7 @@ Verdict: NOT READY for release/push yet. Hardening acceptance PASSES; 2 owner it
 | 40 regression areas, synthetic only | PASS | SECURITY_TEST_MATRIX.md, 158 tests |
 | Docs synced | PASS | README/SECURITY.md/ROADMAP |
 ## Blockers before release
-1. FINAL TEST (ROADMAP line 231): live full scan, check proof PNG page count - not yet run.
-2. Owner approval for version bump / push (program rule: no version/commit/push without owner approval; commits so far are local only).
+1. Owner approval for version bump / push (program rule: no version/commit/push without owner approval; commits so far are local only).
 ## Notes
 - Phase 0 audit was completed and owner-approved before Phase 1 (checkbox synced).
 - Windows/macOS still unverified (README honest status).
