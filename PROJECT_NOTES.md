@@ -55,3 +55,8 @@
 
 - Hardening v9.0.3: LFI probe removed, active opt-in BH_ACTIVE=1, external default OFF BH_EXTERNAL=1, gzip streaming cap, MD escape + atomic write, Full Scan 4 parts one report, 133 tests OK, live Full Scan verified example.com 70/C. External lookup prompt: client site hole Enter (na), y only with client permission.
 - Master Hardening Program noted in ROADMAP: Phase 0 audit first, owner approval before edits, security gate/client safety/secret protection/resource control/test coverage over new features.
+
+## Current status (v9.1.0)
+- 54 sectors (27 Basic + 27 Advanced), full scans 09/60/61, unified 10-stage orchestration, paginated proof PNG, scan diff, asset inventory
+- Stage header fix (skip notice, no duplicate Stage 9); TLS 1.0/1.1 findings verified present (BH-004/005 on example.com)
+- 158 unit tests OK; final live test example.com 70/C, proof 4 pages; README/ROADMAP/RELEASE_READINESS synced for release

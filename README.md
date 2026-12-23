@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v9.0.3
+# BugHunter-Pro v9.1.0
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
@@ -149,6 +149,12 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### v9.1.0
+- 54 sectors: 27 Basic (01-30) + 27 Advanced (33-59); three full scans: 09 Basic, 60 Advanced, 61 Premium (all 54), each one combined report
+- Unified 10-stage Full Scan with dedupe, completeness state (COMPLETE / COMPLETE_WITH_BLOCKED_BY_SAFETY / INCOMPLETE), scan diff vs previous scan, asset inventory change tracking
+- Proof PNG: paginated client proof images (example.com full scan: 4 pages), auto-export to Download/BugHunter-Pro and Gallery
+- Stage header fix: stages with no Basic sector are announced as skipped, Stage 9 header no longer printed twice
+- 158 unit tests; final live test: example.com Basic Full Scan, score 70/C, no missing sector
 ### v9.0.3 (hardening)
 - Client safety: no production system-file (LFI) probes, sensitive-file reads capped at 1KB, active sectors (25 Port, 29 Deep Probe, 33 SQLi, 34 XSS, 44 SSTI, 46 LFI) excluded from default Full Scan and marked BLOCKED BY SAFETY unless BH_ACTIVE=1
 - Full Scan runs in 4 parts (Passive Recon, Surface Mapping, Safe Assessment, Active Validation opt-in) with checkpoint/resume, still ONE combined report file

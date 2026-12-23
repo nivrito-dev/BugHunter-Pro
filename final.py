@@ -21,7 +21,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v9.0.3 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v9.1.0 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -40,7 +40,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v9.0.3",C)
+ cen("HUNTER-PRO v9.1.0",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -1064,14 +1064,16 @@ def combined(d, funcs, kind="basic"):
  cen("="*50,C); cen(_PARTS[0][0]+" shuru (report ekta-i hobe sheshe)",C)
  def _partof(_n): return _stageof(_n.split(" ")[0])
  funcs=sorted(funcs,key=lambda _f:(_partof(_names.get(_f,_f.__name__)),_names.get(_f,_f.__name__)))
- _curpart=[-1]
+ _curpart=[0]
  for _round in range(3):
   _missed=[]
   for f in funcs:
    _name=_names.get(f,f.__name__)
    if _name in _done: continue
    _pi=_partof(_name)
-   if _pi!=_curpart[0]: _curpart[0]=_pi; cen("="*50,C); cen(_PARTS[_pi][0]+" shuru (report ekta-i hobe sheshe)",C)
+   if _pi!=_curpart[0]:
+    for _sk in range(_curpart[0]+1,_pi): cen("="*50,C); cen(_PARTS[_sk][0]+": basic Full Scan-e ei stage-er sector nai, skip",Y)
+    _curpart[0]=_pi; cen("="*50,C); cen(_PARTS[_pi][0]+" shuru (report ekta-i hobe sheshe)",C)
    _b=set(_g.glob("reports/my/"+d+"_*.json"))
    import signal as _sig
    def _wd(signum,frame):
@@ -1102,7 +1104,7 @@ def combined(d, funcs, kind="basic"):
    cen("Missing sector abar cholbe ("+str(_round+2)+"/3 round): "+", ".join(_missed),Y)
    __import__("time").sleep(10)
  if _blocked:
-  cen("="*50,C); cen("Stage 9/10 Active Validation (opt-in) shuru (report ekta-i hobe sheshe)",C)
+  if _curpart[0]!=8: cen("="*50,C); cen("Stage 9/10 Active Validation (opt-in) shuru (report ekta-i hobe sheshe)",C)
   for _n in _blocked: cen("[*] BLOCKED BY SAFETY (active, opt-in lagbe): "+_n,Y)
  _state=_compl(len(_done)+len(_missed)+len(_blocked),_done,_missed,_blocked)
  rep.incomplete=_state in ("INCOMPLETE","NOT_TESTED")
@@ -1164,7 +1166,7 @@ SECTORS["60"]=s60; SECTORS["61"]=s61
 if len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v9.0.3")
+  print("BugHunter-Pro v9.1.0")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
@@ -1308,7 +1310,7 @@ if len(sys.argv)>1:
  elif args[0]=="--doctor":
   from core.doctor import doctor; print(doctor())
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v9.0.3")
+  print("BugHunter-Pro v9.1.0")
  else:
   domain=None; sec=None; full=False; secs=None; i=0
   while i<len(args):
@@ -1341,7 +1343,7 @@ while True:
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v9.0.3 - 54 scan sectors (01-30 basic + 33-59 advanced, advanced not in Full Scan) + Basic Full Scan, Report, About, Resume, Performance, JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v9.1.0 - 54 scan sectors (01-30 basic + 33-59 advanced, advanced not in Full Scan) + Basic Full Scan, Report, About, Resume, Performance, JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):
