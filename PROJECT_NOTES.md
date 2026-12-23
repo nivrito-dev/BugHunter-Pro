@@ -44,3 +44,5 @@
 - 107 unit tests passing; version stays v9.0.1 per developer decision
 - Phase 13 done: advanced sectors 33-59 in core/advanced.py, separate from Full Scan, same rules (authorized, SafeClient read-only, mode 1/2, resume/performance). 121 tests, live-verified 33/47/53/56/59 on example.com. Version unchanged v9.0.1
 - 60 Advanced Full Scan + 61 Premium Full Scan added; each = one combined client HTML, all sector checks/findings merged, intermediate files deleted. Premium verified 54 sector rows. NOTE: port scan false positives on Cloudflare IP (Telnet/MySQL/Redis) - fix later
+- Report fix: menu 10 See opens client HTML via local http.server 127.0.0.1:8765 + termux-open-url (content:// and file:// fail in browser). Needs procps (pkill) + termux-api, both in install.sh/README package list.
+- Auto-download fix: core/report.py wrap now passes client HTML path to export_client_reports; scan end downloads HTML+PDF+CSV+JSON+hash to Download/BugHunter-Pro, learning report excluded. Live-verified.

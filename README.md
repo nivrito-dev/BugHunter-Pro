@@ -73,7 +73,7 @@ Step 1 - Update Termux and allow storage access:
 
 Step 2 - Install essential packages:
 
-    pkg install -y git python curl wget openssl dnsutils whois jq nano python-pillow termux-api
+    pkg install -y git python curl wget openssl dnsutils whois jq nano python-pillow termux-api procps
 
 - git: download/update tools from GitHub
 - python: run this tool
@@ -83,6 +83,9 @@ Step 2 - Install essential packages:
 - whois: domain ownership lookup
 - jq: read JSON reports nicely
 - nano: edit files in Termux
+- python-pillow: proof PNG images (Pillow; on Termux use this pkg, not pip)
+- termux-api: termux-open-url / termux-media-scan commands (open report in browser, proof images in Gallery); also install the Termux:API app from F-Droid
+- procps: pkill, used to restart the local report server when opening a report
 
 Step 3 - Download BugHunter-Pro + Python packages:
 
@@ -91,7 +94,7 @@ Step 3 - Download BugHunter-Pro + Python packages:
     pip install --upgrade pip
     pip install -r requirements.txt
 
-(requests + dnspython - the only two Python packages needed)
+(requests + dnspython + Pillow - the only Python packages needed; on Termux Pillow comes from python-pillow above)
 
 Step 4 - Run it:
 
@@ -267,3 +270,4 @@ Then open Gallery, BugHunter-Pro album, and share the image on WhatsApp. To copy
 - Saved profiles / multi-target queue: core.phase14 (each target authorized separately)
 - Proof auto-export to gallery: BH_PROOF_GALLERY=1
 - Client PDF/HTML/CSV/hash auto-download to Download/BugHunter-Pro (clear names, learning report excluded)
+- Report See (menu 10): client HTML opens in the browser via a local server (127.0.0.1:8765), because browsers cannot read Termux private paths (content:// ERR_FILE_NOT_FOUND)

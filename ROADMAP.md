@@ -230,3 +230,4 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 - [x] Proof PNG auto-export to gallery after scan (opt-in)
 
 - [x] Client reports auto-download to Download/BugHunter-Pro with clear names (BH_REPORT_DOWNLOAD=0 to disable)
+- [x] Report See fix: client HTML opens via local server 127.0.0.1:8765 (browser cannot read content:// Termux paths); auto-download now includes the client HTML (was missing, only PDF/CSV/JSON/hash went)
