@@ -11,7 +11,7 @@ Verdict: PRODUCTION READY, CI 6/6 green at 330782d (see PRODUCTION_READINESS_REP
 | Redirects revalidated | PASS | private/downgrade/loop tests |
 | Budgets enforced | PASS | request budget + gzip cap tests |
 | Incomplete scans marked | PASS | completeness states, grade cap, test_orchestrator |
-| 47 regression areas, synthetic only | PASS | SECURITY_TEST_MATRIX.md, 178 tests |
+| 47 regression areas, synthetic only | PASS | SECURITY_TEST_MATRIX.md, 186 tests |
 | Docs synced | PASS | README/SECURITY.md/ROADMAP |
 ## Blockers before release
 1. Owner approval for version bump / push (program rule: no version/commit/push without owner approval; commits so far are local only).
