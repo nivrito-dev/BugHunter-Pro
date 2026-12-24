@@ -62,7 +62,13 @@ def ask_mode():
  if a=="0": return None
  from core.report import set_mode
  return set_mode("report" if a=="1" else "solution")
+def gate_check(code,context="single"):
+ from core.registry import gate as _gate
+ _ok,_why=_gate(code,context,os.environ.get("BH_ACTIVE")=="1")
+ if not _ok: cen("[!] BLOCKED BY SAFETY: "+_why,R)
+ return _ok
 def run_wrapped(code,func,d,mode):
+ if not gate_check(code,"single"): return False
  import time as _t
  from core.session import start as _st, finish as _fi, record_perf as _rp
  _st(d,code,mode); _t0=_t.time()
@@ -91,12 +97,21 @@ def resume_menu():
  if not batill and input(Y+"[~] Resume target: "+str(x["target"])+" - authorized to? (y/n): "+X).strip().lower()!="y": cen("Batill",R); return
  if batill: cancel(x["path"]); cen("Batill hoise, osommpurno mark muche gese",Y); return
  from core.report import set_mode; mode=set_mode(x.get("mode","solution"))
+ # resume: checkpoint file is untrusted input, re-validate + re-arm scope lock
+ from core.scope_guard import validate as _val, ScopeError as _SE
+ try: _host,_ips=_val(str(x["target"]))
+ except _SE as e: cen("[-] BLOCKED resume target: "+str(e),R); return
+ os.environ["BH_TARGET"]=_host
+ os.environ.setdefault("BH_EXTERNAL","0")  # resume e external chupchap ON hobe na
+ os.environ.setdefault("BH_INTERVAL","1")
+ cen("[+] Scope OK (resume): "+_host+" -> "+",".join(_ips),G)
  globals()["_YES"]=True
  if x["kind"]=="full":
-  SECTORS[str(x["sector"]).zfill(2)](x["target"]) if str(x["sector"]).zfill(2) in ("60","61") else combined(x["target"],BASIC)
+  _sec=str(x["sector"]).split()[0].zfill(2)
+  SECTORS[_sec](_host) if _sec in ("60","61") else combined(_host,BASIC)
  else:
   code=str(x["sector"]).zfill(2)
-  if code in SECTORS: run_wrapped(code,SECTORS[code],x["target"],mode)
+  if code in SECTORS: run_wrapped(code,SECTORS[code],_host,mode)
   else: cen("Ei sector resume kora jay na: "+code,R)
 def perf_menu():
  from core.session import perf_summary
@@ -190,13 +205,14 @@ def _norm(t):
  import re
  return re.sub(r"\s+", " ", re.sub(r"[0-9a-f]{8,}", "X", t.lower()))[:6000]
 def is_soft404(status, body, base):
- if not (base[0]==200 and status==200):
+ if not (base[0]==200 and status in (200,206)):
   return False
  if isinstance(body, int):
   return abs(body-base[1])<200
  if len(base) > 2 and base[2]:
   import difflib
-  return difflib.SequenceMatcher(None, _norm(body), _norm(base[2])).ratio() > 0.85
+  _n=min(len(body),len(base[2]),6000)
+  return difflib.SequenceMatcher(None, _norm(body[:_n]), _norm(base[2][:max(_n,1)])).ratio() > 0.85 if _n else False
  return abs(len(body)-base[1])<200
 def s1(d):
  sector("01","NETWORK")
@@ -337,14 +353,14 @@ def s6(d):
  paths=["/phpmyadmin/","/pma/","/adminer.php","/adminer/","/db.sql","/database.sql","/dump.sql","/backup.sql","/mysql.sql","/.my.cnf","/mongoadmin/","/dbadmin/"]
  for p in paths:
   try:
-   r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
-   if r.status_code==200:
+   r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro","Range":"bytes=0-4095"},allow_redirects=False)
+   if r.status_code in (200,206):
     body=r.text.lower()
-    if (any(k in body for k in ("phpmyadmin","adminer","insert into","create table","-- mysql dump")) and not is_soft404(200,r.text,base)):
+    if (any(k in body for k in ("phpmyadmin","adminer","insert into","create table","-- mysql dump")) and not is_soft404(r.status_code,r.text,base)):
      cen("[!] "+p+" khola ache!",R)
      rep.add("Database exposure "+p,"critical","200, "+str(len(r.text))+" bytes, dump signature mileche","Remove/block "+p+" immediately")
     else:
-     cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(200,r.text,base) else "[*] "+p+" -> 200 (check koro)",Y)
+     cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(r.status_code,r.text,base) else "[*] "+p+" -> 200 (check koro)",Y)
    elif r.status_code in (401,403):
     cen("[+] "+p+" -> "+str(r.status_code)+" protected",G)
    else:
@@ -573,7 +589,8 @@ def s17(d):
      body=r.content[:4000]
      if any(s in body for s in sig[key]) and b"<html" not in body[:200].lower() or key in ("phpinfo","adminer") and any(s in body for s in sig[key]):
       cen("[!] "+p+" KHOLA ACHE! (content verified)",R)
-      rep.add("Sensitive file exposed","high",p+" returned 200 with matching content signature","Remove or block access to "+p)
+      from core.secrets import fingerprint as _fp
+      rep.add("Sensitive file exposed","high",p+" returned "+str(r.status_code)+" signature match, body fp:"+_fp(body.decode("utf-8","ignore")),"Remove or block access to "+p+"; rotate any secret inside")
      else:
       cen("[?] "+p+" 200 kintu content mile nai, confirm na, report e newa holo na",Y)
     elif r.status_code in (401,403):
@@ -695,8 +712,11 @@ def s23(d):
  found=0
  for p in paths:
   try:
-   r=req_get("https://"+d+p,headers={"User-Agent":"BugHunter-Pro"},timeout=8)
-   if r.status_code==200 and p.endswith((".zip",".tar.gz",".sql",".bak",".old")) and not is_soft404(200,r.text,base):
+   _arc=p.endswith((".zip",".tar.gz",".sql",".bak",".old"))
+   _h={"User-Agent":"BugHunter-Pro"}; 
+   if _arc: _h["Range"]="bytes=0-4095"
+   r=req_get("https://"+d+p,headers=_h,timeout=8)
+   if r.status_code in (200,206) and _arc and not is_soft404(r.status_code,r.text,base):
     cen("[!] Archive/backup khola: "+p,R); found+=1
     rep.add("Backup file exposed "+p,"high","200 at "+p,"Remove backup from web root")
    elif r.status_code==200 and ("Index of" in r.text or "Parent Directory" in r.text):
@@ -1036,11 +1056,11 @@ def combined(d, funcs, kind="basic"):
  _names={v:k+" "+_lbl.get(k,"") for k,v in SECTORS.items()}
  _blocked=[]
  if True:
-  from core.registry import ACTIVE_GATED as _act, is_registered as _isreg
+  from core.registry import gate as _gate
   _opt=_o.environ.get("BH_ACTIVE")=="1"
   for _f in list(funcs):
    _n=_names.get(_f,_f.__name__)
-   if (_n.split(" ")[0] in _act and not _opt) or not _isreg(_n.split(" ")[0]):
+   if not _gate(_n.split(" ")[0],"combined",_opt)[0]:
     funcs=[x for x in funcs if x is not _f]
     rep.add_check("Sector "+_n,"UNKNOWN","BLOCKED BY SAFETY: active validation default Full Scan e bondho; alada onumoti diye BH_ACTIVE=1 set korle cholbe")
     _blocked.append(_n)
@@ -1059,7 +1079,7 @@ def combined(d, funcs, kind="basic"):
    _o.remove(_ckpt); cen("Checkpoint batill, notun kore shuru",Y)
  def _save_ckpt():
   _o.makedirs("reports",exist_ok=True)
-  _j.dump({"target":d,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w")); _o.chmod(_ckpt,0o600)
+  _j.dump({"target":d,"kind":kind,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w")); _o.chmod(_ckpt,0o600)
  from core.orchestrator import STAGES as _PARTS, stage_of as _stageof, dedupe as _dedupe, completeness as _compl
  cen("="*50,C); cen(_PARTS[0][0]+" shuru (report ekta-i hobe sheshe)",C)
  def _partof(_n): return _stageof(_n.split(" ")[0])
@@ -1177,6 +1197,9 @@ if len(sys.argv)>1:
   print("  python3 final.py --source DIR [--cve]")
   print("  python3 final.py --net DOMAIN [--yes]")
   print("  python3 final.py --screenshot DOMAIN")
+  print("  python3 final.py --authcheck DOMAIN [--yes]   unauth protected-path check, GET only")
+  print("  python3 final.py --idor URL_WITH_{id} --ids 1,2 [--yes]   BH_COOKIE_A/B env lagbe")
+  print("  python3 final.py --doctor")
   print("  python3 final.py --version")
   print("Sectors:", ", ".join(sorted(SECTORS)), "+ 09=basic full")
  elif args[0]=="--apk" and len(args)==2:
@@ -1188,7 +1211,7 @@ if len(sys.argv)>1:
    print("Permissions:",", ".join(info["permissions"]) or "none")
    rep=Report(info["package"] or args[1])
    rep.add("APK inventory","info",info["package"]+" "+info["version"]+" sdk "+str(info["min_sdk"])+"->"+str(info["target_sdk"])+" perms: "+", ".join(info["permissions"]),"Review permissions/components",confidence="high")
-   for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",ev); rep.add(t,sev,ev,"Fix in manifest/code, rebuild, retest with --apk")
+   for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",__import__("core.report",fromlist=["redact"]).redact(ev)); rep.add(t,sev,ev,"Fix in manifest/code, rebuild, retest with --apk")
    if not issues: print("[+] Kono issue pawa jay nai")
    j,m=rep.save(); print("Report:",m)
   except Exception as e: print("APK fail:",e); sys.exit(2)
@@ -1203,12 +1226,12 @@ if len(sys.argv)>1:
    rep.add("Source inventory","info",str(n)+" files, deps: "+", ".join(d["name"]+" "+(d["version"] or "unpinned") for d in deps),"Pin versions, review SBOM",confidence="high")
    unpinned=[d["name"] for d in deps if not d["version"]]
    if unpinned: issues.append(("Unpinned dependencies","low",", ".join(unpinned)))
-   if "--cve" in args and (os.environ.get("BH_NO_EXTERNAL")=="1" or os.environ.get("BH_EXTERNAL")=="0"): print("OSV: private mode, dependency list baire pathano holo na")
+   if "--cve" in args and (os.environ.get("BH_NO_EXTERNAL")=="1" or os.environ.get("BH_EXTERNAL")!="1"): print("OSV: private mode, dependency list baire pathano holo na (BH_EXTERNAL=1 dile jabe)")
    elif "--cve" in args and osv_query(deps)["queries"]:
     r=requests.post("https://api.osv.dev/v1/querybatch",json=osv_query(deps),timeout=20)
     cves=match_cves(deps,enrich_osv(r.json(),lambda i: requests.get("https://api.osv.dev/v1/vulns/"+__import__("urllib.parse",fromlist=["quote"]).quote(i,safe=""),timeout=15).json())); print("OSV CVE:",len(cves),"(source OSV.dev)"); issues+=cves
    elif "--cve" in args: print("OSV: pinned version nai, CVE check holo na")
-   for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",ev[:110]); rep.add(t,sev,ev,"Fix, then re-run --source")
+   for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",__import__("core.report",fromlist=["redact"]).redact(ev)[:110]); rep.add(t,sev,ev,"Fix, then re-run --source")
    os.makedirs("reports",exist_ok=True)
    sp="reports/sbom_"+__import__("re").sub(r"[^A-Za-z0-9._-]","_",name).strip(".")+".json"; _json.dump(sbom(deps),open(sp,"w"),indent=1); print("SBOM:",sp)
    j,m=rep.save(); print("Report:",m)
@@ -1221,7 +1244,7 @@ if len(sys.argv)>1:
    from core.tls import probe_versions
    if "--yes" not in args and input("Authorized target? (y/n): ").strip().lower()!="y":
     print("Cancelled"); sys.exit(0)
-   host,ips=validate(args[1]); ip=ips[0]
+   host,ips=validate(args[1]); ip=ips[0]; os.environ["BH_TARGET"]=host; os.environ.setdefault("BH_EXTERNAL","0")
    print("Net inventory:",host,ip,"(21 port, sequential, connect only)")
    openp=[]
    for p in sorted(PORTS):
@@ -1244,7 +1267,7 @@ if len(sys.argv)>1:
    issues=port_issues(openp)+tls_issues(versions)+cloud_issues(cnames,nx)
    rep=Report(host)
    rep.add("Network inventory","info","IP "+ip+" open "+str(openp)+" TLS "+str(sorted(versions))+" CNAME "+str(cnames),"Confirm intended exposure",confidence="high")
-   for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",ev[:110]); rep.add(t,sev,ev,"Restrict/remove, then re-run --net")
+   for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",__import__("core.report",fromlist=["redact"]).redact(ev)[:110]); rep.add(t,sev,ev,"Restrict/remove, then re-run --net")
    j,m=rep.save(); print("Report:",m)
   except SystemExit: raise
   except Exception as e: print("Net fail:",e); sys.exit(2)
@@ -1254,7 +1277,7 @@ if len(sys.argv)>1:
    from core.authplan import classify_unauth
    if "--yes" not in args and input("Authorized target? (y/n): ").strip().lower()!="y":
     print("Cancelled"); sys.exit(0)
-   host,_ips=validate(args[1]); base=baseline_404(host); rep=Report(host)
+   host,_ips=validate(args[1]); os.environ["BH_TARGET"]=host; os.environ.setdefault("BH_EXTERNAL","0"); base=baseline_404(host); rep=Report(host)
    paths=["/admin","/admin/","/dashboard","/account","/my-account","/profile","/settings","/orders","/wp-admin/","/administrator/","/cpanel","/phpmyadmin/","/api/me","/api/profile","/api/account","/api/orders"]
    print("Authcheck:",host,"login chara",len(paths),"protected path, GET only")
    for p in paths:
@@ -1278,7 +1301,7 @@ if len(sys.argv)>1:
     print("Cancelled"); sys.exit(0)
    ca,cb=os.environ.get("BH_COOKIE_A",""),os.environ.get("BH_COOKIE_B","")
    if not ca or not cb: print("BH_COOKIE_A ar BH_COOKIE_B env dao (nijer test account)"); sys.exit(2)
-   url=args[1]; host,_ips=validate(url)
+   url=args[1]; host,_ips=validate(url); os.environ["BH_TARGET"]=host; os.environ.setdefault("BH_EXTERNAL","0")
    ids=args[args.index("--ids")+1].split(",") if "--ids" in args else ["1"]
    import re as _re
    if any(not _re.fullmatch(r"[A-Za-z0-9_-]{1,64}",i.strip()) for i in ids): print("IDOR fail: id te shudhu letter/number/-/_ cholbe"); sys.exit(2)
@@ -1298,12 +1321,12 @@ if len(sys.argv)>1:
   try:
    d=load_diff(args[1],args[2])
    print("Target:",d["target"],"| Score:",d["score_old"],"->",d["score_new"],"| Unchanged:",d["unchanged"])
-   for f in d["added"]: print("+ NEW ["+f["severity"].upper()+"]",f["title"])
-   for f in d["removed"]: print("- FIXED ["+f["severity"].upper()+"]",f["title"])
+   for f in d["added"]: print("+ NEW ["+f["severity"].upper()+"]",__import__("core.report",fromlist=["redact"]).redact(f["title"]))
+   for f in d["removed"]: print("- FIXED ["+f["severity"].upper()+"]",__import__("core.report",fromlist=["redact"]).redact(f["title"]))
    if not d["added"] and not d["removed"]: print("Kono poriborton nai")
    import json as _j
    from core.compare import compare as _cmp, render as _ren
-   print(_ren(_cmp(_j.load(open(args[1])),_j.load(open(args[2])))))
+   print(__import__("core.report",fromlist=["redact"]).redact(_ren(_cmp(_j.load(open(args[1])),_j.load(open(args[2]))))))
   except Exception as e: print("Diff fail:",e); sys.exit(2)
  elif args[0]=="--screenshot" and len(args)==2:
   path,msg=capture_screenshot(dom(args[1])); print("Screenshot:",path) if path else print("Screenshot hoy nai:",msg)
@@ -1329,12 +1352,14 @@ if len(sys.argv)>1:
    elif domain is None: domain=a; i+=1
    else: i+=1
   if domain and secs:
-   combined(dom(domain),[SECTORS[x] for x in secs if x in SECTORS])
+   _bad=[x for x in secs if x not in SECTORS or x in ("09","60","61")]
+   if _bad: print("BLOCKED BY SAFETY: --sectors e cholbe na:",",".join(_bad))
+   combined(dom(domain),[SECTORS[x] for x in secs if x in SECTORS and x not in ("09","60","61")])
   elif domain and (full or sec=="09"):
    d=dom(domain)
    combined(d,[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30])
   elif domain and sec and sec.zfill(2) in SECTORS:
-   SECTORS[sec.zfill(2)](dom(domain))
+   _c=sec.zfill(2); run_wrapped(_c,SECTORS[_c],dom(domain),__import__("core.report",fromlist=["MODE"]).MODE)
   else:
    print("Bhull usage. python3 final.py --help dekho"); sys.exit(2)
  sys.exit(0)

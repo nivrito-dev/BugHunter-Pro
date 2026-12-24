@@ -346,7 +346,8 @@ def make_sectors(req_get,Report,cen,sector,mark_missing,G,Y,R,W):
                 r=req_get("https://"+d+path,timeout=8,allow_redirects=False,headers={"Range":"bytes=0-1023"})
                 soft=base is not None and r.status_code==base.status_code and abs(len(r.text)-len(base.text))<100
                 if r.status_code in (200,206) and not soft and (not mark or mark in r.text[:2000]):
-                    rep.add("Exposed file "+path,"high","200 with expected content marker","Block dotfiles/backups at server; rotate leaked secrets",confidence="high"); found+=1; cen("[!] Khola: "+path,R)
+                    from core.secrets import fingerprint as _fp
+                    rep.add("Exposed file "+path,"high",str(r.status_code)+" with expected content marker, body fp:"+_fp(r.text[:1024]),"Block dotfiles/backups at server; rotate leaked secrets",confidence="high"); found+=1; cen("[!] Khola: "+path,R)
             except Exception: pass
         done(rep,"Git/backup/config leak",found,"Leak file khola pawa jay nai")
     @reg("57","PARAMETER DISCOVERY")

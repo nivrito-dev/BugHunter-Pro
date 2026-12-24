@@ -7,7 +7,7 @@ def ckpt_path(target,sector): return os.path.join(DIR,f".incomplete_{target}_{se
 def start(target,sector,mode="solution"):
  os.makedirs(DIR,exist_ok=True)
  data={"target":target,"sector":str(sector),"mode":mode,"started":_now(),"status":"incomplete"}
- json.dump(data,open(ckpt_path(target,sector),"w")); return data
+ json.dump(data,open(ckpt_path(target,sector),"w")); os.chmod(ckpt_path(target,sector),0o600); return data
 def finish(target,sector):
  p=ckpt_path(target,sector)
  if os.path.exists(p): os.remove(p)
@@ -21,7 +21,8 @@ def list_incomplete():
  for p in sorted(glob.glob(os.path.join(DIR,".checkpoint_*.json"))):
   try:
    d=json.load(open(p))
-   out.append({"target":d.get("target","?"),"sector":"09 Full Scan","mode":d.get("mode","solution"),
+   _k=d.get("kind","basic"); _sec={"basic":"09","advanced":"60","premium":"61"}.get(_k,"09")
+   out.append({"target":d.get("target","?"),"sector":_sec+" Full Scan","full_kind":_k,"mode":d.get("mode","solution"),
                "started":d.get("started",""),"done":len(d.get("done",[])),"path":p,"kind":"full"})
   except Exception: pass
  return out

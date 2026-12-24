@@ -243,7 +243,7 @@ Each sector: PASS/FAIL/UNKNOWN + confidence + evidence (redacted) + fix + retest
 ## Done in v9.0.2 (client-protection audit)
 - [x] Custom request interval: prompt (Enter = 1s), --interval/--delay, port checks included, sector timeout scales
 - [x] Scope lock, circuit breaker, crawler denylist, cache-buster cache checks
-- [x] 8KB-capped reads, no content in reports, cookie/OAuth redaction, external JS skipped, IDOR id validation, authcheck soft-404 guard, takeover DNS-only
+- [x] 1-4KB-capped reads, no content in reports, cookie/OAuth redaction, external JS skipped, IDOR id validation, authcheck soft-404 guard, takeover DNS-only
 - [x] Docs synced, 129 unit tests, live interval timing verified
 
 ## Master Hardening Program (owner decision: security gate > new features)

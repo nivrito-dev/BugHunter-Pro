@@ -30,7 +30,13 @@ _SECRET_RES = [re.compile(p) for p in (
     r"(?i)(bearer\s+)[A-Za-z0-9._-]{12,}", r"(?i)((?:password|passwd|api[_-]?key|secret|token)\s*[:=]\s*)\S+",
  r"SG\.[0-9A-Za-z_-]{22}\.[0-9A-Za-z_-]{43}", r"(?:AKIA|ASIA)[0-9A-Z]{16}",
  r"[sr]k_(?:live|test)_[0-9A-Za-z]{10,}", r"eyJ[0-9A-Za-z_-]{10,}\.eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}",
- r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----")]
+ r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----",
+ r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+ r"(?i)(\b[a-z][a-z0-9+.-]*://[^:/@\s]+:)[^@\s]+(?=@)",
+ r"(?i)(authorization:\s*basic\s+)[A-Za-z0-9+/=]{8,}",
+ r"(?i)((?:^|\s)cookie:\s*)[^\r\n]+",
+ r"github_pat_[0-9A-Za-z_]{20,}", r"\bsk-[0-9A-Za-z_-]{20,}",
+ r"eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]*")]
 def redact(text):
     out = str(text)
     for rx in _SECRET_RES:

@@ -5,7 +5,7 @@ Verdict: READY pending owner approval for version bump/push. Hardening acceptanc
 |---|---|---|
 | No unclassified sector runs | PASS | test_registry (all 54 registered, fail-closed) |
 | No unauthorized active test | PASS | BH_ACTIVE opt-in, test_hardening/test_registry |
-| No complete secret-file retrieval by default | PASS | 8KB cap, no content in reports, LFI probe removed |
+| No complete secret-file retrieval by default | PASS | 1-4KB Range cap, no content in reports, LFI probe removed |
 | No raw secrets in reports/logs/checkpoints | PASS | test_reporting_privacy, test_secrets, terminal+checkpoint redaction, 0600 |
 | All network controlled | PASS | SafeClient scope/SSRF/DNS pinning, test_http_client |
 | Redirects revalidated | PASS | private/downgrade/loop tests |

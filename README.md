@@ -21,7 +21,7 @@ Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-roote
 - Read-only only: GET/HEAD/OPTIONS to targets, write methods blocked in SafeClient
 - Client request interval: menu asks seconds between requests (Enter = 1s), or --interval 5 / --delay 5; never faster than instructed (0.2s floor), port checks follow it
 - Scope lock: no request leaves the authorized target; circuit breaker pauses 60s after 8 straight 429/5xx
-- Crawler never touches cart/checkout/pay/follow/like/cancel/confirm/token links; cache checks use a cache-buster; sensitive/backup files read only first 8KB, content never in reports; session cookies/OAuth codes redacted
+- Crawler never touches cart/checkout/pay/follow/like/cancel/confirm/token links; cache checks use a cache-buster; sensitive/backup files read only first 1-4KB (Range, hard-capped), content never in reports; session cookies/OAuth codes redacted
 - Request budget, scope guard, IP pinning, no private IPs
 - Port check: 21 ports, sequential, connect only, no banner grabbing
 - Source/APK scans are local files only; CVE lookup goes to OSV.dev, never to client
@@ -127,7 +127,7 @@ macOS: brew install git python3, then Step 3-4 with python3.
 Only use on sites you have permission to test, such as bug bounty programs.
 
 ## Privacy / third-party data
-Private mode is the default: external lookups (crt.sh, certspotter, dns.google, hackertarget, cloudflare-dns) are OFF unless you answer yes at the scan prompt or set `BH_EXTERNAL=1`, because they share the target domain with those services. The optional `--cve` check sends dependency names/versions to OSV.dev. `BH_NO_EXTERNAL=1` forces them off.
+Private mode is the default: external lookups (crt.sh, certspotter, dns.google, hackertarget, cloudflare-dns) are OFF unless you answer yes at the scan prompt or set `BH_EXTERNAL=1`, because they share the target domain with those services. The optional `--cve` check sends dependency names/versions to OSV.dev, only with `BH_EXTERNAL=1`. `BH_NO_EXTERNAL=1` forces them off.
 Reports are saved under `reports/` with owner-only permissions.
 
 ## Author
@@ -156,7 +156,7 @@ GitHub: https://github.com/nivrito-dev
 - Stage header fix: stages with no Basic sector are announced as skipped, Stage 9 header no longer printed twice
 - 158 unit tests; final live test: example.com Basic Full Scan, score 70/C, no missing sector
 ### v9.0.3 (hardening)
-- Client safety: no production system-file (LFI) probes, sensitive-file reads capped at 1KB, active sectors (25 Port, 29 Deep Probe, 33 SQLi, 34 XSS, 44 SSTI, 46 LFI) excluded from default Full Scan and marked BLOCKED BY SAFETY unless BH_ACTIVE=1
+- Client safety: no production system-file (LFI) probes, sensitive-file reads Range-capped at 1KB (4KB for DB/backup paths in sectors 06/23, hard-capped client-side even if the server ignores Range), active sectors (19 Host Header, 25 Port, 29 Deep Probe, 33 SQLi, 34 XSS, 44 SSTI, 46 LFI, 48 CRLF, 58 Cache Poison) excluded from default Full Scan and marked BLOCKED BY SAFETY unless BH_ACTIVE=1
 - Full Scan runs in 4 parts (Passive Recon, Surface Mapping, Safe Assessment, Active Validation opt-in) with checkpoint/resume, still ONE combined report file
 - Tool security: streaming gzip decompression with output/ratio caps, external lookups default OFF (private mode, opt-in prompt), Markdown escaping, atomic report writes, Pillow pinned
 - 133 unit tests (4 new hardening tests)
@@ -164,7 +164,7 @@ GitHub: https://github.com/nivrito-dev
 ### v9.0.2
 - Client-protection audit: every sector checked for side effects, detection unchanged
 - Custom request interval: prompt after authorization (Enter = 1s) plus --interval/--delay; sector timeout scales with interval
-- Scope lock, circuit breaker, crawler dangerous-link denylist, cache-buster cache checks, 8KB-capped sensitive/backup reads, cookie/OAuth redaction, external JS host check, IDOR id validation, authcheck soft-404 guard, takeover DNS-only
+- Scope lock, circuit breaker, crawler dangerous-link denylist, cache-buster cache checks, 1-4KB-capped sensitive/backup reads, cookie/OAuth redaction, external JS host check, IDOR id validation, authcheck soft-404 guard, takeover DNS-only
 - Docs synced (README/ROADMAP/PROJECT_NOTES), 129 unit tests
 ### v9.0.1
 - Safety audit: OPTIONS and screenshot now go through scope/IP pinning, TRACE no longer attempted

@@ -35,14 +35,23 @@ REGISTRY={
 "55":(MANUAL,"medium","business logic manual"),"56":(SENSITIVE,"high","git/backup leak indicators"),
 "57":(CONTROLLED_ACTIVE,"medium","param discovery"),"58":(CONTROLLED_ACTIVE,"high","cache poisoning probe"),
 "59":(PASSIVE,"medium","deserialization indicators"),
-"60":(PASSIVE,"medium","advanced combined"),"61":(PASSIVE,"medium","premium combined"),
+"60":(CONTROLLED_ACTIVE,"medium","advanced combined"),"61":(CONTROLLED_ACTIVE,"medium","premium combined"),
 }
 # Sectors blocked in combined/full scan unless BH_ACTIVE=1 (explicit opt-in).
-ACTIVE_GATED={"25","29","33","34","44","46"}
+ACTIVE_GATED={"19","25","29","33","34","44","46","48","58"}
 def classification(code):
     return REGISTRY.get(str(code).zfill(2),(DISABLED,"high","unclassified"))[0]
 def is_registered(code): return str(code).zfill(2) in REGISTRY
+def gate(code,context="single",active_opt_in=False):
+    """Central safety gate. context: single|combined|resume.
+    Unregistered/DISABLED: blocked everywhere (fail closed).
+    ACTIVE_GATED: blocked in combined unless BH_ACTIVE opt-in;
+    explicit single-sector selection counts as opt-in."""
+    c=str(code).zfill(2)
+    if not is_registered(c): return False,"unregistered sector "+c+" (fail closed)"
+    if classification(c)==DISABLED: return False,"sector "+c+" disabled"
+    if c in ACTIVE_GATED and context=="combined" and not active_opt_in:
+        return False,"active sector "+c+": BH_ACTIVE=1 opt-in lagbe"
+    return True,""
 def may_run(code,active_opt_in=False):
-    if not is_registered(code): return False
-    if str(code).zfill(2) in ACTIVE_GATED and not active_opt_in: return False
-    return classification(code)!=DISABLED
+    return gate(code,"combined",active_opt_in)[0]

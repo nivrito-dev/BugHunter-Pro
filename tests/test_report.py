@@ -58,6 +58,15 @@ class TestPhase2Model(unittest.TestCase):
         self.assertNotIn("AKIA1234567890ABCDEF", f.evidence)
         self.assertNotIn("abc123secret", f.evidence)
         self.assertIn("[REDACTED]", f.evidence)
+    def test_redaction_more(self):
+        from core.report import redact
+        cases=["mysql://root:s3cr3tpw@db.example.com/app","Authorization: Basic dXNlcjpwYXNz",
+               "Cookie: session=abc123xyz; theme=dark","github_pat_11ABCDEFG0aBcDeFgHiJkL",
+               "sk-proj1234567890abcdefghij","eyJhbGciOiJub25lIn0.eyJzdWIiOiIxMjM0NTY3ODkwIn0.",
+               "-----BEGIN RSA PRIVATE KEY-----"]
+        for c in cases:
+            out=redact("x "+c+" y"); self.assertIn("[REDACTED]",out,c)
+        self.assertNotIn("s3cr3tpw",redact(cases[0])); self.assertNotIn("abc123xyz",redact(cases[2]))
     def test_classification_lifecycle_stable(self):
         from core.report import Finding
         a = Finding("Missing CSP", "medium", "example.com", "no header", confidence="high")

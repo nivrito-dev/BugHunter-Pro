@@ -62,7 +62,8 @@ class SafeClient:
             else: hdrs[k] = v
         if SafeClient._count >= SafeClient.budget:
             raise ScopeError(f"Request budget sesh ({SafeClient.budget}). BUGHUNTER_BUDGET diye barano jay")
-        _rng=str((headers or {}).get("Range","")); _limit=16384 if _rng.startswith("bytes=0-") else LIMIT
+        _rng=str((headers or {}).get("Range","")); _m=__import__("re").fullmatch(r"bytes=0-(\d+)",_rng.strip())
+        _limit=min(int(_m.group(1))+1,4096) if _m else LIMIT  # sensitive reads: honor Range, hard cap 4KB even if server ignores it
         if time.time()<getattr(SafeClient,"_breaker_until",0): raise ScopeError("Circuit breaker: server chape ache, scan thamano holo (60s cooldown)")
         SafeClient._count += 1
         _iv=0.0
