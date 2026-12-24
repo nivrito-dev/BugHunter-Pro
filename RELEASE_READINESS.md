@@ -1,5 +1,5 @@
 # Release Readiness - Master Hardening Program
-Verdict: READY pending owner approval for commit/push (version stays v9.1.0). Live retest after roadmap changes (example.com): sector 17 default HEAD-only and BH_SENSITIVE=1 explicit both clean (all 404), sector 25 raw-socket throttle with CDN-intercept guard (21/21 accepted, marked unreliable), basic full scan COMPLETE_WITH_BLOCKED_BY_SAFETY, 11 gated sectors UNKNOWN, score 73/C, no missing sector, proof 3 pages.
+Verdict: READY, committed and pushed f6939fb (version stays v9.1.0). Live retest after roadmap changes (example.com): sector 17 default HEAD-only and BH_SENSITIVE=1 explicit both clean (all 404), sector 25 raw-socket throttle with CDN-intercept guard (21/21 accepted, marked unreliable), basic full scan COMPLETE_WITH_BLOCKED_BY_SAFETY, 11 gated sectors UNKNOWN, score 73/C, no missing sector, proof 3 pages.
 ## Acceptance criteria (executed: 172 tests OK)
 | Criterion | Status | Evidence |
 |---|---|---|
@@ -27,4 +27,4 @@ Verdict: READY pending owner approval for commit/push (version stays v9.1.0). Li
 | Raw-socket central throttle | Implemented + Tested (live sector 25) |
 | Windows/macOS | Not tested |
 | Termux/Linux | Implemented + live retested |
-| Commit/push (version stays v9.1.0) | Manual, owner approval pending |
+| Commit/push (version stays v9.1.0) | Done: f6939fb on main |

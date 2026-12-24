@@ -65,4 +65,4 @@
 - Sensitive sectors default HEAD/metadata-only; BH_SENSITIVE=1 bounded 4KB check, fingerprint evidence
 - Budget hard ceiling 3000 (env only lowers, invalid rejected); central throttle for HTTP+raw sockets
 - Capture/proof redaction + bounds; atomic 0600 reports/checkpoints; corrupt checkpoint preserved
-- 172 tests OK (test_stage6_invariants added). Live retest done: 17 default/explicit clean, 25 CDN guard, full scan 73/C COMPLETE_WITH_BLOCKED_BY_SAFETY; owner approval pending for commit
+- 172 tests OK (test_stage6_invariants added). Live retest done: 17 default/explicit clean, 25 CDN guard, full scan 73/C COMPLETE_WITH_BLOCKED_BY_SAFETY; committed+pushed f6939fb
