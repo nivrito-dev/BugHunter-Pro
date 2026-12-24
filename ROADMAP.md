@@ -312,4 +312,4 @@ Principle: fix security weaknesses without reducing detection capability. No sec
 - [x] Stage 10 Docs sync + release readiness: actual test counts only, no all-read-only claim, unverified platforms/features listed, READY not on unit tests alone
 Acceptance: all 54 sectors preserved, gates consistent, --net infra-scoped, unified secrets, bounded capture, budget/rate central, resume cannot bypass, docs match behavior, no unapproved commit/push.
 
-Final gap closure executed: 178 tests OK (172 baseline + 6 new in tests/test_final_gap.py); single-sector active blocked without BH_ACTIVE (verified CLI), --net blocked without BH_INFRA+BH_INFRA_SCOPE (verified CLI); no commit/push yet, owner approval pending. Zero-impact scanning cannot be guaranteed.
+Final gap closure executed: 178 tests OK (172 baseline + 6 new in tests/test_final_gap.py); single-sector active blocked without BH_ACTIVE (verified CLI), --net blocked without BH_INFRA+BH_INFRA_SCOPE (verified CLI); committed and pushed b82c3cf. Zero-impact scanning cannot be guaranteed.
