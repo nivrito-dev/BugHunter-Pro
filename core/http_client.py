@@ -158,3 +158,17 @@ def canonical_twin(host, location):
     h = urlparse(location or "").hostname
     twin = host[4:] if host.startswith("www.") else "www." + host
     return h if h == twin else host
+
+def osv_json(method,path,payload=None):
+    """Only external POST in the tool: OSV.dev, allowlisted host, capped, budgeted.
+    Caller must already have BH_EXTERNAL=1 consent."""
+    if method not in ("GET","POST") or not path.startswith(("/v1/querybatch","/v1/vulns/")):
+        raise ScopeError("OSV path not allowlisted")
+    SafeClient.throttle("api.osv.dev")
+    import json as _j
+    with requests.request(method,"https://api.osv.dev"+path,json=payload,timeout=20,stream=True,verify=True) as r:
+        r.raise_for_status(); data=b""
+        for chunk in r.iter_content(65536):
+            data+=chunk
+            if len(data)>LIMIT: raise ScopeError("OSV response too large")
+    return _j.loads(data or b"{}")

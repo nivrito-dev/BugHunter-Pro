@@ -1,4 +1,5 @@
-import re,unittest,pathlib
+import os,re,unittest,pathlib
+from unittest import mock
 from core.registry import REGISTRY,ACTIVE_GATED,may_run,classification,DISABLED,gate
 class T(unittest.TestCase):
  def test_all_sectors_registered(self):
@@ -9,7 +10,8 @@ class T(unittest.TestCase):
   self.assertEqual(classification("99"),DISABLED); self.assertFalse(may_run("99",True))
  def test_active_gated(self):
   for c in ACTIVE_GATED:
-   self.assertFalse(may_run(c,False)); self.assertTrue(may_run(c,True))
+   self.assertFalse(may_run(c,False))
+   with mock.patch.dict(os.environ,{"BH_SENSITIVE":"1"}): self.assertTrue(may_run(c,True))
  def test_gate_contexts(self):
   self.assertFalse(gate("99","single",True)[0])
   self.assertFalse(gate("99","combined",True)[0])

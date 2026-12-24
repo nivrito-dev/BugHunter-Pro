@@ -1121,9 +1121,16 @@ def combined(d, funcs, kind="basic"):
   _ans="n" if _o.environ.get("BH_FRESH")=="1" else "y"
   if _ans=="y":
    try:
-    _ck=_j.load(open(_ckpt)); _done=_ck.get("done",[])
-    for x in _ck.get("findings",[]): rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
-    rep.checks=[c for c in _ck.get("checks",[]) if not (c.get("name","").startswith("Sector ") and c.get("status")=="UNKNOWN")]
+    _ck=_j.load(open(_ckpt))
+    if not isinstance(_ck,dict) or _ck.get("target")!=d or _ck.get("kind")!=kind: raise ValueError("checkpoint target/kind mismatch")
+    _done=_ck.get("done",[]); _valid={_names.get(f,f.__name__) for f in funcs}
+    if not isinstance(_done,list) or any(not isinstance(x,str) or x not in _valid for x in _done): raise ValueError("checkpoint done list invalid")
+    _finds=_ck.get("findings",[]); _chks=_ck.get("checks",[])
+    if not isinstance(_finds,list) or not isinstance(_chks,list) or len(_finds)>5000 or len(_chks)>5000: raise ValueError("checkpoint size invalid")
+    for x in _finds:
+     if not isinstance(x,dict) or x.get("severity") not in ("critical","high","medium","low","info") or not isinstance(x.get("title"),str): raise ValueError("checkpoint finding invalid")
+     rep.add(x["title"][:300],x["severity"],str(x.get("evidence",""))[:2000],str(x.get("recommendation",""))[:1000],confidence=x.get("confidence") if x.get("confidence") in ("high","medium","low") else "medium")
+    rep.checks=[c for c in _chks if isinstance(c,dict) and c.get("status") in ("PASS","FAIL","UNKNOWN") and isinstance(c.get("name"),str) and not (c["name"].startswith("Sector ") and c["status"]=="UNKNOWN")]
     _todo=[_names.get(f,f.__name__) for f in funcs if _names.get(f,f.__name__) not in _done]
     cen("Resume: "+str(len(_done))+" ta sector agei shesh. Missing/baki: "+", ".join(_todo),G)
    except Exception as _ce:
@@ -1285,8 +1292,8 @@ if __name__=="__main__" and len(sys.argv)>1:
    if unpinned: issues.append(("Unpinned dependencies","low",", ".join(unpinned)))
    if "--cve" in args and (os.environ.get("BH_NO_EXTERNAL")=="1" or os.environ.get("BH_EXTERNAL")!="1"): print("OSV: private mode, dependency list baire pathano holo na (BH_EXTERNAL=1 dile jabe)")
    elif "--cve" in args and osv_query(deps)["queries"]:
-    r=requests.post("https://api.osv.dev/v1/querybatch",json=osv_query(deps),timeout=20)
-    cves=match_cves(deps,enrich_osv(r.json(),lambda i: requests.get("https://api.osv.dev/v1/vulns/"+__import__("urllib.parse",fromlist=["quote"]).quote(i,safe=""),timeout=15).json())); print("OSV CVE:",len(cves),"(source OSV.dev)"); issues+=cves
+    from core.http_client import osv_json as _osv
+    cves=match_cves(deps,enrich_osv(_osv("POST","/v1/querybatch",osv_query(deps)),lambda i: _osv("GET","/v1/vulns/"+__import__("urllib.parse",fromlist=["quote"]).quote(i,safe="")))); print("OSV CVE:",len(cves),"(source OSV.dev)"); issues+=cves
    elif "--cve" in args: print("OSV: pinned version nai, CVE check holo na")
    for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",__import__("core.report",fromlist=["redact"]).redact(ev)[:110]); rep.add(t,sev,ev,"Fix, then re-run --source")
    os.makedirs("reports",exist_ok=True)

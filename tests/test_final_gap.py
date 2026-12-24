@@ -7,10 +7,10 @@ class ActiveGate(unittest.TestCase):
    for ctx in CTX:
     if cls==CONTROLLED_ACTIVE:
      self.assertFalse(gate(c,ctx,False,True,True)[0],(c,ctx))
-     self.assertTrue(gate(c,ctx,True,False,False)[0],(c,ctx))
+     self.assertTrue(gate(c,ctx,True,True,True)[0],(c,ctx))
     if cls==SENSITIVE:
      self.assertFalse(gate(c,ctx,True,False,True)[0],(c,ctx))
-     self.assertTrue(gate(c,ctx,False,True,False)[0],(c,ctx))
+     self.assertTrue(gate(c,ctx,True,True,True)[0],(c,ctx))
     if cls==INFRA:
      self.assertFalse(gate(c,ctx,True,True,False)[0],(c,ctx))
      self.assertTrue(gate(c,ctx,False,False,True)[0],(c,ctx))

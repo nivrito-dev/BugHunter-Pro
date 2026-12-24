@@ -39,6 +39,8 @@ REGISTRY={
 }
 # All CONTROLLED_ACTIVE sectors are gated in combined/full scan (registry-driven).
 ACTIVE_GATED={c for c,v in REGISTRY.items() if v[0]==CONTROLLED_ACTIVE}
+# Sectors whose primary class understates a second risk: both gates must pass.
+EXTRA_REQUIREMENTS={"23":(SENSITIVE,),"29":(SENSITIVE,),"56":(CONTROLLED_ACTIVE,)}
 def classification(code):
     return REGISTRY.get(str(code).zfill(2),(DISABLED,"high","unclassified"))[0]
 def is_registered(code): return str(code).zfill(2) in REGISTRY
@@ -65,6 +67,13 @@ def gate(code,context="single",active_opt_in=False,sensitive_opt_in=None,infra_o
         return False,"sensitive sector "+c+": explicit BH_SENSITIVE=1 authorization lagbe (BH_ACTIVE diye hobe na)"
     if cls==INFRA and infra_opt_in is not True:
         return False,"infrastructure sector "+c+": explicit BH_INFRA=1 ownership authorization lagbe"
+    for extra in EXTRA_REQUIREMENTS.get(c,()):
+        if extra==SENSITIVE and sensitive_opt_in is not True:
+            return False,"sector "+c+" sensitive content-o pore: BH_SENSITIVE=1-o lagbe"
+        if extra==CONTROLLED_ACTIVE and active_opt_in is not True:
+            return False,"sector "+c+" active probe-o kore: BH_ACTIVE=1-o lagbe"
+        if extra==INFRA and infra_opt_in is not True:
+            return False,"sector "+c+": BH_INFRA=1-o lagbe"
     return True,""
 def may_run(code,active_opt_in=False):
     return gate(code,"combined",active_opt_in)[0]

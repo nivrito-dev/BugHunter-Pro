@@ -1,6 +1,6 @@
 # Final Security Closure Report (post b82c3cf, version unchanged v9.1.0)
 
-- Stage 1-2: FEATURE_MATRIX.md preservation matrix present; current count synced to 181 tests.
+- Stage 1-2: FEATURE_MATRIX.md preservation matrix present; current count synced to 186 tests.
 - Stage 3: Unified authorization verified by tests (every active sector, every context, execution-blocking, malformed/unknown fail closed).
 - Stage 4: Infra authorization verified (--net requires BH_INFRA + BH_INFRA_SCOPE, throttle/budget tests).
 - Stage 5: Unified secrets in sector 06/23 via _secret_findings -> core.secrets.scan. Fixed: helper crashed on missing fingerprint key (findings silently dropped); severity/confidence now taken from scan result, not hardcoded. Raw secret never stored, evidence masked with fingerprint.
@@ -8,8 +8,8 @@
 - Stage 7: Capture concurrent/overflow stress test, findings preserved, bounded.
 - Stage 8: HTTP/scope/resource verified (CRLF blocked, gzip streaming cap, scope guard, budget ceiling).
 - Stage 9: Report/checkpoint/resume verified (atomic markdown escape, corrupt checkpoint listed, resume revalidates authorization).
-- Stage 10: Full regression: 181 tests OK. Fixed: final.py import ran CLI/menu (test discovery hung); __main__ guard added on CLI block and menu loop, import final now side-effect free.
-- Stage 11: Docs synced to 181 tests; Linux/Windows/macOS marked NOT VERIFIED (tested: Termux/Android only).
+- Stage 10: Full regression: 186 tests OK. Fixed: final.py import ran CLI/menu (test discovery hung); __main__ guard added on CLI block and menu loop, import final now side-effect free.
+- Stage 11: Docs synced to 186 tests; Linux/Windows/macOS marked NOT VERIFIED (tested: Termux/Android only).
 - Stage 12: This report.
 
 Release recommendation: READY for owner review. No commit/push without owner approval. Version stays v9.1.0. Zero-impact scanning cannot be guaranteed.
