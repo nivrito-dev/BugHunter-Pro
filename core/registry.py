@@ -37,21 +37,32 @@ REGISTRY={
 "59":(PASSIVE,"medium","deserialization indicators"),
 "60":(CONTROLLED_ACTIVE,"medium","advanced combined"),"61":(CONTROLLED_ACTIVE,"medium","premium combined"),
 }
-# Sectors blocked in combined/full scan unless BH_ACTIVE=1 (explicit opt-in).
-ACTIVE_GATED={"19","25","29","33","34","44","46","48","58"}
+# All CONTROLLED_ACTIVE sectors are gated in combined/full scan (registry-driven).
+ACTIVE_GATED={c for c,v in REGISTRY.items() if v[0]==CONTROLLED_ACTIVE}
 def classification(code):
     return REGISTRY.get(str(code).zfill(2),(DISABLED,"high","unclassified"))[0]
 def is_registered(code): return str(code).zfill(2) in REGISTRY
-def gate(code,context="single",active_opt_in=False):
-    """Central safety gate. context: single|combined|resume.
-    Unregistered/DISABLED: blocked everywhere (fail closed).
-    ACTIVE_GATED: blocked in combined unless BH_ACTIVE opt-in;
-    explicit single-sector selection counts as opt-in."""
+def gate(code,context="single",active_opt_in=False,sensitive_opt_in=None,infra_opt_in=None):
+    """Central fail-closed gate. context: single|combined|resume.
+    Combined/resume: PASSIVE only by default; CONTROLLED_ACTIVE needs BH_ACTIVE,
+    SENSITIVE needs BH_SENSITIVE, INFRA needs BH_INFRA, MANUAL never auto-runs.
+    Single: explicit selection authorizes active/sensitive/manual guidance;
+    INFRA still needs separate BH_INFRA ownership authorization."""
+    import os
+    if sensitive_opt_in is None: sensitive_opt_in=os.environ.get("BH_SENSITIVE")=="1"
+    if infra_opt_in is None: infra_opt_in=os.environ.get("BH_INFRA")=="1"
     c=str(code).zfill(2)
     if not is_registered(c): return False,"unregistered sector "+c+" (fail closed)"
-    if classification(c)==DISABLED: return False,"sector "+c+" disabled"
-    if c in ACTIVE_GATED and context=="combined" and not active_opt_in:
-        return False,"active sector "+c+": BH_ACTIVE=1 opt-in lagbe"
+    cls=classification(c)
+    if cls==DISABLED: return False,"sector "+c+" disabled"
+    if cls==INFRA and not infra_opt_in:
+        return False,"infrastructure sector "+c+": BH_INFRA=1 ownership authorization lagbe"
+    if context in ("combined","resume"):
+        if cls==MANUAL: return False,"manual-only sector "+c+": guided workflow, auto scan e cholbe na"
+        if cls==CONTROLLED_ACTIVE and not active_opt_in:
+            return False,"active sector "+c+": BH_ACTIVE=1 opt-in lagbe"
+        if cls==SENSITIVE and not sensitive_opt_in:
+            return False,"sensitive sector "+c+": BH_SENSITIVE=1 opt-in lagbe"
     return True,""
 def may_run(code,active_opt_in=False):
     return gate(code,"combined",active_opt_in)[0]

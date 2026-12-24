@@ -10,6 +10,11 @@ TR+=[(r"Kono cookie set kore nai","No cookies were set"),(r"Diff file: .*",""),(
 TR+=[(r"--- Scan Diff \(ager scan er sathe\) ---","--- Scan Diff (vs previous scan) ---")]
 TR+=[(r"Kono cookie set kore not found","No cookies were set"),(r"Kono (.*) not found",r"No \1 found"),(r"\bkore\b",""),(r"\bKono\b","No")]
 def clean(lines):
+ try:
+  from core.report import redact
+ except Exception:
+  redact=lambda x:x
+ lines=[redact(str(l))[:500] for l in lines][:5000]
  out=[]
  for l in lines:
   if any(c in l for c in "╔╗╚╝║═█") or set(l)<=set("-= "): continue

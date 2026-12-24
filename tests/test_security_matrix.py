@@ -23,5 +23,5 @@ class T(unittest.TestCase):
    for m in re.findall(r"AKIA[0-9A-Z]{16}",SRC(p)): self.assertIn(m,{"AKIAIOSFODNN7EXAMPLE","AKIA1234567890ABCDEF"},p)
  def test_matrix_doc_40(self):
   rows=[l for l in SRC("SECURITY_TEST_MATRIX.md").splitlines() if re.match(r"\| \d+ \|",l)]
-  self.assertEqual(len(rows),40)
+  self.assertGreaterEqual(len(rows),47)
 if __name__=="__main__": unittest.main()

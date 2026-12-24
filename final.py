@@ -67,8 +67,8 @@ def gate_check(code,context="single"):
  _ok,_why=_gate(code,context,os.environ.get("BH_ACTIVE")=="1")
  if not _ok: cen("[!] BLOCKED BY SAFETY: "+_why,R)
  return _ok
-def run_wrapped(code,func,d,mode):
- if not gate_check(code,"single"): return False
+def run_wrapped(code,func,d,mode,context="single"):
+ if not gate_check(code,context): return False
  import time as _t
  from core.session import start as _st, finish as _fi, record_perf as _rp
  _st(d,code,mode); _t0=_t.time()
@@ -103,6 +103,7 @@ def resume_menu():
  except _SE as e: cen("[-] BLOCKED resume target: "+str(e),R); return
  os.environ["BH_TARGET"]=_host
  os.environ.setdefault("BH_EXTERNAL","0")  # resume e external chupchap ON hobe na
+ for _e in ("BH_ACTIVE","BH_SENSITIVE","BH_INFRA"): os.environ.setdefault(_e,"0")
  os.environ.setdefault("BH_INTERVAL","1")
  cen("[+] Scope OK (resume): "+_host+" -> "+",".join(_ips),G)
  globals()["_YES"]=True
@@ -111,7 +112,7 @@ def resume_menu():
   SECTORS[_sec](_host) if _sec in ("60","61") else combined(_host,BASIC)
  else:
   code=str(x["sector"]).zfill(2)
-  if code in SECTORS: run_wrapped(code,SECTORS[code],_host,mode)
+  if code in SECTORS: run_wrapped(code,SECTORS[code],_host,mode,context="resume")
   else: cen("Ei sector resume kora jay na: "+code,R)
 def perf_menu():
  from core.session import perf_summary
@@ -146,6 +147,13 @@ def dom(raw=None):
             _e=input(Y+"[~] External lookup (crt.sh/dns.google, domain baire jabe)? (y/N, Enter=na): "+X).strip().lower()
             os.environ["BH_EXTERNAL"]="1" if _e=="y" else "0"
             cen("[*] External lookup: "+("ON" if _e=="y" else "OFF (private mode)"),Y)
+        for _env,_q in (("BH_ACTIVE","Active test (SQLi/XSS/SSRF/host-header/cache probe, extra request jabe)?"),
+                        ("BH_SENSITIVE","Sensitive-file inspection (metadata/masked, content report e jabe na)?"),
+                        ("BH_INFRA","Infrastructure test (port scan, IP ta client-er nijer to)?")):
+            if _env not in os.environ and sys.stdin.isatty() and not globals().get("_YES"):
+                _e=input(Y+"[~] "+_q+" (y/N, Enter=na): "+X).strip().lower()
+                os.environ[_env]="1" if _e=="y" else "0"
+        cen("[*] Authorization: active="+os.environ.get("BH_ACTIVE","0")+" sensitive="+os.environ.get("BH_SENSITIVE","0")+" infra="+os.environ.get("BH_INFRA","0")+" external="+os.environ.get("BH_EXTERNAL","0"),Y)
         os.environ["BH_TARGET"]=host
         try:
             from core.http_client import canonical_twin
@@ -195,6 +203,13 @@ def req_get(url, **kw):
    if type(e).__name__ in ("ScopeError","AssertionError") or "external blocked" in str(e): raise
    import time; time.sleep(1*(attempt+1))
  raise last
+def req_head(url, **kw):
+ assert url.startswith(("http://","https://")), "blocked non-http url"
+ from urllib.parse import urlparse as _up
+ _h=_up(url).hostname or ""; _tgt=os.environ.get("BH_TARGET","")
+ if _tgt and _h not in (_tgt, _tgt[4:] if _tgt.startswith("www.") else "www."+_tgt): raise RuntimeError("SCOPE LOCK: "+_h)
+ from core.http_client import SafeClient as _SC
+ return _SC(_h,delay=0.2).head(url, timeout=kw.get("timeout",8), headers=kw.get("headers"))
 def baseline_404(d):
  try:
   r=req_get("https://"+d+"/bh-pro-nonexistent-xyz123",timeout=8,headers={"User-Agent":"BugHunter-Pro"},allow_redirects=False)
@@ -353,6 +368,14 @@ def s6(d):
  paths=["/phpmyadmin/","/pma/","/adminer.php","/adminer/","/db.sql","/database.sql","/dump.sql","/backup.sql","/mysql.sql","/.my.cnf","/mongoadmin/","/dbadmin/"]
  for p in paths:
   try:
+   if os.environ.get("BH_SENSITIVE")!="1":
+    r=req_head("https://"+d+p,timeout=8)
+    if r.status_code in (200,206):
+     cen("[?] "+p+" thakte pare (metadata "+str(r.status_code)+")",Y)
+     rep.add("Database exposure possibly "+p,"medium","HEAD "+str(r.status_code)+" type="+r.headers.get("Content-Type","?")+" len="+r.headers.get("Content-Length","?")+" (body not inspected; BH_SENSITIVE=1 dile bounded check)","Remove/block "+p+"; verify manually",confidence="medium")
+    elif r.status_code in (401,403): cen("[+] "+p+" -> "+str(r.status_code)+" protected",G)
+    else: cen("[-] "+p+" -> "+str(r.status_code),W)
+    continue
    r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro","Range":"bytes=0-4095"},allow_redirects=False)
    if r.status_code in (200,206):
     body=r.text.lower()
@@ -361,10 +384,8 @@ def s6(d):
      rep.add("Database exposure "+p,"critical","200, "+str(len(r.text))+" bytes, dump signature mileche","Remove/block "+p+" immediately")
     else:
      cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(r.status_code,r.text,base) else "[*] "+p+" -> 200 (check koro)",Y)
-   elif r.status_code in (401,403):
-    cen("[+] "+p+" -> "+str(r.status_code)+" protected",G)
-   else:
-    cen("[-] "+p+" -> "+str(r.status_code),W)
+   elif r.status_code in (401,403): cen("[+] "+p+" -> "+str(r.status_code)+" protected",G)
+   else: cen("[-] "+p+" -> "+str(r.status_code),W)
   except Exception: cen("[-] "+p+" fail",Y)
  j,m=rep.save(); cen("Report: "+m,G)
 def s7(d):
@@ -451,7 +472,7 @@ def s9(d):
  rep=Report(d)
  try:
   from core.scope_guard import check_public_ip; _ip=check_public_ip(d)[0]
-  ctx=ssl.create_default_context()
+  ctx=ssl.create_default_context(); SafeClient.throttle(d)
   with socket.create_connection((_ip,443),timeout=5) as sock:
    with ctx.wrap_socket(sock,server_hostname=d) as ss:
     cert=ss.getpeercert(); proto=ss.version()
@@ -582,6 +603,14 @@ def s17(d):
   cen("Baseline (fake path): "+str(base.status_code),W)
   for p in paths:
    try:
+    if os.environ.get("BH_SENSITIVE")!="1":
+     r=req_head("https://"+d+p,timeout=8)
+     if r.status_code in (200,206) and base.status_code!=200:
+      cen("[?] "+p+" thakte pare (metadata "+str(r.status_code)+")",Y)
+      rep.add("Sensitive file possibly exposed","medium",p+" HEAD "+str(r.status_code)+" type="+r.headers.get("Content-Type","?")+" len="+r.headers.get("Content-Length","?")+" (body not inspected; BH_SENSITIVE=1 dile bounded check)","Remove or block access to "+p+"; verify manually",confidence="medium")
+     elif r.status_code in (401,403): cen("[*] "+p+" ache kintu blocked ("+str(r.status_code)+")",Y)
+     else: cen("[+] "+p+" nai ("+str(r.status_code)+")",G)
+     continue
     r=req_get("https://"+d+p,timeout=8,headers={"User-Agent":"BugHunter-Pro","Range":"bytes=0-1023"},allow_redirects=False)
     if r.status_code in (200,206) and base.status_code!=200:
      sig={".env":(b"=",),"config":(b"[core]",),"DS_Store":(b"Bud1",),".bak":(b"<?php",b"DB_"),"backup.zip":(b"PK\x03\x04",),"phpinfo":(b"phpinfo()",b"PHP Version"),"adminer":(b"adminer",b"Adminer"),"HEAD":(b"ref:",),"entries":(b"dir",),"composer":(b"require",),"package":(b"dependencies",),"credentials":(b"aws_access",),"id_rsa":(b"PRIVATE KEY",),".sql":(b"CREATE TABLE",b"INSERT INTO"),"web.config":(b"<configuration",),"htpasswd":(b":$apr1$",b":$2y$"),"server-status":(b"Apache Server Status",)}
@@ -713,9 +742,15 @@ def s23(d):
  for p in paths:
   try:
    _arc=p.endswith((".zip",".tar.gz",".sql",".bak",".old"))
+   if _arc and os.environ.get("BH_SENSITIVE")!="1":
+    r=req_head("https://"+d+p,timeout=8)
+    if r.status_code in (200,206):
+     cen("[?] Archive/backup thakte pare (metadata): "+p,Y); found+=1
+     rep.add("Backup file possibly exposed "+p,"medium","HEAD "+str(r.status_code)+" type="+r.headers.get("Content-Type","?")+" len="+r.headers.get("Content-Length","?")+" (body not inspected; BH_SENSITIVE=1 dile bounded check)","Remove backup from web root; verify manually",confidence="medium")
+    continue
    _h={"User-Agent":"BugHunter-Pro"}; 
    if _arc: _h["Range"]="bytes=0-4095"
-   r=req_get("https://"+d+p,headers=_h,timeout=8)
+   r=req_get("https://"+d+p,headers=_h,timeout=8,allow_redirects=False)
    if r.status_code in (200,206) and _arc and not is_soft404(r.status_code,r.text,base):
     cen("[!] Archive/backup khola: "+p,R); found+=1
     rep.add("Backup file exposed "+p,"high","200 at "+p,"Remove backup from web root")
@@ -757,6 +792,7 @@ def s25(d):
  except Exception as e:
   cen("[-] DNS fail: "+str(e)[:40],R); j,m=rep.save(); cen("Report: "+m,G); return
  def check(p):
+  SafeClient.throttle(d)
   s=socket.socket(); s.settimeout(2)
   try:
    return p, s.connect_ex((ip,p))==0
@@ -766,7 +802,7 @@ def s25(d):
    s.close()
  risky={23:"Telnet plaintext",445:"SMB exposed",3389:"RDP exposed",3306:"MySQL exposed",5432:"PostgreSQL exposed",6379:"Redis exposed",27017:"MongoDB exposed",5900:"VNC exposed"}
  import time as _t
- results=[(p,(_t.sleep(max(0.2,min(float(os.environ.get("BH_INTERVAL","0") or 0),60))),check(p))[1]) for p in sorted(ports)]
+ results=[(p,check(p)) for p in sorted(ports)]
  open_ports=[p for p,o in results if o]
  cdn_suspect=len(open_ports)>=12
  if cdn_suspect:
@@ -805,7 +841,7 @@ def s26(d):
     js=r.text if u=="inline" else req_get(u).text
     for title,sev,masked in secret_scan(js):
      cen("[!] "+title+": "+masked+" ("+u.split("/")[-1][:30]+")",R)
-     rep.add(title,sev,masked+" in "+u,"Rotate the secret and move it server-side")
+     rep.add(title,sev,masked+" in "+u,"Rotate/revoke the secret now, move it server-side, then retest: rescan JS and confirm fingerprint gone",confidence="medium" if title.startswith("Generic") else "high")
      found+=1
    except Exception:
     cen("[-] JS load fail: "+u.split("/")[-1][:30],Y)
@@ -1060,9 +1096,10 @@ def combined(d, funcs, kind="basic"):
   _opt=_o.environ.get("BH_ACTIVE")=="1"
   for _f in list(funcs):
    _n=_names.get(_f,_f.__name__)
-   if not _gate(_n.split(" ")[0],"combined",_opt)[0]:
+   _ok,_why=_gate(_n.split(" ")[0],"combined",_opt)
+   if not _ok:
     funcs=[x for x in funcs if x is not _f]
-    rep.add_check("Sector "+_n,"UNKNOWN","BLOCKED BY SAFETY: active validation default Full Scan e bondho; alada onumoti diye BH_ACTIVE=1 set korle cholbe")
+    rep.add_check("Sector "+_n,"UNKNOWN","BLOCKED BY SAFETY: "+_why)
     _blocked.append(_n)
  _ckpt="reports/.checkpoint_"+d+"_"+kind+".json"; _done=[]; _missed=[]
  if _o.path.exists(_ckpt):
@@ -1074,12 +1111,17 @@ def combined(d, funcs, kind="basic"):
     rep.checks=[c for c in _ck.get("checks",[]) if not (c.get("name","").startswith("Sector ") and c.get("status")=="UNKNOWN")]
     _todo=[_names.get(f,f.__name__) for f in funcs if _names.get(f,f.__name__) not in _done]
     cen("Resume: "+str(len(_done))+" ta sector agei shesh. Missing/baki: "+", ".join(_todo),G)
-   except Exception: _done=[]
+   except Exception as _ce:
+    _bad=_ckpt+".corrupt-"+__import__("datetime").datetime.now().strftime("%Y%m%d%H%M%S")
+    _o.replace(_ckpt,_bad); _done=[]
+    cen("[!] Checkpoint corrupt ("+str(_ce)[:40]+"), overwrite na kore soriye rakha holo: "+_bad+", notun scan shuru",R)
   else:
    _o.remove(_ckpt); cen("Checkpoint batill, notun kore shuru",Y)
  def _save_ckpt():
   _o.makedirs("reports",exist_ok=True)
-  _j.dump({"target":d,"kind":kind,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},open(_ckpt,"w")); _o.chmod(_ckpt,0o600)
+  _tmp=_ckpt+".tmp"+str(_o.getpid()); _fd=_o.open(_tmp,_o.O_WRONLY|_o.O_CREAT|_o.O_TRUNC,0o600)
+  with _o.fdopen(_fd,"w") as _fh: _j.dump({"target":d,"kind":kind,"mode":__import__("core.report",fromlist=["MODE"]).MODE,"started":__import__("datetime").datetime.now().isoformat(timespec="seconds"),"done":_done,"findings":[_asdict(f) for f in rep.findings],"checks":rep.checks},_fh); _fh.flush(); _o.fsync(_fh.fileno())
+  _o.replace(_tmp,_ckpt); _o.chmod(_ckpt,0o600)
  from core.orchestrator import STAGES as _PARTS, stage_of as _stageof, dedupe as _dedupe, completeness as _compl
  cen("="*50,C); cen(_PARTS[0][0]+" shuru (report ekta-i hobe sheshe)",C)
  def _partof(_n): return _stageof(_n.split(" ")[0])
@@ -1177,7 +1219,7 @@ def combined(d, funcs, kind="basic"):
 class SectorTimeout(BaseException): pass
 SECTORS={"01":s1,"02":s2,"03":s3,"04":s4,"05":s5,"06":s6,"07":s7,"08":s8,"12":s9,"13":s13,"14":s14,"15":s15,"16":s16,"17":s17,"18":s18,"19":s19,"20":s20,"21":s21,"22":s22,"23":s23,"24":s24,"25":s25,"26":s26,"27":s27,"28":s28,"29":s29,"30":s30}
 from core.advanced import make_sectors as _mkadv
-SECTORS.update(_mkadv(req_get,Report,cen,sector,mark_missing,G,Y,R,W))
+SECTORS.update(_mkadv(req_get,Report,cen,sector,mark_missing,G,Y,R,W,req_head=req_head))
 BASIC=[s1,s2,s3,s4,s5,s6,s7,s8,s9,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30]
 ADVANCED=[SECTORS[str(i)] for i in range(33,60)]
 def s60(d): combined(d,ADVANCED,kind="advanced")
@@ -1248,7 +1290,7 @@ if len(sys.argv)>1:
    print("Net inventory:",host,ip,"(21 port, sequential, connect only)")
    openp=[]
    for p in sorted(PORTS):
-    _t.sleep(max(0.2,min(float(os.environ.get("BH_INTERVAL","0") or 0),60))); sk=socket.socket(); sk.settimeout(2)
+    from core.http_client import SafeClient as _SC3; _SC3.throttle(host); sk=socket.socket(); sk.settimeout(2)
     try:
      if sk.connect_ex((ip,p))==0: openp.append(p)
     except Exception: pass

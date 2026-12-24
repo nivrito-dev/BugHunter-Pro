@@ -1,7 +1,7 @@
 import re,os,base64,json
 from urllib.parse import urljoin,urlparse,parse_qs,urlencode,quote
 BAD=("logout","signout","delete","remove","unsubscribe","destroy","deactivate","approve","reject","reset-password","verify","activate","action=","do=","cmd=","/add","add-to-cart","/cart","/checkout","/pay","/payment","/order","/follow","/unfollow","/like","/vote","/cancel","/confirm","/accept","/decline","/block","/unblock","/join","/leave","/purchase","/transfer","/withdraw","/deposit","/redeem","/claim","/subscribe","/enroll","/book","/reserve","/apply","/magic","token=","code=","otp=","/callback","/auth/")
-def make_sectors(req_get,Report,cen,sector,mark_missing,G,Y,R,W):
+def make_sectors(req_get,Report,cen,sector,mark_missing,G,Y,R,W,req_head=None):
     def home(d):
         r=req_get("https://"+d); return r
     def hdr(r): return {k.lower():v for k,v in r.headers.items()}
@@ -343,6 +343,12 @@ def make_sectors(req_get,Report,cen,sector,mark_missing,G,Y,R,W):
         checks=[("/.git/HEAD","ref:"),("/.env","="),("/.git/config","[core]"),("/backup.zip","PK"),("/db.sql","CREATE TABLE"),("/.svn/entries",""),("/config.php.bak","<?php"),("/wp-config.php.bak","DB_")]
         for path,mark in checks:
             try:
+                if os.environ.get("BH_SENSITIVE")!="1" and req_head:
+                    r=req_head("https://"+d+path,timeout=8)
+                    soft=base is not None and r.status_code==base.status_code
+                    if r.status_code in (200,206) and not soft:
+                        rep.add("Exposed file possibly "+path,"medium","HEAD "+str(r.status_code)+" type="+r.headers.get("Content-Type","?")+" len="+r.headers.get("Content-Length","?")+" (body not inspected; BH_SENSITIVE=1 dile bounded check)","Block dotfiles/backups at server; verify manually",confidence="medium"); found+=1; cen("[?] Thakte pare: "+path,Y)
+                    continue
                 r=req_get("https://"+d+path,timeout=8,allow_redirects=False,headers={"Range":"bytes=0-1023"})
                 soft=base is not None and r.status_code==base.status_code and abs(len(r.text)-len(base.text))<100
                 if r.status_code in (200,206) and not soft and (not mark or mark in r.text[:2000]):

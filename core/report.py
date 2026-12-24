@@ -176,9 +176,10 @@ class Report:
                 s=s.replace(ch,"\\"+ch)
             return s.replace("\r"," ").replace("\n","<br>")
         def _atomic(path,text):
-            _tmp=path+".tmp"
-            with open(_tmp,"w") as fh: fh.write(text)
-            os.replace(_tmp,path)
+            _tmp=path+".tmp"+str(os.getpid())
+            fd=os.open(_tmp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+            with os.fdopen(fd,"w") as fh: fh.write(text); fh.flush(); os.fsync(fh.fileno())
+            os.replace(_tmp,path); os.chmod(path,0o600)
         _score, _grade = self.score()
         data = {"target": self.target, "created": self.created, "mode": MODE, "incomplete": self.incomplete,
                 "risk_score": _score, "grade": _grade,

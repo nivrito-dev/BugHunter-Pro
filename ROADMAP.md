@@ -3,7 +3,7 @@
 ## Current status: v9.1.0
 - 54 scan sectors: 27 Basic (01-30) + 27 Advanced (33-59); full scans: 09 Basic, 60 Advanced, 61 Premium
 - Unified platform phases 0-12 complete: web/API/APK/source/SBOM-CVE/network/auth, --level, --diff retest, --doctor
-- 158 unit tests passing; final live test done (example.com, 70/C, proof PNG 4 pages, no missing sector)
+- 172 unit tests passing; roadmap stages 1-7 complete (version unchanged v9.1.0); live retest done (example.com, 73/C, COMPLETE_WITH_BLOCKED_BY_SAFETY, proof PNG 3 pages, no missing sector)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
 - Report manager (10): client/learning report viewer + phone Download export
@@ -260,3 +260,40 @@ Priority: Security Gate, Client Safety, Secret Protection, Resource Control, Tes
 Acceptance: no unclassified sector runs; no unauthorized active test; no complete secret-file retrieval by default; no raw secrets in reports/logs/checkpoints; all network controlled; redirects revalidated; budgets enforced; incomplete scans marked.
 Profiles: A Beginner Safe (passive), B Advanced (selected controlled), C Professional (full, audit trail) - same core safety.
 Already done in v9.0.3: LFI probe removed, active opt-in BH_ACTIVE, external default OFF, gzip streaming cap, MD escape, atomic writes, Full Scan 4 parts one report, 133 tests.
+
+## Master Prompt: Security Hardening & Capability Preservation (v9.1.0)
+### Stage 1: Inventory & Baseline
+- [x] Feature inventory + before/after preservation matrix (FEATURE_MATRIX.md)
+- [x] Baseline test result recorded (162 tests OK)
+### Stage 2: Central Authorization & Active Gate
+- [x] Classifications: PASSIVE/CONTROLLED_ACTIVE/SENSITIVE_DATA_INSPECTION/INFRASTRUCTURE_TEST/MANUAL_ONLY/DISABLED
+- [x] Separate opt-in: active, sensitive-inspection, infrastructure
+- [x] Gate enforced: Full/Advanced/Beginner/Single/CLI/--yes/Resume/Direct/Orchestrator, fail-closed unknown
+### Stage 3: Sensitive File Inspection
+- [x] Default: metadata-only, no body download (sector 06/17/23 + all)
+- [x] Explicit mode: streaming hard byte cap, Range-ignoring safe, no unsafe redirect, no raw disk/log/report
+### Stage 4: Unified Secret Detection & Masking
+- [x] core.secrets + secret_scan unified, all categories, masked evidence only
+- [x] HMAC fingerprint: random local key, 0600, never exported/printed, no predictable fallback
+- [x] Finding: category/location/confidence/severity/rotation+retest guidance
+### Stage 5: HTTP/Scope/Budget/Rate
+- [x] DNS rebinding protection, IP pinning, redirect revalidation, scope lock all paths
+- [x] Hard request budget ceiling (env can only lower), invalid env rejected
+- [x] Central rate limiter, no bypass; raw socket under central policy; Host-header scope-bound
+- [x] Streaming + decompression limits, timeouts, circuit breaker, incomplete reporting
+### Stage 6: Capture/Report/Checkpoint
+- [x] Central redaction before capture, bounded buffers, report escaping
+- [x] Atomic checkpoint, 0600, corruption detection, no silent overwrite, safe resume
+- [x] No HMAC key/raw body/secret in export, filename, metadata, proof
+### Stage 7: Tests
+- [x] Gate bypass tests all entry points + future-sector invariant
+- [x] Sensitive: no default body, Range-ignore, compressed oversize, no leak in report/exception/capture
+- [x] Scope: redirect/rebinding/private IP/subdomain/shared infra/Host-header/IPv4+IPv6
+- [x] Budget/rate/retry/circuit/raw-socket/interrupted; full regression
+### Stage 8: Docs & Release Accuracy
+- [x] README/ROADMAP/SECURITY/SECURITY_TEST_MATRIX/RELEASE_READINESS/PROJECT_NOTES match code
+- [x] Implemented/Tested/Partial/Not tested/Manual distinguished; no READY claim on unit tests alone
+- [x] Cross-platform limits documented (Termux/Linux/Windows/macOS/headless)
+### Acceptance
+- [x] All sectors accounted, no capability loss, version unchanged without approval
+- [x] No commit/push without owner approval

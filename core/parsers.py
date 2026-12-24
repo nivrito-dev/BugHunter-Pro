@@ -171,7 +171,11 @@ SECRET_PATTERNS=[
  ("Slack Token",r"xox[baprs]-[0-9A-Za-z-]{10,}","high"),
  ("Google API Key",r"AIza[0-9A-Za-z_-]{35}","high"),
  ("SendGrid Key",r"SG\.[0-9A-Za-z_-]{22}\.[0-9A-Za-z_-]{43}","critical"),
- ("Private Key",r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----","critical"),
+ ("Private Key",r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----(?:\s*[0-9A-Za-z+/=]{16,})?","critical"),
+ ("GitHub Fine-grained Token",r"github_pat_[0-9A-Za-z_]{20,}","critical"),
+ ("GitLab Token",r"glpat-[0-9A-Za-z_-]{20,}","critical"),
+ ("npm Token",r"npm_[0-9A-Za-z]{36}","critical"),
+ ("OpenAI-style Key",r"sk-(?:proj-)?[0-9A-Za-z_-]{20,}","high"),
  ("JWT Token",r"eyJ[0-9A-Za-z_-]{10,}\.eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}","medium"),
 ]
 def _entropy(s):
@@ -192,7 +196,7 @@ def secret_scan(text):
     pat=r"(?i)(?:api[_-]?key|secret|password|token)['\"]?\s*[:=]\s*['\"]([0-9A-Za-z_\-]{20,})['\"]"
     for m in _re.finditer(pat,text):
         v=m.group(1); low=v.lower()
-        if any(x in low for x in ("example","your_","xxxx","placeholder","changeme")): continue
+        if any(x in low for x in ("example","your_","xxxx","placeholder","changeme","dummy","sample","fake","redacted","test_key","000000")): continue
         import hashlib as _hl
         _h=_hl.sha256(v.encode()).hexdigest()
         if _entropy(v)<3.5 or _h in seen: continue

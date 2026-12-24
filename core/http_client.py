@@ -20,12 +20,27 @@ class _RawHeaders:
 class SafeClient:
     _last_by_host = {}
     _count = 0
-    try: budget = max(1, int(os.environ.get("BUGHUNTER_BUDGET", "3000")))
-    except ValueError: budget = 3000
+    _b = os.environ.get("BUGHUNTER_BUDGET", "3000")
+    try: budget = int(_b)
+    except ValueError: raise ScopeError("Invalid BUGHUNTER_BUDGET (number lagbe): " + _b)
+    if budget < 1: raise ScopeError("Invalid BUGHUNTER_BUDGET (1+ lagbe)")
+    budget = min(budget, 3000)  # hard ceiling: env shudhu komate pare, barate na
     min_interval = 0.2  # max ~5 req/s per host, every sector
     def __init__(self, host, delay=0.5, timeout=10, strict=False):
         self.host, self.delay, self.timeout, self.strict = host, delay, timeout, strict
         self._last = 0
+
+    @classmethod
+    def throttle(cls, host, extra=0):
+        """Central policy for HTTP + raw sockets: budget + min interval, no bypass."""
+        if cls._count >= cls.budget:
+            raise ScopeError(f"Request budget sesh ({cls.budget}, hard ceiling 3000)")
+        try: iv = float(os.environ.get("BH_INTERVAL", "0") or 0)
+        except Exception: iv = 0.0
+        interval = max(cls.min_interval, extra or 0, min(max(iv, 0), 60))
+        wait = interval - (time.time() - cls._last_by_host.get(host, 0))
+        if wait > 0: time.sleep(wait)
+        cls._last_by_host[host] = time.time(); cls._count += 1
 
     def _check(self, url):
         h = urlparse(url).hostname
@@ -60,19 +75,10 @@ class SafeClient:
             if k.lower() == "host":
                 if allow_host and v.endswith(".example.com"): hdrs[k] = v
             else: hdrs[k] = v
-        if SafeClient._count >= SafeClient.budget:
-            raise ScopeError(f"Request budget sesh ({SafeClient.budget}). BUGHUNTER_BUDGET diye barano jay")
         _rng=str((headers or {}).get("Range","")); _m=__import__("re").fullmatch(r"bytes=0-(\d+)",_rng.strip())
-        _limit=min(int(_m.group(1))+1,4096) if _m else LIMIT  # sensitive reads: honor Range, hard cap 4KB even if server ignores it
+        _limit=min(int(_m.group(1))+1,4096) if _m else LIMIT
         if time.time()<getattr(SafeClient,"_breaker_until",0): raise ScopeError("Circuit breaker: server chape ache, scan thamano holo (60s cooldown)")
-        SafeClient._count += 1
-        _iv=0.0
-        try: _iv=float(os.environ.get("BH_INTERVAL","0") or 0)
-        except Exception: _iv=0.0
-        interval = 0 if self.strict else max(self.delay, SafeClient.min_interval, min(max(_iv,0),60))
-        wait = interval - (time.time() - SafeClient._last_by_host.get(self.host, 0))
-        if wait > 0: time.sleep(wait)
-        SafeClient._last_by_host[self.host] = time.time()
+        SafeClient.throttle(self.host, extra=0 if self.strict else self.delay)
         raw = socket.create_connection((ip, port), timeout=timeout)
         if p.scheme == "https":
             raw = _ctx().wrap_socket(raw, server_hostname=p.hostname)

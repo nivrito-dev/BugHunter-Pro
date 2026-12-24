@@ -4,10 +4,14 @@ from datetime import datetime, timezone
 DIR="reports"; PERF=os.path.join(DIR,".performance.json")
 def _now(): return datetime.now(timezone.utc).isoformat(timespec="seconds")
 def ckpt_path(target,sector): return os.path.join(DIR,f".incomplete_{target}_{sector}.json")
+def _atomic(path,data):
+ os.makedirs(DIR,exist_ok=True); tmp=path+".tmp"+str(os.getpid())
+ fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+ with os.fdopen(fd,"w") as fh: json.dump(data,fh); fh.flush(); os.fsync(fh.fileno())
+ os.replace(tmp,path); os.chmod(path,0o600)
 def start(target,sector,mode="solution"):
- os.makedirs(DIR,exist_ok=True)
  data={"target":target,"sector":str(sector),"mode":mode,"started":_now(),"status":"incomplete"}
- json.dump(data,open(ckpt_path(target,sector),"w")); os.chmod(ckpt_path(target,sector),0o600); return data
+ _atomic(ckpt_path(target,sector),data); return data
 def finish(target,sector):
  p=ckpt_path(target,sector)
  if os.path.exists(p): os.remove(p)
@@ -17,14 +21,14 @@ def list_incomplete():
  out=[]
  for p in sorted(glob.glob(os.path.join(DIR,".incomplete_*.json"))):
   try: d=json.load(open(p)); d["path"]=p; d["kind"]="sector"; out.append(d)
-  except Exception: pass
+  except Exception: out.append({"target":"?","sector":"CORRUPT checkpoint (resume hobe na): "+os.path.basename(p),"path":p,"kind":"corrupt"})
  for p in sorted(glob.glob(os.path.join(DIR,".checkpoint_*.json"))):
   try:
    d=json.load(open(p))
    _k=d.get("kind","basic"); _sec={"basic":"09","advanced":"60","premium":"61"}.get(_k,"09")
    out.append({"target":d.get("target","?"),"sector":_sec+" Full Scan","full_kind":_k,"mode":d.get("mode","solution"),
                "started":d.get("started",""),"done":len(d.get("done",[])),"path":p,"kind":"full"})
-  except Exception: pass
+  except Exception: out.append({"target":"?","sector":"CORRUPT checkpoint (resume hobe na): "+os.path.basename(p),"path":p,"kind":"corrupt"})
  return out
 def record_perf(target,sector,seconds,ok=True):
  os.makedirs(DIR,exist_ok=True)
@@ -33,7 +37,7 @@ def record_perf(target,sector,seconds,ok=True):
   try: hist=json.load(open(PERF))
   except Exception: hist=[]
  hist.append({"target":target,"sector":str(sector),"seconds":round(seconds,2),"ok":bool(ok),"at":_now()})
- json.dump(hist[-200:],open(PERF,"w")); return hist
+ _atomic(PERF,hist[-200:]); return hist
 def perf_summary():
  if not os.path.exists(PERF): return None
  try: hist=json.load(open(PERF))

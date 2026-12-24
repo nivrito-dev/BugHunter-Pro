@@ -1,4 +1,6 @@
-# Security Regression Matrix (40 areas, synthetic data only)
+# Security Regression Matrix (47 areas, synthetic data only)
+
+172 unit tests OK; live retest example.com 73/C; version v9.1.0 unchanged.
 | # | Area | Covered by |
 |---|---|---|
 | 1 | Sector registry fail-closed | test_registry |
@@ -41,3 +43,10 @@
 | 38 | CORS credential reflection | test_parsers |
 | 39 | Cookie flags | test_parsers |
 | 40 | Synthetic secrets only in tests | test_security_matrix |
+| 41 | Gate fail-closed all contexts + future sector | test_stage6_invariants |
+| 42 | Budget ceiling / invalid env rejected | test_stage6_invariants |
+| 43 | Central throttle blocks at budget | test_stage6_invariants |
+| 44 | Capture redaction + bounded lines | test_stage6_invariants |
+| 45 | Corrupt checkpoint listed, not silent | test_stage6_invariants |
+| 46 | Sensitive default HEAD-only | unit + live example.com sector 17 |
+| 47 | Raw-socket throttle (port/TLS) | live example.com sector 25 |

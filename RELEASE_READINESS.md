@@ -1,6 +1,6 @@
 # Release Readiness - Master Hardening Program
-Verdict: READY pending owner approval for version bump/push. Hardening acceptance PASSES; final live test done (example.com full scan, proof PNG 4 pages, score 70/C, no missing sector).
-## Acceptance criteria (executed: 158 tests OK)
+Verdict: READY pending owner approval for commit/push (version stays v9.1.0). Live retest after roadmap changes (example.com): sector 17 default HEAD-only and BH_SENSITIVE=1 explicit both clean (all 404), sector 25 raw-socket throttle with CDN-intercept guard (21/21 accepted, marked unreliable), basic full scan COMPLETE_WITH_BLOCKED_BY_SAFETY, 11 gated sectors UNKNOWN, score 73/C, no missing sector, proof 3 pages.
+## Acceptance criteria (executed: 172 tests OK)
 | Criterion | Status | Evidence |
 |---|---|---|
 | No unclassified sector runs | PASS | test_registry (all 54 registered, fail-closed) |
@@ -11,10 +11,20 @@ Verdict: READY pending owner approval for version bump/push. Hardening acceptanc
 | Redirects revalidated | PASS | private/downgrade/loop tests |
 | Budgets enforced | PASS | request budget + gzip cap tests |
 | Incomplete scans marked | PASS | completeness states, grade cap, test_orchestrator |
-| 40 regression areas, synthetic only | PASS | SECURITY_TEST_MATRIX.md, 158 tests |
+| 47 regression areas, synthetic only | PASS | SECURITY_TEST_MATRIX.md, 172 tests |
 | Docs synced | PASS | README/SECURITY.md/ROADMAP |
 ## Blockers before release
 1. Owner approval for version bump / push (program rule: no version/commit/push without owner approval; commits so far are local only).
 ## Notes
 - Phase 0 audit was completed and owner-approved before Phase 1 (checkbox synced).
 - Windows/macOS still unverified (README honest status).
+
+## Status vocabulary
+| Area | Status |
+|---|---|
+| Gate/budget/throttle/capture/checkpoint code | Implemented + Tested (unit) |
+| Sensitive HEAD-only default | Implemented + Tested (unit + live example.com) |
+| Raw-socket central throttle | Implemented + Tested (live sector 25) |
+| Windows/macOS | Not tested |
+| Termux/Linux | Implemented + live retested |
+| Commit/push (version stays v9.1.0) | Manual, owner approval pending |

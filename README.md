@@ -4,7 +4,7 @@
 
 Advanced bug bounty reconnaissance tool for Termux and Linux. Works on non-rooted phones.
 
-54 read-only scan sectors (27 Basic + 27 Advanced), scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 158 unit tests.
+54 read-only scan sectors (27 Basic + 27 Advanced), scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 172 unit tests.
 
 ![Screenshot](screenshot-v9.1.0.jpg)
 
@@ -121,7 +121,7 @@ macOS: brew install git python3, then Step 3-4 with python3.
 
 ## Tests
     python3 -m unittest discover -s tests
-158 tests, synthetic secrets only. Matrix: SECURITY_TEST_MATRIX.md
+172 tests, synthetic secrets only. Matrix: SECURITY_TEST_MATRIX.md
 
 ## Rules
 Only use on sites you have permission to test, such as bug bounty programs.
@@ -140,7 +140,7 @@ GitHub: https://github.com/nivrito-dev
 - Duplicate/spam findings are capped automatically
 - GraphQL/JWT findings parsed from real responses, not substring guesses
 - Rate-limit (429/503) honours Retry-After, capped at 30s
-- 158 unit tests, parsers verified against fixture responses
+- 172 unit tests, parsers verified against fixture responses
 - Hardened: sanitized report filenames, slow-drip response deadline, no Markdown injection, pinned dependencies
 - Three full scans, each one combined client HTML with every sector report merged in one file: 09 Basic (27 sectors), 60 Advanced (33-59 only, 27 sectors), 61 Premium (Basic+Advanced, 54 sectors)
 - Advanced sectors 33-59 (also runnable individually): SQLi, XSS, CSRF, SSRF, IDOR/BOLA (own A/B accounts), Auth, Session, JWT/OAuth, Reset/2FA, Rate Limit, Upload, SSTI, XXE, Traversal/LFI, Clickjacking, CRLF, Mass Assignment, GraphQL, WebSocket, CVE/Library, WAF, Info Disclosure, Business Logic, Git/Backup Leak, Param Discovery, Cache Poisoning, Deserialization. Safety-first: no brute-force/OTP guessing/race bursts/smuggling payloads; guided UNKNOWN where a write or attack would be needed
@@ -149,6 +149,11 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### Post-v9.1.0 roadmap hardening (version unchanged: v9.1.0)
+- Sensitive-file sectors: HEAD/metadata-only by default; `BH_SENSITIVE=1` enables a bounded body check (4KB hard cap), evidence is mask + HMAC fingerprint only
+- Request budget hard ceiling 3000 (`BUGHUNTER_BUDGET` can only lower it, invalid values rejected); HTTP and raw-socket (port/TLS) checks share one central rate limiter
+- Terminal capture/proof redacted and bounded; reports/checkpoints written atomically with 0600; corrupt checkpoints preserved and reported, never silently overwritten
+- 172 unit tests; live retest on example.com: sector 17 default/explicit clean, sector 25 CDN-intercept guard, Basic Full Scan 73/C COMPLETE_WITH_BLOCKED_BY_SAFETY, no missing sector, proof 3 pages
 ### v9.1.0
 - 54 sectors: 27 Basic (01-30) + 27 Advanced (33-59); three full scans: 09 Basic, 60 Advanced, 61 Premium (all 54), each one combined report
 - Unified 10-stage Full Scan with dedupe, completeness state (COMPLETE / COMPLETE_WITH_BLOCKED_BY_SAFETY / INCOMPLETE), scan diff vs previous scan, asset inventory change tracking
@@ -244,7 +249,7 @@ python3 final.py --screenshot example.com  # optional, needs Chromium
 ```
 
 ## Roadmap
-See [ROADMAP.md](ROADMAP.md) for status, [SECURITY.md](SECURITY.md) for the security policy, and [SECURITY_TEST_MATRIX.md](SECURITY_TEST_MATRIX.md) for the 40-area regression matrix (158 tests).
+See [ROADMAP.md](ROADMAP.md) for status, [SECURITY.md](SECURITY.md) for the security policy, and [SECURITY_TEST_MATRIX.md](SECURITY_TEST_MATRIX.md) for the 47-area regression matrix (172 tests).
 
 ## Safety guarantee
 - Read-only: only GET/OPTIONS-style checks, never POST/PUT/DELETE, no payloads that change data
@@ -294,3 +299,7 @@ Then open Gallery, BugHunter-Pro album, and share the image on WhatsApp. To copy
 - Proof auto-export to gallery: BH_PROOF_GALLERY=1
 - Client PDF/HTML/CSV/hash auto-download to Download/BugHunter-Pro (clear names, learning report excluded)
 - Report See (menu 10): client HTML opens in the browser via a local server (127.0.0.1:8765), because browsers cannot read Termux private paths (content:// ERR_FILE_NOT_FOUND)
+
+## Safety defaults (post v9.1.0 roadmap)
+Sensitive-file sectors use HEAD/metadata only by default; set `BH_SENSITIVE=1` only with authorization for a bounded (4KB hard cap) body check. Request budget has a hard ceiling of 3000 (`BUGHUNTER_BUDGET` can only lower it). HTTP and raw-socket checks share one rate limiter.
+Cross-platform: developed/tested on Termux (Android) and Linux. Windows/macOS are Not tested: signal-based sector timeout (SIGALRM), 0600 permissions, and proof/gallery export may behave differently or be unavailable headless.
