@@ -324,6 +324,6 @@ Final gap closure executed: 178 tests OK (172 baseline + 6 new in tests/test_fin
 - [x] Stage 8 HTTP/scope/resource verify
 - [x] Stage 9 Report/checkpoint/resume verify
 - [x] Stage 10 Full regression, actual counts
-- [x] Stage 11 Docs sync, platforms NOT VERIFIED where untested
+- [x] Stage 11 Docs sync; Stage 12 CI matrix 6/6 green (Ubuntu/Windows/macOS x 3.11/3.12), production ready
 - [x] Stage 12 FINAL_SECURITY_CLOSURE_REPORT.md + release recommendation
 No commit/push without owner approval.

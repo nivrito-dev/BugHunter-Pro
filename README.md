@@ -2,7 +2,7 @@
 
 # BugHunter-Pro v9.1.0
 
-Advanced bug bounty reconnaissance tool for Termux (Android, tested). Linux/Windows/macOS: NOT VERIFIED. Works on non-rooted phones.
+Advanced bug bounty reconnaissance tool. Tested on Termux (Android, non-root) and CI-verified on Linux/Windows/macOS (Python 3.11/3.12, 186 tests).
 
 54 scan sectors (27 Basic + 27 Advanced; passive by default, controlled-active/sensitive/infrastructure sectors need explicit BH_ACTIVE/BH_SENSITIVE/BH_INFRA authorization in every mode including single-sector and --net with BH_INFRA_SCOPE), scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 186 unit tests.
 
@@ -291,7 +291,7 @@ Then open Gallery, BugHunter-Pro album, and share the image on WhatsApp. To copy
 - Check yours first: `python3 final.py --doctor`
 - Termux: `./install.sh`  |  Linux/macOS: `python3 -m pip install -r requirements.txt`  |  Windows: `py -m pip install -r requirements.txt`, run with `py final.py`
 - Headless server: core scans fine; screenshot needs Chromium in PATH, report-opening is unsupported (use file paths).
-- Honest status: developed/tested on Termux (Android). Linux/Windows/macOS code is portable but NOT VERIFIED by us yet.
+- Honest status: developed on Termux (Android); CI 6/6 green on Ubuntu/Windows/macOS x Python 3.11/3.12 at commit 330782d.
 
 ## Phase 14
 - Client PDF + findings CSV + SHA-256 sidecar auto-generated with every report save

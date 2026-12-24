@@ -9,7 +9,7 @@
 - Stage 8: HTTP/scope/resource verified (CRLF blocked, gzip streaming cap, scope guard, budget ceiling).
 - Stage 9: Report/checkpoint/resume verified (atomic markdown escape, corrupt checkpoint listed, resume revalidates authorization).
 - Stage 10: Full regression: 186 tests OK. Fixed: final.py import ran CLI/menu (test discovery hung); __main__ guard added on CLI block and menu loop, import final now side-effect free.
-- Stage 11: Docs synced to 186 tests; Linux/Windows/macOS marked NOT VERIFIED (tested: Termux/Android only).
+- Stage 11: Docs synced to 186 tests. Stage 12: CI matrix added; Windows encoding/path bugs fixed; 6/6 green on Ubuntu/Windows/macOS x Python 3.11/3.12 at 330782d.
 - Stage 12: This report.
 
 Release recommendation: READY for owner review. No commit/push without owner approval. Version stays v9.1.0. Zero-impact scanning cannot be guaranteed.
