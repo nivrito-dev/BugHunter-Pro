@@ -4,7 +4,7 @@ import core.report_trash as rt
 class TestTrash(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(); os.chdir(self.tmp.name); os.makedirs("reports")
-        open("reports/a.json","w").write("{}"); open("reports/a.html","w").write("x")
+        open("reports/a.json","w",encoding='utf-8').write("{}"); open("reports/a.html","w",encoding='utf-8').write("x")
     def tearDown(self): os.chdir("/"); self.tmp.cleanup()
     def test_delete_and_recover(self):
         n,_=rt.delete_all(); self.assertEqual(n,2)

@@ -10,7 +10,7 @@ class TestV89(unittest.TestCase):
   self.assertTrue(os.path.exists(m[:-3]+"_learn.md"))
  def test_incomplete_marked(self):
   set_mode("solution"); r=Report("example.com"); r.incomplete=True
-  j,m=r.save(tempfile.mkdtemp()); self.assertIn("INCOMPLETE",open(m).read())
+  j,m=r.save(tempfile.mkdtemp()); self.assertIn("INCOMPLETE",open(m,encoding='utf-8').read())
  def test_checkpoint_lifecycle(self):
   old=session.DIR; session.DIR=tempfile.mkdtemp(); session.PERF=os.path.join(session.DIR,".performance.json")
   try:

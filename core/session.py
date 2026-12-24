@@ -20,11 +20,11 @@ def cancel(path):
 def list_incomplete():
  out=[]
  for p in sorted(glob.glob(os.path.join(DIR,".incomplete_*.json"))):
-  try: d=json.load(open(p)); d["path"]=p; d["kind"]="sector"; out.append(d)
+  try: d=json.load(open(p,encoding='utf-8')); d["path"]=p; d["kind"]="sector"; out.append(d)
   except Exception: out.append({"target":"?","sector":"CORRUPT checkpoint (resume hobe na): "+os.path.basename(p),"path":p,"kind":"corrupt"})
  for p in sorted(glob.glob(os.path.join(DIR,".checkpoint_*.json"))):
   try:
-   d=json.load(open(p))
+   d=json.load(open(p,encoding='utf-8'))
    _k=d.get("kind","basic"); _sec={"basic":"09","advanced":"60","premium":"61"}.get(_k,"09")
    out.append({"target":d.get("target","?"),"sector":_sec+" Full Scan","full_kind":_k,"mode":d.get("mode","solution"),
                "started":d.get("started",""),"done":len(d.get("done",[])),"path":p,"kind":"full"})
@@ -34,13 +34,13 @@ def record_perf(target,sector,seconds,ok=True):
  os.makedirs(DIR,exist_ok=True)
  hist=[]
  if os.path.exists(PERF):
-  try: hist=json.load(open(PERF))
+  try: hist=json.load(open(PERF,encoding='utf-8'))
   except Exception: hist=[]
  hist.append({"target":target,"sector":str(sector),"seconds":round(seconds,2),"ok":bool(ok),"at":_now()})
  _atomic(PERF,hist[-200:]); return hist
 def perf_summary():
  if not os.path.exists(PERF): return None
- try: hist=json.load(open(PERF))
+ try: hist=json.load(open(PERF,encoding='utf-8'))
  except Exception: return None
  if not hist: return None
  by={}

@@ -15,7 +15,7 @@ class TestCLI(unittest.TestCase):
         r = self.run_cli("--bogus")
         self.assertEqual(r.returncode, 2)
     def test_sector_name_not_shadowed(self):
-        src = open("final.py").read()
+        src = open("final.py",encoding='utf-8').read()
         cli = src[src.index('if __name__=="__main__" and len(sys.argv)>1:'):]
         self.assertNotIn("sector=None", cli)
         self.assertNotIn("sector=args", cli)
@@ -24,7 +24,7 @@ if __name__ == "__main__":
 
 class TestSafetyAudit(unittest.TestCase):
     def test_no_bypass_and_external_guard(self):
-        s=open("final.py").read()
+        s=open("final.py",encoding='utf-8').read()
         self.assertNotIn("requests.options",s)
         self.assertNotIn('request("TRACE"',s)
         self.assertIn("BH_NO_EXTERNAL",s)

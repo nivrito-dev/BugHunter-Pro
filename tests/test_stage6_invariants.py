@@ -23,7 +23,7 @@ class TestGateInvariant(unittest.TestCase):
         finally:
             os.environ.clear(); os.environ.update(old)
     def test_every_sector_in_final_is_registered(self):
-        src=open("final.py").read()
+        src=open("final.py",encoding='utf-8').read()
         m=re.search(r'SECTORS=\{([^}]*)\}',src)
         keys=re.findall(r'"(\d+)"\s*:',m.group(1))+[str(i) for i in range(33,60)]+["60","61"]
         for k in keys: self.assertIn(k,REGISTRY,"sector "+k+" unregistered")
@@ -58,7 +58,7 @@ class TestCaptureSession(unittest.TestCase):
         old=session.DIR
         with tempfile.TemporaryDirectory() as td:
             session.DIR=td
-            open(os.path.join(td,".checkpoint_x_basic.json"),"w").write("{bad")
+            open(os.path.join(td,".checkpoint_x_basic.json"),"w",encoding="utf-8").write("{bad")
             kinds=[d["kind"] for d in session.list_incomplete()]
             session.DIR=old
         self.assertIn("corrupt",kinds)

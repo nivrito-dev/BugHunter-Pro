@@ -17,8 +17,8 @@ class T(unittest.TestCase):
      self.assertNotIn("<script>alert",data,p) if p.endswith(".html") else None
    csv=[p for p in glob.glob(td+"/**/*.csv",recursive=True)]
    if csv:
-    t=open(csv[0]).read(); self.assertNotIn("\n=2+5",t); self.assertIn("'=2+5",t)
+    t=open(csv[0],encoding='utf-8').read(); self.assertNotIn("\n=2+5",t); self.assertIn("'=2+5",t)
  def test_external_default_off(self):
   os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-  s=open("final.py").read(); self.assertIn('BH_EXTERNAL")!="1"',s)
+  s=open("final.py",encoding='utf-8').read(); self.assertIn('BH_EXTERNAL")!="1"',s)
 if __name__=="__main__": unittest.main()

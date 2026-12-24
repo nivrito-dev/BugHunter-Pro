@@ -274,7 +274,7 @@ class Report:
         if not self.findings:
             learn += ["Kono finding nai. Mane ei sector e ja check kora hoyeche sob thik ache.", ""]
         if MODE != "report":
-            with open(base + "_learn.md", "w") as fh:
+            with open(base + "_learn.md", "w",encoding='utf-8') as fh:
                 fh.write("\n".join(learn))
         self.proof_files=[]
         if os.environ.get("BH_COMBINED")!="1":

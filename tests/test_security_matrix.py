@@ -1,6 +1,6 @@
 import unittest,os,glob,tempfile,re
 from core.report import Report,redact
-SRC=lambda p:open(p).read()
+SRC=lambda p:open(p,encoding='utf-8').read()
 ALL="".join(SRC(p) for p in glob.glob("core/*.py")+["final.py"])
 class T(unittest.TestCase):
  def test_no_shell_eval_exec(self):

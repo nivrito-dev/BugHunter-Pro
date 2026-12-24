@@ -32,7 +32,7 @@ def diff_reports(old, new):
             "removed": [o[k] for k in sorted(o.keys()-n.keys())],
             "unchanged": len(o.keys() & n.keys())}
 def load_diff(p1, p2):
-    with open(p1) as a, open(p2) as b: return diff_reports(json.load(a), json.load(b))
+    with open(p1,encoding='utf-8') as a, open(p2,encoding='utf-8') as b: return diff_reports(json.load(a), json.load(b))
 
 WORDLIST = "www mail ftp smtp pop imap webmail admin api dev staging test beta app portal blog shop store cdn static assets media img files download support help docs status monitor vpn remote gateway auth login sso account billing crm erp hr intranet internal qa uat sandbox demo backup db mysql postgres redis elastic kibana grafana jenkins git gitlab ci cd deploy k8s docker registry ns1 ns2 mx autodiscover sip voip chat forum wiki kb learn training jobs careers press news m mobile secure pay checkout".split()
 def brute_subdomains(domain, resolver=None, words=None):

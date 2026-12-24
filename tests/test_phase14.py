@@ -26,7 +26,7 @@ class ClientExport(unittest.TestCase):
         from core.report import Report
         from core import phase14 as p
         d=tempfile.mkdtemp(); src=d+"/r.html"; learn=d+"/learn_r.md"
-        open(src,"w").write("x"); open(learn,"w").write("y")
+        open(src,"w",encoding='utf-8').write("x"); open(learn,"w",encoding='utf-8').write("y")
         out=p.export_client_reports([src,learn],Report("example.com"),d+"/dl")
         self.assertEqual(len(out),1)
         self.assertIn("Client_Report_example.com_",out[0])

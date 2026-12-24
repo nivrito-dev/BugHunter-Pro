@@ -18,7 +18,7 @@ def integrity_hash(report):
 def write_hash_sidecar(report,path):
     os.makedirs(os.path.dirname(os.path.abspath(path)),exist_ok=True)
     h=integrity_hash(report)
-    with open(path,"w") as fh: fh.write(h+"  "+os.path.basename(path)+"\n")
+    with open(path,"w",encoding='utf-8') as fh: fh.write(h+"  "+os.path.basename(path)+"\n")
     return h
 
 def findings_csv(report,path):
@@ -70,13 +70,13 @@ def report_pdf(report,path):
 PROFILE_FILE=os.environ.get("BH_PROFILES","reports/profiles.json")
 def load_profiles(path=None):
     path=path or PROFILE_FILE
-    try: return json.load(open(path))
+    try: return json.load(open(path,encoding='utf-8'))
     except Exception: return {}
 def save_profile(name,target,mode="solution",sector="09",path=None):
     path=path or PROFILE_FILE; data=load_profiles(path)
     data[str(name)]={"target":validate_target(target),"mode":mode,"sector":str(sector)}
     os.makedirs(os.path.dirname(path) or ".",exist_ok=True)
-    json.dump(data,open(path,"w"),indent=2); return data[str(name)]
+    json.dump(data,open(path,"w",encoding='utf-8'),indent=2); return data[str(name)]
 def get_profile(name,path=None):
     p=load_profiles(path).get(str(name))
     if not p: raise KeyError("Profile not found: "+str(name))

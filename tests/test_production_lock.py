@@ -16,11 +16,11 @@ class T(unittest.TestCase):
   for m,p in (("DELETE","/v1/querybatch"),("POST","/v1/evil"),("GET","https://evil.example/")):
    with self.assertRaises(ScopeError): osv_json(m,p)
  def test_no_direct_http_or_shell(self):
-  src=(ROOT/"final.py").read_text()+"".join(p.read_text() for p in (ROOT/"core").glob("*.py"))
+  src=(ROOT/"final.py").read_text(encoding='utf-8')+"".join(p.read_text(encoding='utf-8') for p in (ROOT/"core").glob("*.py"))
   for bad in ("requests.get(","requests.post(","requests.head(","os.system(","shell=True","pickle.load"):
    self.assertNotIn(bad,src,bad)
  def test_checkpoint_validation_present(self):
-  s=(ROOT/"final.py").read_text()
+  s=(ROOT/"final.py").read_text(encoding='utf-8')
   for k in ("checkpoint target/kind mismatch","checkpoint done list invalid","checkpoint finding invalid"):
    self.assertIn(k,s)
  def test_registry_complete(self):

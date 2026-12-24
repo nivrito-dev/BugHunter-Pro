@@ -913,16 +913,16 @@ def mark_missing(d,kind):
  os.makedirs("reports",exist_ok=True)
  f="reports/missing_"+d+".json"
  cur=[]
- try: cur=json.load(open(f))
+ try: cur=json.load(open(f,encoding='utf-8'))
  except Exception: pass
  if kind not in cur: cur.append(kind)
- json.dump(cur,open(f,"w"))
+ json.dump(cur,open(f,"w",encoding='utf-8'))
 def s28(d):
  import json,os
  sector("28","MISSING RECOVERY")
  rep=Report(d)
  f="reports/missing_"+d+".json"
- try: missing=json.load(open(f))
+ try: missing=json.load(open(f,encoding='utf-8'))
  except Exception: missing=[]
  if not missing:
   cen("[+] Kono missing nai, ager sector gula sob data peyeche",G)
@@ -985,7 +985,7 @@ def s28(d):
   except Exception as e:
    cen("[-] "+kind+" recovery fail: "+str(e)[:40],R)
  still=[k for k in missing if k not in recovered]
- json.dump(still,open(f,"w"))
+ json.dump(still,open(f,"w",encoding='utf-8'))
  cen("[*] Uddhar: "+str(len(recovered))+"/"+str(len(missing))+", baki: "+(", ".join(still) or "nai"),W)
  j,m=rep.save(); cen("Report: "+m,G)
 def s29(d):
@@ -1121,7 +1121,7 @@ def combined(d, funcs, kind="basic"):
   _ans="n" if _o.environ.get("BH_FRESH")=="1" else "y"
   if _ans=="y":
    try:
-    _ck=_j.load(open(_ckpt))
+    _ck=_j.load(open(_ckpt,encoding='utf-8'))
     if not isinstance(_ck,dict) or _ck.get("target")!=d or _ck.get("kind")!=kind: raise ValueError("checkpoint target/kind mismatch")
     _done=_ck.get("done",[]); _valid={_names.get(f,f.__name__) for f in funcs}
     if not isinstance(_done,list) or any(not isinstance(x,str) or x not in _valid for x in _done): raise ValueError("checkpoint done list invalid")
@@ -1175,7 +1175,7 @@ def combined(d, funcs, kind="basic"):
    _fs=[]; _cks=[]
    for _path in sorted(set(_g.glob("reports/my/"+d+"_*.json"))-_b):
     try:
-     _doc=_j.load(open(_path)); _fs+=_doc.get("findings",[]); _cks+=_doc.get("checks",[])
+     _doc=_j.load(open(_path,encoding='utf-8')); _fs+=_doc.get("findings",[]); _cks+=_doc.get("checks",[])
     except Exception: pass
    for _c in _cks: rep.add_check(_name+": "+str(_c.get("name","")),_c.get("status","UNKNOWN"),_c.get("detail",""))
    for x in _dedupe(_fs): rep.add(x["title"],x["severity"],x.get("evidence",""),x.get("recommendation",""),confidence=x.get("confidence","medium"))
@@ -1216,7 +1216,7 @@ def combined(d, funcs, kind="basic"):
    _lines+=["+ NEW ["+x["severity"].upper()+"] "+x["title"] for x in _diff["added"]]
    _lines+=["- FIXED ["+x["severity"].upper()+"] "+x["title"] for x in _diff["removed"]]
    if not _diff["added"] and not _diff["removed"]: _lines.append("Kono poriborton nai")
-   open(base+"_diff.txt","w").write("\n".join(_lines))
+   open(base+"_diff.txt","w",encoding='utf-8').write("\n".join(_lines))
    cen("--- Scan Diff (ager scan er sathe) ---",C)
    for _l in _lines[1:]: cen(_l,G if _l.startswith("-") else R if _l.startswith("+") else W)
    cen("Diff file: "+base+"_diff.txt",W)
@@ -1297,7 +1297,7 @@ if __name__=="__main__" and len(sys.argv)>1:
    elif "--cve" in args: print("OSV: pinned version nai, CVE check holo na")
    for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",__import__("core.report",fromlist=["redact"]).redact(ev)[:110]); rep.add(t,sev,ev,"Fix, then re-run --source")
    os.makedirs("reports",exist_ok=True)
-   sp="reports/sbom_"+__import__("re").sub(r"[^A-Za-z0-9._-]","_",name).strip(".")+".json"; _json.dump(sbom(deps),open(sp,"w"),indent=1); print("SBOM:",sp)
+   sp="reports/sbom_"+__import__("re").sub(r"[^A-Za-z0-9._-]","_",name).strip(".")+".json"; _json.dump(sbom(deps),open(sp,"w",encoding='utf-8'),indent=1); print("SBOM:",sp)
    j,m=rep.save(); print("Report:",m)
   except Exception as e: print("Source fail:",e); sys.exit(2)
  elif args[0]=="--net" and len(args)>=2:
@@ -1394,7 +1394,7 @@ if __name__=="__main__" and len(sys.argv)>1:
    if not d["added"] and not d["removed"]: print("Kono poriborton nai")
    import json as _j
    from core.compare import compare as _cmp, render as _ren
-   print(__import__("core.report",fromlist=["redact"]).redact(_ren(_cmp(_j.load(open(args[1])),_j.load(open(args[2]))))))
+   print(__import__("core.report",fromlist=["redact"]).redact(_ren(_cmp(_j.load(open(args[1],encoding='utf-8')),_j.load(open(args[2],encoding='utf-8'))))))
   except Exception as e: print("Diff fail:",e); sys.exit(2)
  elif args[0]=="--screenshot" and len(args)==2:
   path,msg=capture_screenshot(dom(args[1])); print("Screenshot:",path) if path else print("Screenshot hoy nai:",msg)
@@ -1536,7 +1536,7 @@ while __name__=="__main__":
       elif hasattr(os,"startfile"): os.startfile(path)
       cen("Browser e khula hoise", G)
      else:
-      print(open(path).read())
+      print(open(path,encoding='utf-8').read())
     elif a == "2":
      download(path, kind)
     else:

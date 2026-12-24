@@ -10,10 +10,10 @@ class TestReport(unittest.TestCase):
         r.add("Missing CSP", "medium", "absent", "Add CSP")
         with tempfile.TemporaryDirectory() as td:
             j, m = r.save(td)
-            data = json.load(open(j))
+            data = json.load(open(j,encoding='utf-8'))
             self.assertEqual(data["summary"]["medium"], 1)
-            self.assertIn("Missing CSP", open(m).read())
-            self.assertIn("Missing CSP", open(m.replace("/my/","/client/")[:-3]+"_client.html").read())
+            self.assertIn("Missing CSP", open(m,encoding='utf-8').read())
+            self.assertIn("Missing CSP", open(os.path.join(os.path.dirname(os.path.dirname(m)),"client",os.path.basename(m)[:-3]+"_client.html"),encoding="utf-8").read())
 
 if __name__ == "__main__":
     unittest.main()
@@ -33,10 +33,10 @@ class TestChecks(unittest.TestCase):
         r.add_check("07 Broken Access Control", "UNKNOWN", "0 finding(s), 1 incomplete")
         with tempfile.TemporaryDirectory() as d:
             j, m = r.save(d)
-            data = json.load(open(j))
+            data = json.load(open(j,encoding='utf-8'))
             self.assertEqual([c["status"] for c in data["checks"]], ["PASS", "UNKNOWN"])
-            self.assertIn("Checks Performed", open(m).read())
-            self.assertIn("Checks Performed", open(m.replace("/my/","/client/")[:-3] + "_client.html").read())
+            self.assertIn("Checks Performed", open(m,encoding='utf-8').read())
+            self.assertIn("Checks Performed", open(os.path.join(os.path.dirname(os.path.dirname(m)),"client",os.path.basename(m)[:-3]+"_client.html"),encoding="utf-8").read())
 
 class TestEvidenceAndScore(unittest.TestCase):
     def test_no_evidence_is_unknown_low(self):

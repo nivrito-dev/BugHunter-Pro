@@ -63,7 +63,7 @@ def parse_deps(root):
                     deps.append({"name":m.group(1).lower(),"version":"","ecosystem":"PyPI"})
     pj=os.path.join(root,"package.json")
     if os.path.exists(pj):
-        try: data=json.load(open(pj))
+        try: data=json.load(open(pj,encoding='utf-8'))
         except Exception: data={}
         for sec in ("dependencies","devDependencies"):
             for n,v in (data.get(sec) or {}).items():

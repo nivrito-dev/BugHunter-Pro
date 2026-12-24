@@ -54,7 +54,7 @@ class Capture(unittest.TestCase):
   cap.LINES.clear(); cap.OVERFLOW[0]=0
   old=cap.MAX_LINES; cap.MAX_LINES=10
   try:
-   t=cap.Tee(open("/dev/null","w"))
+   t=cap.Tee(open(os.devnull,"w",encoding="utf-8"))
    for i in range(50): t.write("line "+str(i)+"\n")
    out=cap.take()
    self.assertLessEqual(len(out),11); self.assertIn("overflow",out[0]); self.assertIn("40",out[0])

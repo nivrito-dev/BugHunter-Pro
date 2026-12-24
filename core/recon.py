@@ -62,8 +62,8 @@ def save_history(inv, folder="reports"):
     path=os.path.join(folder,"assets_"+inv["domain"]+".json")
     old=None
     if os.path.exists(path):
-        try: old=json.load(open(path))
+        try: old=json.load(open(path,encoding='utf-8'))
         except Exception: old=None
     diff=compare(old,inv) if old else {"added":[],"removed":[]}
-    json.dump(inv,open(path,"w"),indent=1)
+    json.dump(inv,open(path,"w",encoding='utf-8'),indent=1)
     return path,diff

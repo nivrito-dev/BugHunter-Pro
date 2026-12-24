@@ -11,11 +11,11 @@ class T(unittest.TestCase):
         self.assertEqual(scan_text("x=1+2\nprint(x)","a.py"),[])
     def test_dir_deps_sbom_cve(self):
         with tempfile.TemporaryDirectory() as td:
-            open(os.path.join(td,"app.py"),"w").write("eval(x)\n")
+            open(os.path.join(td,"app.py"),"w",encoding="utf-8").write("eval(x)\n")
             os.makedirs(os.path.join(td,"node_modules"))
-            open(os.path.join(td,"node_modules","x.js"),"w").write("eval(y)\n")
-            open(os.path.join(td,"requirements.txt"),"w").write("requests==2.19.0\nflask>=2\n# comment\n")
-            json.dump({"dependencies":{"lodash":"^4.17.20"}},open(os.path.join(td,"package.json"),"w"))
+            open(os.path.join(td,"node_modules","x.js"),"w",encoding="utf-8").write("eval(y)\n")
+            open(os.path.join(td,"requirements.txt"),"w",encoding="utf-8").write("requests==2.19.0\nflask>=2\n# comment\n")
+            json.dump({"dependencies":{"lodash":"^4.17.20"}},open(os.path.join(td,"package.json"),"w",encoding="utf-8"))
             issues,n=scan_dir(td); self.assertEqual(n,2)  # app.py, requirements? no ext .txt skip, package.json
             self.assertEqual(len([i for i in issues if i[0]=="Dynamic code execution"]),1)
             deps=parse_deps(td)

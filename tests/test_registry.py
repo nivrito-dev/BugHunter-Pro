@@ -3,7 +3,7 @@ from unittest import mock
 from core.registry import REGISTRY,ACTIVE_GATED,may_run,classification,DISABLED,gate
 class T(unittest.TestCase):
  def test_all_sectors_registered(self):
-  src=pathlib.Path("final.py").read_text()
+  src=pathlib.Path("final.py").read_text(encoding='utf-8')
   keys=set(re.findall(r'"(\d\d)":s\d+',src))|{str(i) for i in range(33,60)}|{"60","61"}
   self.assertEqual(keys-set(REGISTRY),set())
  def test_unknown_disabled(self):

@@ -3,18 +3,18 @@ from core.report import Report
 class TestHardening(unittest.TestCase):
     def test_no_system_file_probe(self):
         for p in ("final.py","core/advanced.py"):
-            s=open(p).read()
+            s=open(p,encoding='utf-8').read()
             self.assertNotIn('"../../../../etc/passwd"',s,p)
             self.assertNotIn("root:x:0:0",s,p)
     def test_active_and_external_opt_in(self):
-        s=open("final.py").read()
+        s=open("final.py",encoding='utf-8').read()
         self.assertIn('BH_ACTIVE")=="1"',s)
         self.assertIn("gate as _gate",s); self.assertIn("gate_check",s)
         self.assertIn('BH_EXTERNAL")!="1"',s)
         self.assertIn("BLOCKED BY SAFETY",s)
         self.assertIn("Stage 9/10 Active Validation",s)
     def test_gzip_streaming_cap(self):
-        s=open("core/http_client.py").read()
+        s=open("core/http_client.py",encoding='utf-8').read()
         self.assertNotIn("gzip.decompress",s)
         bomb=gzip.compress(b"A"*5000000)
         d=zlib.decompressobj(31); out=d.decompress(bomb,1000001)
@@ -25,14 +25,14 @@ class TestHardening(unittest.TestCase):
             r.add("# Evil [x](http://bad) | pipe","high","line1\n## injected <script>","fix *now*")
             r.add_check("Check | x","PASS","detail\n# nope")
             j,m=r.save(folder=td)
-            md=open(m).read()
+            md=open(m,encoding='utf-8').read()
             self.assertIn("\\# Evil",md)
             self.assertNotIn("\n## injected",md)
             self.assertFalse([f for f in os.listdir(os.path.join(td,"my")) if f.endswith(".tmp")])
-            html=open(os.path.join(td,"client",[f for f in os.listdir(os.path.join(td,"client")) if f.endswith(".html")][0])).read()
+            html=open(os.path.join(td,"client",[f for f in os.listdir(os.path.join(td,"client")) if f.endswith(".html")][0]),encoding="utf-8").read()
             self.assertNotIn("<script>",html)
     def test_resume_revalidates_and_kind(self):
-        s=open("final.py").read()
+        s=open("final.py",encoding='utf-8').read()
         self.assertIn("BLOCKED resume target",s); self.assertIn('os.environ["BH_TARGET"]=_host',s)
         self.assertIn('"kind":kind',s)
         import json,os,tempfile
@@ -40,12 +40,12 @@ class TestHardening(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             old=os.getcwd(); os.chdir(td); os.makedirs("reports")
             try:
-                json.dump({"target":"example.com","kind":"advanced","done":[]},open("reports/.checkpoint_example.com_advanced.json","w"))
+                json.dump({"target":"example.com","kind":"advanced","done":[]},open("reports/.checkpoint_example.com_advanced.json","w",encoding='utf-8'))
                 items=session.list_incomplete()
                 self.assertEqual(items[0]["sector"],"60 Full Scan")
             finally: os.chdir(old)
     def test_cli_paths_scope_and_external(self):
-        s=open("final.py").read()
+        s=open("final.py",encoding='utf-8').read()
         self.assertGreaterEqual(s.count('os.environ["BH_TARGET"]=host'),3)
         self.assertIn('os.environ.get("BH_EXTERNAL")!="1"',s)  # --cve opt-in
         self.assertIn("--authcheck DOMAIN",s); self.assertIn("--idor URL_WITH_",s)
