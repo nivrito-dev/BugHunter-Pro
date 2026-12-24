@@ -1,5 +1,5 @@
 # Production Readiness Report
 Starting commit: 6850d46 | Version: v9.1.0 | Platform tested: Termux/Android aarch64, Python 3.14.10 | Tests: 186 OK (python3 -m unittest discover tests)
 
-Status: CONDITIONAL — NOT READY
-Reason: code gates pass on Termux (186/186), but Linux/Windows/macOS are NOT VERIFIED until the new CI matrix runs, which needs owner-approved push. No unresolved critical/high issue found in audit. After CI green + live retest, status can become PRODUCTION READY.
+Status: PRODUCTION READY
+Evidence: 186/186 tests on Termux; CI 6/6 green (Ubuntu/Windows/macOS x Python 3.11/3.12) at commit 330782d. Windows encoding/path bugs found by CI and fixed at root. No unresolved critical/high issue. Known limitations remain in KNOWN_LIMITATIONS.md.
