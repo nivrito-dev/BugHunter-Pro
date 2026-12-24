@@ -17,7 +17,7 @@ class T(unittest.TestCase):
    self.assertIn(c,ACTIVE_GATED)
    self.assertFalse(gate(c,"combined",False)[0])
    self.assertTrue(gate(c,"combined",True)[0])
-   self.assertTrue(gate(c,"single",False)[0])
+   self.assertFalse(gate(c,"single",False)[0]); self.assertTrue(gate(c,"single",True)[0])
 if __name__=="__main__": unittest.main()
 class T2(unittest.TestCase):
  def test_every_class_gated_in_combined(self):

@@ -618,8 +618,11 @@ def s17(d):
      body=r.content[:4000]
      if any(s in body for s in sig[key]) and b"<html" not in body[:200].lower() or key in ("phpinfo","adminer") and any(s in body for s in sig[key]):
       cen("[!] "+p+" KHOLA ACHE! (content verified)",R)
-      from core.secrets import fingerprint as _fp
-      rep.add("Sensitive file exposed","high",p+" returned "+str(r.status_code)+" signature match, body fp:"+_fp(body.decode("utf-8","ignore")),"Remove or block access to "+p+"; rotate any secret inside")
+      from core.secrets import fingerprint as _fp, scan as _sscan
+      _txt=body.decode("utf-8","ignore"); _finds=_sscan(_txt,p)
+      rep.add("Sensitive file exposed","high",p+" returned "+str(r.status_code)+" signature match, body fingerprint (not a secret) fp:"+_fp(_txt),"Remove or block access to "+p+"; rotate any secret inside")
+      for _fd in _finds:
+       rep.add("Secret exposed: "+_fd["category"],_fd["severity"],_fd["evidence"]+" at "+p+" via "+_fd["method"],_fd["remediation"],confidence=_fd["confidence"])
      else:
       cen("[?] "+p+" 200 kintu content mile nai, confirm na, report e newa holo na",Y)
     elif r.status_code in (401,403):
@@ -788,6 +791,9 @@ def s25(d):
  ports={21:"FTP",22:"SSH",23:"Telnet",25:"SMTP",53:"DNS",80:"HTTP",110:"POP3",143:"IMAP",443:"HTTPS",445:"SMB",993:"IMAPS",995:"POP3S",1433:"MSSQL",3306:"MySQL",3389:"RDP",5432:"PostgreSQL",5900:"VNC",6379:"Redis",8080:"HTTP-Alt",8443:"HTTPS-Alt",27017:"MongoDB"}
  try:
   from core.scope_guard import check_public_ip; ip=check_public_ip(d)[0]
+  from core.netinv import authorize_infra as _ai
+  _ok,_why=_ai(ip); cen("[*] Infra authorization: "+_why,Y)
+  if not _ok: cen("[!] BLOCKED BY SAFETY: "+_why,R); j,m=rep.save(); cen("Report: "+m,G); return
   cen("[*] Target IP: "+ip,W)
  except Exception as e:
   cen("[-] DNS fail: "+str(e)[:40],R); j,m=rep.save(); cen("Report: "+m,G); return
@@ -1282,11 +1288,15 @@ if len(sys.argv)>1:
   try:
    import time as _t
    from core.scope_guard import validate
-   from core.netinv import PORTS, port_issues, cloud_issues, tls_issues
+   from core.netinv import PORTS, port_issues, cloud_issues, tls_issues, authorize_infra
    from core.tls import probe_versions
    if "--yes" not in args and input("Authorized target? (y/n): ").strip().lower()!="y":
     print("Cancelled"); sys.exit(0)
-   host,ips=validate(args[1]); ip=ips[0]; os.environ["BH_TARGET"]=host; os.environ.setdefault("BH_EXTERNAL","0")
+   host,ips=validate(args[1]); ip=ips[0]
+   _ok,_why=authorize_infra(ip)
+   print("[*] Infra authorization:",_why)
+   if not _ok: print("[!] BLOCKED BY SAFETY:",_why); sys.exit(0)
+   os.environ["BH_TARGET"]=host; os.environ.setdefault("BH_EXTERNAL","0")
    print("Net inventory:",host,ip,"(21 port, sequential, connect only)")
    openp=[]
    for p in sorted(PORTS):
@@ -1308,7 +1318,7 @@ if len(sys.argv)>1:
     except Exception: pass
    issues=port_issues(openp)+tls_issues(versions)+cloud_issues(cnames,nx)
    rep=Report(host)
-   rep.add("Network inventory","info","IP "+ip+" open "+str(openp)+" TLS "+str(sorted(versions))+" CNAME "+str(cnames),"Confirm intended exposure",confidence="high")
+   rep.add("Network inventory","info","authorization: "+_why+"; IP "+ip+" open "+str(openp)+" TLS "+str(sorted(versions))+" CNAME "+str(cnames),"Confirm intended exposure",confidence="high")
    for t,sev,ev in issues: print("[!] ["+sev+"]",t,"-",__import__("core.report",fromlist=["redact"]).redact(ev)[:110]); rep.add(t,sev,ev,"Restrict/remove, then re-run --net")
    j,m=rep.save(); print("Report:",m)
   except SystemExit: raise

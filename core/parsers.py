@@ -183,27 +183,8 @@ def _entropy(s):
     n=len(s)
     return -sum(c/n*_math.log2(c/n) for c in Counter(s).values())
 def secret_scan(text):
-    from core.secrets import mask as _mask
-    out,seen=[],[]
-    for name,pat,sev in SECRET_PATTERNS:
-        for m in _re.finditer(pat,text):
-            v=m.group(0)
-            import hashlib as _hl
-            _h=_hl.sha256(v.encode()).hexdigest()
-            if _h in seen: continue
-            seen.append(_h)
-            out.append((name+" in JS",sev,_mask(v)))
-    pat=r"(?i)(?:api[_-]?key|secret|password|token)['\"]?\s*[:=]\s*['\"]([0-9A-Za-z_\-]{20,})['\"]"
-    for m in _re.finditer(pat,text):
-        v=m.group(1); low=v.lower()
-        if any(x in low for x in ("example","your_","xxxx","placeholder","changeme","dummy","sample","fake","redacted","test_key","000000")): continue
-        import hashlib as _hl
-        _h=_hl.sha256(v.encode()).hexdigest()
-        if _entropy(v)<3.5 or _h in seen: continue
-        seen.append(_h)
-        out.append(("Generic Secret in JS","medium",_mask(v)))
-    return out
-
+    from core.secrets import scan as _scan
+    return [(f["category"].replace("_"," ").title()+" in JS",f["severity"],f["evidence"]) for f in _scan(text,"JS")]
 TAKEOVER_FINGERS={
  "github.io":"There isn't a GitHub Pages site here",
  "herokuapp.com":"No such app",

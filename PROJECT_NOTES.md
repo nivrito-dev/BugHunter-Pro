@@ -59,10 +59,10 @@
 ## Current status (v9.1.0)
 - 54 sectors (27 Basic + 27 Advanced), full scans 09/60/61, unified 10-stage orchestration, paginated proof PNG, scan diff, asset inventory
 - Stage header fix (skip notice, no duplicate Stage 9); TLS 1.0/1.1 findings verified present (BH-004/005 on example.com)
-- At v9.1.0 release: 158 unit tests, live test example.com 70/C, proof 4 pages (superseded by roadmap section below: 172 tests, 73/C)
+- At v9.1.0 release: 158 unit tests, live test example.com 70/C, proof 4 pages (superseded by roadmap section below: 178 tests, 73/C)
 
 ## Roadmap stages 1-7 (post v9.1.0, version unchanged)
 - Sensitive sectors default HEAD/metadata-only; BH_SENSITIVE=1 bounded 4KB check, fingerprint evidence
 - Budget hard ceiling 3000 (env only lowers, invalid rejected); central throttle for HTTP+raw sockets
 - Capture/proof redaction + bounds; atomic 0600 reports/checkpoints; corrupt checkpoint preserved
-- 172 tests OK (test_stage6_invariants added). Live retest done: 17 default/explicit clean, 25 CDN guard, full scan 73/C COMPLETE_WITH_BLOCKED_BY_SAFETY; committed+pushed f6939fb
+- 178 tests OK (test_stage6_invariants added). Live retest done: 17 default/explicit clean, 25 CDN guard, full scan 73/C COMPLETE_WITH_BLOCKED_BY_SAFETY; committed+pushed f6939fb

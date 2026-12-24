@@ -3,7 +3,7 @@
 ## Current status: v9.1.0
 - 54 scan sectors: 27 Basic (01-30) + 27 Advanced (33-59); full scans: 09 Basic, 60 Advanced, 61 Premium
 - Unified platform phases 0-12 complete: web/API/APK/source/SBOM-CVE/network/auth, --level, --diff retest, --doctor
-- 172 unit tests passing; roadmap stages 1-7 complete (version unchanged v9.1.0); live retest done (example.com, 73/C, COMPLETE_WITH_BLOCKED_BY_SAFETY, proof PNG 3 pages, no missing sector)
+- 178 unit tests passing; roadmap stages 1-7 complete (version unchanged v9.1.0); live retest done (example.com, 73/C, COMPLETE_WITH_BLOCKED_BY_SAFETY, proof PNG 3 pages, no missing sector)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
 - Report manager (10): client/learning report viewer + phone Download export
@@ -297,3 +297,19 @@ Already done in v9.0.3: LFI probe removed, active opt-in BH_ACTIVE, external def
 ### Acceptance
 - [x] All sectors accounted, no capability loss, version unchanged without approval
 - [x] No commit/push without owner approval
+
+## FINAL SECURITY GAP CLOSURE (post v9.1.0, version unchanged)
+Principle: fix security weaknesses without reducing detection capability. No sector/feature/CLI removal, no commit/push without owner approval.
+- [x] Stage 1 Baseline inventory and tests (commit, sectors, CLI, orchestrator, tests, preservation checklist)
+- [x] Stage 2 Individual Active Gate: CONTROLLED_ACTIVE requires explicit BH_ACTIVE in every path (full/advanced/beginner/single/CLI/resume/orchestrator); --yes and sector selection are not authorization; SENSITIVE/INFRA separate; MANUAL_ONLY/DISABLED never run; malformed permission fails closed; centralized policy, clear denial message
+- [x] Stage 3 --net infra authorization: BH_INFRA independent of BH_ACTIVE/--yes, exact IP/CIDR scope validated against resolved IP, CDN/shared IP not auto-authorized, budget+rate limit, decision recorded, resume revalidates
+- [x] Stage 4 Unified secret detection: one pipeline (secrets/parsers/17/06/23/JS scanner), category-specific masked evidence [REDACTED: TYPE], no prefix/suffix, short secrets fully masked, random 0600 HMAC key never exported/printed, private-key header only, evidence: category/location/mask/confidence/severity/method/remediation/rotation/retest
+- [x] Stage 5 Capture buffer: bounded hard-limited, incremental flush, overflow reported not silent, structured findings preserved separately, concurrency-safe, redaction before storage
+- [x] Stage 6 Sensitive inspection validation: metadata-only default, BH_SENSITIVE bounded streaming even if Range ignored, compression limits, no raw disk/log, blocked/incomplete never reported clean
+- [x] Stage 7 HTTP/scope/resource validation: DNS rebinding/IP pinning/redirect revalidation, per-host rate limit, budget ceiling, timeouts, bounded streaming, circuit breaker, safe retry, graceful interrupt; zero-impact not guaranteed (documented)
+- [x] Stage 8 Checkpoint/report/export validation: atomic, 0600, no silent overwrite, resume target+authorization revalidation, redaction, escaping, no HMAC/raw export, incomplete indicators
+- [x] Stage 9 Full regression: new tests per gap (active gate all paths+future invariant, --net scope, secret categories/masking/HMAC, capture overflow/concurrency, sensitive oversized/compressed), all old tests, feature inventory diff
+- [x] Stage 10 Docs sync + release readiness: actual test counts only, no all-read-only claim, unverified platforms/features listed, READY not on unit tests alone
+Acceptance: all 54 sectors preserved, gates consistent, --net infra-scoped, unified secrets, bounded capture, budget/rate central, resume cannot bypass, docs match behavior, no unapproved commit/push.
+
+Final gap closure executed: 178 tests OK (172 baseline + 6 new in tests/test_final_gap.py); single-sector active blocked without BH_ACTIVE (verified CLI), --net blocked without BH_INFRA+BH_INFRA_SCOPE (verified CLI); no commit/push yet, owner approval pending. Zero-impact scanning cannot be guaranteed.

@@ -56,6 +56,6 @@ class T(unittest.TestCase):
                 z.writestr("classes.dex",b"xx AKIA1234567890ABCDEF http://api.example.com/v1 yy")
             info,issues=analyze_apk(p)
             self.assertEqual(info["dex"],["classes.dex"])
-            self.assertTrue(any(ev.startswith("\u2022"*8+" fp:") for _,_,ev in issues) and not any("AKIA" in ev for _,_,ev in issues))
+            self.assertTrue(any("[REDACTED:" in ev for _,_,ev in issues) and not any("AKIA" in ev for _,_,ev in issues))
             self.assertIn("http://api.example.com/v1",info["cleartext_urls"])
 if __name__=="__main__": unittest.main()

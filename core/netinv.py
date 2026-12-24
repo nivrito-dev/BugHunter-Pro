@@ -31,3 +31,21 @@ def tls_issues(versions):
     if versions and "TLSv1.3" not in versions:
         out.append(("TLS 1.3 not offered","low","accepted: "+", ".join(sorted(versions))))
     return out
+def authorize_infra(ip,env=None):
+    """Independent infra authorization: BH_INFRA=1 AND BH_INFRA_SCOPE
+    (comma IP/CIDR list) containing the resolved IP. BH_ACTIVE/--yes
+    never substitute. Domain ownership does not imply IP ownership."""
+    import os,ipaddress
+    env=os.environ if env is None else env
+    if env.get("BH_INFRA")!="1": return False,"--net: explicit BH_INFRA=1 infrastructure authorization lagbe (BH_ACTIVE/--yes diye hobe na)"
+    scope=(env.get("BH_INFRA_SCOPE") or "").strip()
+    if not scope: return False,"--net: BH_INFRA_SCOPE=IP-or-CIDR lagbe (exact authorized infra scope; DNS IP auto-authorized na)"
+    try: addr=ipaddress.ip_address(ip)
+    except Exception: return False,"--net: resolved IP invalid (fail closed)"
+    for part in scope.split(","):
+        part=part.strip()
+        if not part: continue
+        try:
+            if addr in ipaddress.ip_network(part,strict=False): return True,"infra authorized: "+ip+" in "+part
+        except Exception: return False,"--net: BH_INFRA_SCOPE malformed: "+part+" (fail closed)"
+    return False,"--net: resolved IP "+ip+" authorized infra scope-e nai (shared/CDN IP hote pare, scan hobe na)"
