@@ -1,5 +1,5 @@
 # Release Readiness - Master Hardening Program
-Verdict: PRODUCTION READY, CI 6/6 green at 330782d (see PRODUCTION_READINESS_REPORT.md) (version stays v9.1.0). Live retest after roadmap changes (example.com): sector 17 default HEAD-only and BH_SENSITIVE=1 explicit both clean (all 404), sector 25 raw-socket throttle with CDN-intercept guard (21/21 accepted, marked unreliable), basic full scan COMPLETE_WITH_BLOCKED_BY_SAFETY, 11 gated sectors UNKNOWN, score 73/C, no missing sector, proof 3 pages.
+Verdict: PRODUCTION READY, CI 6/6 green at 330782d (see PRODUCTION_READINESS_REPORT.md) (version v9.2.0). Live retest after roadmap changes (example.com): sector 17 default HEAD-only and BH_SENSITIVE=1 explicit both clean (all 404), sector 25 raw-socket throttle with CDN-intercept guard (21/21 accepted, marked unreliable), basic full scan COMPLETE_WITH_BLOCKED_BY_SAFETY, 11 gated sectors UNKNOWN, score 73/C, no missing sector, proof 3 pages.
 ## Acceptance criteria (executed: 186 tests OK (Termux))
 | Criterion | Status | Evidence |
 |---|---|---|
@@ -27,4 +27,4 @@ Verdict: PRODUCTION READY, CI 6/6 green at 330782d (see PRODUCTION_READINESS_REP
 | Raw-socket central throttle | Implemented + Tested (live sector 25) |
 | Windows/macOS | Not tested |
 | Termux/Linux | Implemented + live retested |
-| Commit/push (version stays v9.1.0) | Done: f6939fb on main |
+| Commit/push (version v9.2.0) | Done: main, version v9.2.0 |

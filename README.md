@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v9.1.0
+# BugHunter-Pro v9.2.0
 
 Advanced bug bounty reconnaissance tool. Tested on Termux (Android, non-root) and CI-verified on Linux/Windows/macOS (Python 3.11/3.12, 186 tests).
 
@@ -149,7 +149,11 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
-### Post-v9.1.0 roadmap hardening (version unchanged: v9.1.0)
+### v9.2.0
+- Production lock: dual-gate sectors 23/29 (BH_ACTIVE+BH_SENSITIVE) and 56 (BH_SENSITIVE+BH_ACTIVE), checkpoint validation, central allowlisted OSV client
+- Cross-platform: explicit UTF-8 encoding, os.devnull, path fixes; CI 6/6 green on Ubuntu/Windows/macOS x Python 3.11/3.12, 186 tests
+
+### Post-v9.1.0 roadmap hardening
 - Sensitive-file sectors: HEAD/metadata-only by default; `BH_SENSITIVE=1` enables a bounded body check (4KB hard cap), evidence is mask + HMAC fingerprint only
 - Request budget hard ceiling 3000 (`BUGHUNTER_BUDGET` can only lower it, invalid values rejected); HTTP and raw-socket (port/TLS) checks share one central rate limiter
 - Terminal capture/proof redacted and bounded; reports/checkpoints written atomically with 0600; corrupt checkpoints preserved and reported, never silently overwritten

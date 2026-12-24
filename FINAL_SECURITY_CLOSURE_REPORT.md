@@ -1,4 +1,4 @@
-# Final Security Closure Report (post b82c3cf, version unchanged v9.1.0)
+# Final Security Closure Report (post b82c3cf, released v9.2.0)
 
 - Stage 1-2: FEATURE_MATRIX.md preservation matrix present; current count synced to 186 tests.
 - Stage 3: Unified authorization verified by tests (every active sector, every context, execution-blocking, malformed/unknown fail closed).
@@ -12,4 +12,4 @@
 - Stage 11: Docs synced to 186 tests. Stage 12: CI matrix added; Windows encoding/path bugs fixed; 6/6 green on Ubuntu/Windows/macOS x Python 3.11/3.12 at 330782d.
 - Stage 12: This report.
 
-Release recommendation: READY for owner review. No commit/push without owner approval. Version stays v9.1.0. Zero-impact scanning cannot be guaranteed.
+Release recommendation: READY for owner review. No commit/push without owner approval. Version v9.2.0. Zero-impact scanning cannot be guaranteed.

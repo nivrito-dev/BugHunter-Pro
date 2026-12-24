@@ -1,6 +1,6 @@
 # Security Regression Matrix (47 areas, synthetic data only)
 
-186 unit tests OK; live retest example.com 73/C; version v9.1.0 unchanged.
+186 unit tests OK; live retest example.com 73/C; version v9.2.0.
 | # | Area | Covered by |
 |---|---|---|
 | 1 | Sector registry fail-closed | test_registry |

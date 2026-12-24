@@ -1,5 +1,5 @@
 # Sector Acceptance Matrix
-Starting commit: 6850d46 | Version: v9.1.0 | Platform tested: Termux/Android aarch64, Python 3.14.10 | Tests: 186 OK (python3 -m unittest discover tests)
+Starting commit: 6850d46 | Version: v9.2.0 (starting v9.1.0) | Platform tested: Termux/Android aarch64, Python 3.14.10 | Tests: 186 OK (python3 -m unittest discover tests)
 
 | Sector | Authorization | Risk | Scope |
 |---|---|---|---|
