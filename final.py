@@ -360,6 +360,13 @@ def s5(d):
   cen("[-] Error: "+str(e)[:40],R); mark_missing(d,"server")
   rep.add("Server check incomplete (network error)","info",str(e)[:120],"Re-run sector 05",confidence="low")
  j,m=rep.save(); cen("Report: "+m,G)
+def _secret_findings(rep,path,body):
+ try:
+  from core.secrets import scan as _ss
+  for _f in _ss(body or ""):
+   rep.add("Secret exposure ("+_f["category"]+") "+path,_f["severity"],_f["evidence"]+" (raw secret not stored)",_f["remediation"],confidence=_f["confidence"])
+ except Exception: pass
+
 def s6(d):
  sector("06","DATABASE EXPOSURE")
  rep=Report(d)
@@ -381,6 +388,7 @@ def s6(d):
     body=r.text.lower()
     if (any(k in body for k in ("phpmyadmin","adminer","insert into","create table","-- mysql dump")) and not is_soft404(r.status_code,r.text,base)):
      cen("[!] "+p+" khola ache!",R)
+     _secret_findings(rep,p,r.text)
      rep.add("Database exposure "+p,"critical","200, "+str(len(r.text))+" bytes, dump signature mileche","Remove/block "+p+" immediately")
     else:
      cen("[*] "+p+" -> 200 (soft-404, asol na)" if is_soft404(r.status_code,r.text,base) else "[*] "+p+" -> 200 (check koro)",Y)
@@ -756,6 +764,7 @@ def s23(d):
    r=req_get("https://"+d+p,headers=_h,timeout=8,allow_redirects=False)
    if r.status_code in (200,206) and _arc and not is_soft404(r.status_code,r.text,base):
     cen("[!] Archive/backup khola: "+p,R); found+=1
+    _secret_findings(rep,p,r.text)
     rep.add("Backup file exposed "+p,"high","200 at "+p,"Remove backup from web root")
    elif r.status_code==200 and ("Index of" in r.text or "Parent Directory" in r.text):
     cen("[!] Listing khola: "+p,R); found+=1
@@ -1231,7 +1240,7 @@ ADVANCED=[SECTORS[str(i)] for i in range(33,60)]
 def s60(d): combined(d,ADVANCED,kind="advanced")
 def s61(d): combined(d,BASIC+ADVANCED,kind="premium")
 SECTORS["60"]=s60; SECTORS["61"]=s61
-if len(sys.argv)>1:
+if __name__=="__main__" and len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
   print("BugHunter-Pro v9.1.0")
@@ -1415,7 +1424,7 @@ if len(sys.argv)>1:
   else:
    print("Bhull usage. python3 final.py --help dekho"); sys.exit(2)
  sys.exit(0)
-while True:
+while __name__=="__main__":
  banner()
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break

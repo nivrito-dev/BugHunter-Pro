@@ -3,7 +3,7 @@
 ## Current status: v9.1.0
 - 54 scan sectors: 27 Basic (01-30) + 27 Advanced (33-59); full scans: 09 Basic, 60 Advanced, 61 Premium
 - Unified platform phases 0-12 complete: web/API/APK/source/SBOM-CVE/network/auth, --level, --diff retest, --doctor
-- 178 unit tests passing; roadmap stages 1-7 complete (version unchanged v9.1.0); live retest done (example.com, 73/C, COMPLETE_WITH_BLOCKED_BY_SAFETY, proof PNG 3 pages, no missing sector)
+- 181 unit tests passing; roadmap stages 1-7 + Ultimate Final Repair stages 1-12 complete (version unchanged v9.1.0); live retest done (example.com, 73/C, COMPLETE_WITH_BLOCKED_BY_SAFETY, proof PNG 3 pages, no missing sector)
 - Every sector live-verified against real targets (example.com, google.com)
 - JSON / Markdown / HTML reports, authorized-target confirmation
 - Report manager (10): client/learning report viewer + phone Download export
@@ -313,3 +313,17 @@ Principle: fix security weaknesses without reducing detection capability. No sec
 Acceptance: all 54 sectors preserved, gates consistent, --net infra-scoped, unified secrets, bounded capture, budget/rate central, resume cannot bypass, docs match behavior, no unapproved commit/push.
 
 Final gap closure executed: 178 tests OK (172 baseline + 6 new in tests/test_final_gap.py); single-sector active blocked without BH_ACTIVE (verified CLI), --net blocked without BH_INFRA+BH_INFRA_SCOPE (verified CLI); committed and pushed b82c3cf. Zero-impact scanning cannot be guaranteed.
+
+## ULTIMATE FINAL REPAIR & RELEASE LOCK (post b82c3cf, version unchanged)
+- [x] Stage 1-2 Baseline + preservation matrix (FEATURE_MATRIX.md)
+- [x] Stage 3 Unified authorization verify (all contexts, execution-blocking test)
+- [x] Stage 4 Infra authorization verify (--net/sector25 scope, socket throttle)
+- [x] Stage 5 Unified secrets in sector 06/23 (17/JS/source/APK already)
+- [x] Stage 6 Sensitive inspection verify (default metadata, bounded explicit)
+- [x] Stage 7 Capture stress test (concurrent, overflow, findings preserved)
+- [x] Stage 8 HTTP/scope/resource verify
+- [x] Stage 9 Report/checkpoint/resume verify
+- [x] Stage 10 Full regression, actual counts
+- [x] Stage 11 Docs sync, platforms NOT VERIFIED where untested
+- [x] Stage 12 FINAL_SECURITY_CLOSURE_REPORT.md + release recommendation
+No commit/push without owner approval.

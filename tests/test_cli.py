@@ -16,7 +16,7 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
     def test_sector_name_not_shadowed(self):
         src = open("final.py").read()
-        cli = src[src.index("if len(sys.argv)>1:"):]
+        cli = src[src.index('if __name__=="__main__" and len(sys.argv)>1:'):]
         self.assertNotIn("sector=None", cli)
         self.assertNotIn("sector=args", cli)
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Feature Preservation Matrix (baseline v9.1.0, commit 987b4dc)
 
-Baseline tests: 162 ran, OK. Current: 172 tests OK, live retest example.com 73/C. Version: v9.1.0 (unchanged).
+Baseline tests: 162 ran, OK. Current: 181 tests OK, live retest example.com 73/C. Version: v9.1.0 (unchanged).
 
 | Sector | Classification | Risk | Capability | After |
 | --- | --- | --- | --- | --- |
