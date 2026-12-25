@@ -1,6 +1,6 @@
 ![Banner](banner.jpg)
 
-# BugHunter-Pro v9.2.0
+# BugHunter-Pro v9.2.1
 
 Advanced bug bounty reconnaissance tool. Tested on Termux (Android, non-root) and CI-verified on Linux/Windows/macOS (Python 3.11/3.12, 188 tests).
 
@@ -149,6 +149,9 @@ GitHub: https://github.com/nivrito-dev
 - Selected sectors, combined report: `python3 final.py -d DOMAIN --sectors 04,13 --yes`
 
 ## Changelog
+### v9.2.1
+- Termux re-verification fixes: truncated PEM redaction leak, diff no longer reports FIXED when a check is UNKNOWN (UNVERIFIED), CLI blocked/cancelled target exits 2 instead of infinite loop, EOF exits 130 without traceback
+- 188 unit tests; CI 6/6 green on Ubuntu/Windows/macOS x Python 3.11/3.12 (run 51713445292)
 ### v9.2.0
 - Production lock: dual-gate sectors 23/29 (BH_ACTIVE+BH_SENSITIVE) and 56 (BH_SENSITIVE+BH_ACTIVE), checkpoint validation, central allowlisted OSV client
 - Cross-platform: explicit UTF-8 encoding, os.devnull, path fixes; CI 6/6 green on Ubuntu/Windows/macOS x Python 3.11/3.12, 186 tests

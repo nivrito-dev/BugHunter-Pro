@@ -21,7 +21,7 @@ def menu():
  w=shutil.get_terminal_size().columns
  bw=min(w-2,78); pad=" "*max(0,(w-bw)//2); inner=bw-2; half=inner//2
  print(pad+C+"╔"+"═"*(bw-2)+"╗"+X)
- print(pad+C+"║"+X+G+"  BugHunter-Pro v9.2.0 - SELECT SECTOR".center(inner)+X+C+"║"+X)
+ print(pad+C+"║"+X+G+"  BugHunter-Pro v9.2.1 - SELECT SECTOR".center(inner)+X+C+"║"+X)
  print(pad+C+"╠"+"═"*(bw-2)+"╣"+X)
  def cell(item,width):
   if not item: return " "*width
@@ -40,7 +40,7 @@ def banner():
  cen("██╔══██╗██║   ██║██║   ██║",Y)
  cen("██████╔╝╚██████╔╝╚██████╔╝",G)
  cen("╚═════╝  ╚═════╝  ╚═════╝",G)
- cen("HUNTER-PRO v9.2.0",C)
+ cen("HUNTER-PRO v9.2.1",C)
  cen("--------------------------------",C)
  cen("Github: github.com/nivrito-dev",G)
  cen("Made For Bug Bounty",P)
@@ -1259,7 +1259,7 @@ SECTORS["60"]=s60; SECTORS["61"]=s61
 if __name__=="__main__" and len(sys.argv)>1:
  args=sys.argv[1:]
  if args[0] in ("--help","-h"):
-  print("BugHunter-Pro v9.2.0")
+  print("BugHunter-Pro v9.2.1")
   print("Usage:")
   print("  python3 final.py [sector] [domain]        old style")
   print("  python3 final.py -d DOMAIN -s SECTOR      flag style")
@@ -1410,7 +1410,7 @@ if __name__=="__main__" and len(sys.argv)>1:
  elif args[0]=="--doctor":
   from core.doctor import doctor; print(doctor())
  elif args[0] in ("--version","-v"):
-  print("BugHunter-Pro v9.2.0")
+  print("BugHunter-Pro v9.2.1")
  else:
   domain=None; sec=None; full=False; secs=None; i=0
   while i<len(args):
@@ -1445,7 +1445,7 @@ while __name__=="__main__":
  try: ch=input(Y+"[~] Choose an option: "+X).zfill(2)
  except (EOFError, KeyboardInterrupt): break
  if ch=="00": break
- elif ch=="11": cen("BugHunter-Pro v9.2.0 - 54 scan sectors (01-30 basic + 33-59 advanced, advanced not in Full Scan) + Basic Full Scan, Report, About, Resume, Performance, JSON/MD/HTML reports",C)
+ elif ch=="11": cen("BugHunter-Pro v9.2.1 - 54 scan sectors (01-30 basic + 33-59 advanced, advanced not in Full Scan) + Basic Full Scan, Report, About, Resume, Performance, JSON/MD/HTML reports",C)
  elif ch=="10":
   import glob, os, shutil
   def latest(pat):

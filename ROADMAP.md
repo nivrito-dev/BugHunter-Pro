@@ -1,6 +1,6 @@
 # BugHunter-Pro Roadmap
 
-## Current status: v9.2.0
+## Current status: v9.2.1
 - 54 scan sectors: 27 Basic (01-30) + 27 Advanced (33-59); full scans: 09 Basic, 60 Advanced, 61 Premium
 - Unified platform phases 0-12 complete: web/API/APK/source/SBOM-CVE/network/auth, --level, --diff retest, --doctor
 - 188 unit tests passing; roadmap stages 1-7 + Ultimate Final Repair stages 1-12 complete; released as v9.2.0; live retest done (example.com, 73/C, COMPLETE_WITH_BLOCKED_BY_SAFETY, proof PNG 3 pages, no missing sector)
