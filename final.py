@@ -128,16 +128,24 @@ def perf_menu():
   cen("Sector "+r["sector"]+": run "+str(r["runs"])+", gor "+str(r["avg"])+"s, shesh "+str(r["last"])+"s, error "+str(r["errors"])+trend,W)
 def dom(raw=None):
     from core.scope_guard import validate, ScopeError
+    import builtins as _b
+    def input(prompt=""):
+        try: return _b.input(prompt)
+        except EOFError: cen("[-] Cancelled (EOF)",R); raise SystemExit(130)
     while True:
         raw = raw or input(Y+"Target Domain: "+X).strip()
         if not raw: continue
         try:
             host, ips = validate(raw)
         except ScopeError as e:
-            cen("[-] BLOCKED: "+str(e), R); continue
+            cen("[-] BLOCKED: "+str(e), R)
+            if not sys.stdin.isatty(): raise SystemExit(2)
+            raw=None; continue
         cen("[+] Scope OK: "+host+" -> "+",".join(ips), G)
         if not globals().get("_YES") and input(Y+"Authorized target? (y/n): "+X).strip().lower() != "y":
-            cen("[-] Cancelled", R); continue
+            cen("[-] Cancelled", R)
+            if not sys.stdin.isatty(): raise SystemExit(2)
+            raw=None; continue
         if not os.environ.get("BH_INTERVAL") and sys.stdin.isatty():
             _a=input(Y+"[~] Client instruction: koto second porpor request? (Enter=1, jemon 5): "+X).strip()
             try: os.environ["BH_INTERVAL"]=str(min(max(float(_a or 1),0),60))
@@ -1096,7 +1104,7 @@ def s30(d):
  j,m=rep.save(); cen("Report: "+m,G)
 def combined(d, funcs, kind="basic"):
  os.environ["BH_COMBINED"]="1"
- cen("[*] Full scan: pray 300+ request jabe, chhoto hosting-e WAF/limit trigger hote pare",Y)
+ cen("[*] Full scan: pray 300+ request jabe, chhoto hosting-e WAF/limit trigger hote pare",Y) if len(funcs)>10 else cen("[*] Selected scan: "+str(len(funcs))+" sector cholbe",Y)
  import glob as _g, json as _j, os as _o, sys as _sys
  from dataclasses import asdict as _asdict
  before=set(_g.glob("reports/my/"+d+"_*.json"))
@@ -1215,7 +1223,8 @@ def combined(d, funcs, kind="basic"):
    _diff=load_diff(_prev,j); _lines=["Scan Diff vs ager scan","Score: "+str(_diff["score_old"])+" -> "+str(_diff["score_new"])+" | Unchanged: "+str(_diff["unchanged"])]
    _lines+=["+ NEW ["+x["severity"].upper()+"] "+x["title"] for x in _diff["added"]]
    _lines+=["- FIXED ["+x["severity"].upper()+"] "+x["title"] for x in _diff["removed"]]
-   if not _diff["added"] and not _diff["removed"]: _lines.append("Kono poriborton nai")
+   _lines+=["? UNVERIFIED (check incomplete, FIXED bola jabe na) ["+x["severity"].upper()+"] "+x["title"] for x in _diff.get("unverified",[])]
+   if not _diff["added"] and not _diff["removed"] and not _diff.get("unverified"): _lines.append("Kono poriborton nai")
    open(base+"_diff.txt","w",encoding='utf-8').write("\n".join(_lines))
    cen("--- Scan Diff (ager scan er sathe) ---",C)
    for _l in _lines[1:]: cen(_l,G if _l.startswith("-") else R if _l.startswith("+") else W)

@@ -27,9 +27,13 @@ def diff_reports(old, new):
     if old.get("target") != new.get("target"):
         raise ValueError("Different targets: %s vs %s" % (old.get("target"), new.get("target")))
     o = {_key(f): f for f in old.get("findings", [])}; n = {_key(f): f for f in new.get("findings", [])}
+    removed = [o[k] for k in sorted(o.keys()-n.keys())]
+    # UNKNOWN check thakle removed finding FIXED bola jabe na, unverified
+    unknown = any(c.get("status") == "UNKNOWN" for c in new.get("checks", []))
     return {"target": new.get("target"), "score_old": old.get("risk_score"), "score_new": new.get("risk_score"),
             "added": [n[k] for k in sorted(n.keys()-o.keys())],
-            "removed": [o[k] for k in sorted(o.keys()-n.keys())],
+            "removed": [] if unknown else removed,
+            "unverified": removed if unknown else [],
             "unchanged": len(o.keys() & n.keys())}
 def load_diff(p1, p2):
     with open(p1,encoding='utf-8') as a, open(p2,encoding='utf-8') as b: return diff_reports(json.load(a), json.load(b))

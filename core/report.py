@@ -31,7 +31,7 @@ _SECRET_RES = [re.compile(p) for p in (
  r"SG\.[0-9A-Za-z_-]{22}\.[0-9A-Za-z_-]{43}", r"(?:AKIA|ASIA)[0-9A-Z]{16}",
  r"[sr]k_(?:live|test)_[0-9A-Za-z]{10,}", r"eyJ[0-9A-Za-z_-]{10,}\.eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}",
  r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----",
- r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+ r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:[ \t]+[0-9A-Za-z+/=]{8,})?(?:\n[0-9A-Za-z+/=]{8,})*",
  r"(?i)(\b[a-z][a-z0-9+.-]*://[^:/@\s]+:)[^@\s]+(?=@)",
  r"(?i)(authorization:\s*basic\s+)[A-Za-z0-9+/=]{8,}",
  r"(?i)((?:^|\s)cookie:\s*)[^\r\n]+",

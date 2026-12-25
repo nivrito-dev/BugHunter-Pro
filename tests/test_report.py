@@ -67,6 +67,14 @@ class TestPhase2Model(unittest.TestCase):
         for c in cases:
             out=redact("x "+c+" y"); self.assertIn("[REDACTED]",out,c)
         self.assertNotIn("s3cr3tpw",redact(cases[0])); self.assertNotIn("abc123xyz",redact(cases[2]))
+    def test_redaction_truncated_private_key(self):
+        from core.report import redact
+        trunc = "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgSECRETLINE\nmoreSECRETbody"
+        out = redact(trunc)
+        self.assertNotIn("MIIEvQIBADANBgSECRETLINE", out)
+        self.assertNotIn("moreSECRETbody", out)
+        same_line = redact("-----BEGIN PRIVATE KEY----- MIIEvQIBADANBgSECRET")
+        self.assertNotIn("MIIEvQIBADANBgSECRET", same_line)
     def test_classification_lifecycle_stable(self):
         from core.report import Finding
         a = Finding("Missing CSP", "medium", "example.com", "no header", confidence="high")
