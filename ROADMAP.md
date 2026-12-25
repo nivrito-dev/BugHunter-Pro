@@ -5,7 +5,7 @@
 - Unified platform phases 0-12 complete: web/API/APK/source/SBOM-CVE/network/auth, --level, --diff retest, --doctor
 - 188 unit tests passing; roadmap stages 1-7 + Ultimate Final Repair stages 1-12 complete; released as v9.2.0; live retest done (example.com, 73/C, COMPLETE_WITH_BLOCKED_BY_SAFETY, proof PNG 3 pages, no missing sector)
 - Every sector live-verified against real targets (example.com, google.com)
-- 2026-12-25 Termux re-verification (7 steps): 188 tests OK; scope guard blocks raw/private/localhost/metadata targets incl. tampered resume checkpoint; redaction fixed for truncated PEM header leak (+test); diff no longer marks removed findings FIXED when a check is UNKNOWN (+test); CLI blocked/cancelled exits 2 (was infinite loop), EOF exits 130 without traceback; live example.com sectors 04+12 scan produced client HTML/Bangla learn/proof PNG/diff, reports 0600, no raw secrets. CI re-run pending for 188.
+- 2026-12-25 Termux re-verification (7 steps): 188 tests OK; scope guard blocks raw/private/localhost/metadata targets incl. tampered resume checkpoint; redaction fixed for truncated PEM header leak (+test); diff no longer marks removed findings FIXED when a check is UNKNOWN (+test); CLI blocked/cancelled exits 2 (was infinite loop), EOF exits 130 without traceback; live example.com sectors 04+12 scan produced client HTML/Bangla learn/proof PNG/diff, reports 0600, no raw secrets. CI 6/6 green at 83ace17 (run 51713445292), 188 tests.
 - JSON / Markdown / HTML reports, authorized-target confirmation
 - Report manager (10): client/learning report viewer + phone Download export
 

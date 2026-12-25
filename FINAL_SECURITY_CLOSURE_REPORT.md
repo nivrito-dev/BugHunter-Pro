@@ -12,6 +12,6 @@
 - Stage 11: Docs synced to 186 tests. Stage 12: CI matrix added; Windows encoding/path bugs fixed; 6/6 green on Ubuntu/Windows/macOS x Python 3.11/3.12 at 330782d. Re-verified 2026-12-25 at 01b794d (run 51705070882) after switching macOS runner to macos-15-intel due to arm64 capacity limits; 186 tests.
 - Stage 12: This report.
 
-- Post-closure re-verification 2026-12-25 (Termux): 188 tests OK. Fixed truncated PEM redaction leak, UNKNOWN-check diff falsely reporting FIXED, CLI blocked-target infinite loop (now exit 2), EOF traceback (now exit 130). Live scan example.com 04+12 verified reports/permissions/no raw secrets. CI 188 re-run pending.
+- Post-closure re-verification 2026-12-25 (Termux): 188 tests OK. Fixed truncated PEM redaction leak, UNKNOWN-check diff falsely reporting FIXED, CLI blocked-target infinite loop (now exit 2), EOF traceback (now exit 130). Live scan example.com 04+12 verified reports/permissions/no raw secrets. CI 6/6 green at 83ace17 (run 51713445292), 188 tests.
 
 Release recommendation: READY for owner review. No commit/push without owner approval. Version v9.2.0. Zero-impact scanning cannot be guaranteed.
