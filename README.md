@@ -6,7 +6,7 @@ Advanced bug bounty reconnaissance tool. Tested on Termux (Android, non-root) an
 
 54 scan sectors (27 Basic + 27 Advanced; passive by default, controlled-active/sensitive/infrastructure sectors need explicit BH_ACTIVE/BH_SENSITIVE/BH_INFRA authorization in every mode including single-sector and --net with BH_INFRA_SCOPE), scope-guarded requests, evidence-backed findings with PASS/FAIL/UNKNOWN check status, and a polished English client report plus a Bangla learning report. 188 unit tests.
 
-![Screenshot](screenshot-v9.2.0.jpg)
+![Screenshot](screenshot-v9.2.1.jpg)
 
 
 ## Setup (Termux)
