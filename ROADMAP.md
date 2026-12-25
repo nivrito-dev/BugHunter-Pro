@@ -326,4 +326,5 @@ Final gap closure executed: 178 tests OK (172 baseline + 6 new in tests/test_fin
 - [x] Stage 10 Full regression, actual counts
 - [x] Stage 11 Docs sync; Stage 12 CI matrix 6/6 green (Ubuntu/Windows/macOS x 3.11/3.12), production ready
 - [x] Stage 12 FINAL_SECURITY_CLOSURE_REPORT.md + release recommendation
+- [x] CI runner fix: macos-latest (arm64) capacity-blocked, switched to macos-15-intel; 6/6 green re-verified at 01b794d, run 51705070882, 186 tests
 No commit/push without owner approval.

@@ -295,7 +295,7 @@ Then open Gallery, BugHunter-Pro album, and share the image on WhatsApp. To copy
 - Check yours first: `python3 final.py --doctor`
 - Termux: `./install.sh`  |  Linux/macOS: `python3 -m pip install -r requirements.txt`  |  Windows: `py -m pip install -r requirements.txt`, run with `py final.py`
 - Headless server: core scans fine; screenshot needs Chromium in PATH, report-opening is unsupported (use file paths).
-- Honest status: developed on Termux (Android); CI 6/6 green on Ubuntu/Windows/macOS x Python 3.11/3.12 at commit 330782d.
+- Honest status: developed on Termux (Android); CI 6/6 green on Ubuntu/Windows/macOS (Intel, macos-15-intel) x Python 3.11/3.12, 186 tests, at commit 01b794d (run 51705070882). macOS arm64 runner was capacity-blocked, so Intel runner is used.
 
 ## Phase 14
 - Client PDF + findings CSV + SHA-256 sidecar auto-generated with every report save
@@ -306,4 +306,4 @@ Then open Gallery, BugHunter-Pro album, and share the image on WhatsApp. To copy
 
 ## Safety defaults (post v9.1.0 roadmap)
 Sensitive-file sectors use HEAD/metadata only by default; set `BH_SENSITIVE=1` only with authorization for a bounded (4KB hard cap) body check. Request budget has a hard ceiling of 3000 (`BUGHUNTER_BUDGET` can only lower it). HTTP and raw-socket checks share one rate limiter.
-Cross-platform: developed/tested on Termux (Android) and Linux. Windows/macOS are Not tested: signal-based sector timeout (SIGALRM), 0600 permissions, and proof/gallery export may behave differently or be unavailable headless.
+Cross-platform: developed/tested on Termux (Android) and Linux; unit tests CI-verified 6/6 on Ubuntu/Windows/macOS (Intel) x Python 3.11/3.12. Interactive features are not manually tested on Windows/macOS: signal-based sector timeout (SIGALRM), 0600 permissions, and proof/gallery export may behave differently or be unavailable headless.
